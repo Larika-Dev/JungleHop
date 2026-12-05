@@ -155,6 +155,14 @@ func submit_text(text: String) -> float:
 
 
 func _check_field(f: Dictionary, text: String) -> float:
+	if f.has("answers"):  # several accepted spellings
+		var best := 0.0
+		for a in f.answers:
+			var g := f.duplicate()
+			g.erase("answers")
+			g.answer = a
+			best = maxf(best, _check_field(g, text))
+		return best
 	var kind: String = f.get("kind", "text")
 	var want := str(f.answer)
 	match kind:
@@ -165,6 +173,11 @@ func _check_field(f: Dictionary, text: String) -> float:
 			return 1.0 if t.is_valid_float() and absf(t.to_float() - float(f.answer)) < 0.005 else 0.0
 		"exact":
 			return 1.0 if text.strip_edges() == want else 0.0
+		"code":  # spacing does not matter, everything else does
+			return 1.0 if text.replace(" ", "").replace("\t", "") == want.replace(" ", "") else 0.0
+		"percent":
+			var t2 := text.strip_edges().replace("%", "")
+			return 1.0 if t2.is_valid_float() and absf(t2.to_float() - float(f.answer)) <= float(f.get("tolerance", 0.05)) + 0.0001 else 0.0
 		_:
 			var a := text.to_lower().replace(" ", "").replace("-", "")
 			var b := want.to_lower().replace(" ", "").replace("-", "")
