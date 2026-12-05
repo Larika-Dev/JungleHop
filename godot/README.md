@@ -34,13 +34,19 @@ All keys can be rebound in Settings → Controls.
 ```bash
 # one-time: install export templates 4.5.1 (Editor → Manage Export Templates, or unzip the .tpz
 # into ~/.local/share/godot/export_templates/4.5.1.stable/)
-cd godot
-godot --headless --import
-godot --headless --export-release "Windows Desktop" build/windows/CathedralMount.exe
+godot/tools/windows/build_windows.sh dist/        # → dist/CathedralMount-v<version>-windows.zip
 ```
 
-The pck is embedded, so `CathedralMount.exe` is a single file (about 130 MB). It needs a GPU with Vulkan
-(Forward+). Windows SmartScreen may warn because the build is not code-signed.
+The zip holds `CathedralMount.exe`, `CathedralMount.pck` (kept next to the exe, not embedded) and
+`README-FIRST.txt`. The exe carries version info, publisher (`Larika-Dev`) and the game icon. A separate
+pck matters: antivirus heuristics often flag Godot exes with a large blob appended to the end.
+
+**Code signing.** Unsigned builds show SmartScreen's "Windows protected your PC" (More info → Run anyway).
+`build_windows.sh` signs automatically once a certificate is configured; see `tools/windows/sign.sh` for
+the env vars (Azure Artifact Signing via jsign, or a `.pfx` via osslsigncode). Signing does not give
+instant SmartScreen trust; reputation builds as signed releases get downloaded, and every release
+must be signed with the same identity. Bump `application/file_version` in `export_presets.cfg` with the
+game version.
 
 ## Tests
 
