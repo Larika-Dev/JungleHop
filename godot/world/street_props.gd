@@ -172,6 +172,7 @@ func _place(model: String, list: Array, info: Dictionary, keep: float, rs: float
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF if _quality >= 2 else GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if info.shadow and (_quality >= 1 or info.range >= 200.0) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.set_meta("tinted", tinted)
+		mmi.set_meta("xfs", arr.map(func(a): return a[0]))   # kept: MultiMesh can't read back on every renderer
 		add_child(mmi)
 		_mmis.append(mmi)
 
@@ -352,17 +353,14 @@ func _apply_hidden(model: String, pos: Vector3, hidden: bool) -> Vector3:
 		if not (m is MultiMeshInstance3D) or String(m.name) != "%s_%d_%d" % [model, key.x, key.y]:
 			continue
 		var mm := (m as MultiMeshInstance3D).multimesh
-		var orig: Dictionary = m.get_meta("orig", {})
-		for j in mm.instance_count:
-			var xf: Transform3D = orig.get(j, mm.get_instance_transform(j))
+		var xfs: Array = m.get_meta("xfs", [])
+		for j in mini(mm.instance_count, xfs.size()):
+			var xf: Transform3D = xfs[j]
 			if Vector2(xf.origin.x - pos.x, xf.origin.z - pos.z).length() < 0.3:
 				if hidden:
-					orig[j] = xf
-					m.set_meta("orig", orig)
 					mm.set_instance_transform(j, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.0001), xf.origin - Vector3.UP * 50.0))
 				else:
 					mm.set_instance_transform(j, xf)
-					orig.erase(j)
 				return xf.origin
 	return Vector3.INF
 

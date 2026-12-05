@@ -280,7 +280,7 @@ func owned() -> Array:
 
 func location_of(id: String) -> Vector3:
 	var r: Dictionary = db.get(id, {})
-	if nodes.has(id) and is_instance_valid(nodes[id]):
+	if nodes.has(id) and is_instance_valid(nodes[id]) and nodes[id].is_inside_tree():
 		return nodes[id].global_position
 	var p: Array = r.get("pos", [0, 0, 0])
 	return Vector3(p[0], p[1], p[2])
@@ -316,7 +316,7 @@ func district_name(p: Vector3) -> String:
 
 func _sync(id: String) -> void:
 	var c = nodes.get(id)
-	if c == null or not is_instance_valid(c):
+	if c == null or not is_instance_valid(c) or not c.is_inside_tree():
 		return
 	var r: Dictionary = db[id]
 	r["pos"] = [c.global_position.x, c.global_position.y, c.global_position.z]

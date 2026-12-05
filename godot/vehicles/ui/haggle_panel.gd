@@ -13,6 +13,7 @@ var _offer := 0.0
 var _slider: HSlider
 var _offer_l: Label
 var _say: Label
+var done := false
 
 
 func _ready() -> void:
@@ -82,6 +83,8 @@ func _build() -> void:
 
 
 func _make_offer() -> void:
+	if done:
+		return
 	_round += 1
 	if mode == "buy":
 		if _offer >= _limit or _offer >= _counter:
@@ -118,15 +121,19 @@ func _accept_counter() -> void:
 
 
 func _deal(price: float) -> void:
+	if done:
+		return
 	var m := VehicleCatalog.get_model(rec.model)
 	if mode == "buy":
 		var res: Dictionary = Vehicles.sites.buy_used(rec, price)
 		if not res.get("ok", false):
 			_say.text = str(res.reason)
 			return
+		done = true
 		clear()
 		title("Deal!", "You bought the %s for %s plus tax. It's parked at the front of the lot." % [m.name, VPanel.money(price)])
 	else:
+		done = true
 		Vehicles.sites.sell_to_lot(str(rec.id), price)
 		clear()
 		title("Sold", "Ray pays you %s for the %s." % [VPanel.money(price), m.name])

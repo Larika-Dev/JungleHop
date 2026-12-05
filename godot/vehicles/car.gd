@@ -432,12 +432,17 @@ func _physics_process(delta: float) -> void:
 	if _forced_stop or not _engine_on:
 		throttle = 0.0
 	var health := clampf(float(rec.get("engine", 100.0)) / 100.0, 0.0, 1.0)
-	var power := float(model.power) * (1.0 + float(VehicleCatalog.UPGRADES.engine.effect) * _upgrade("engine"))
+	# Catalog power is a per-wheel-pair figure; x1.8 gives believable 0-60 times on Godot's wheels.
+	var power := float(model.power) * 1.8 * (1.0 + float(VehicleCatalog.UPGRADES.engine.effect) * _upgrade("engine"))
 	power *= lerpf(0.35, 1.0, health)
 	var curve := clampf(1.0 - pow(absf(fwd) / top, 2.0), 0.0, 1.0)
 	engine_force = throttle * power * (curve if throttle > 0.0 else 1.0)
-	var brake_force := float(model.mass) * 0.012 * (1.0 + float(VehicleCatalog.UPGRADES.brakes.effect) * _upgrade("brakes"))
+	var brake_force := float(model.mass) * 0.05 * (1.0 + float(VehicleCatalog.UPGRADES.brakes.effect) * _upgrade("brakes"))
 	brake = brake_in * brake_force + (brake_force * 0.6 if _forced_stop else 0.0)
+	# Godot's wheel brakes alone are weak on slopes: add a drag toward a stop while braking.
+	var v := linear_velocity.length()
+	if brake_in > 0.1 and v > 0.3 and driver != null:
+		apply_central_force(-linear_velocity / v * float(model.mass) * 4.5 * brake_in * (1.0 + float(VehicleCatalog.UPGRADES.brakes.effect) * _upgrade("brakes")))
 	for i in 4:
 		var w := _wheels[i]
 		var popped: bool = int(rec.get("tires", 15)) & (1 << i) == 0

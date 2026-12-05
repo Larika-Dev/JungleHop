@@ -27,6 +27,10 @@ func cash() -> float:
 
 
 func _ready() -> void:
+	# Watchdog: a script error stops this coroutine; don't hang CI.
+	get_tree().create_timer(900.0, true, false, true).timeout.connect(func():
+		print("TIMEOUT")
+		get_tree().quit(2))
 	await get_tree().process_frame
 	_catalog()
 	GameState.player_profile = GameState.default_profile()
@@ -84,9 +88,12 @@ func _ready() -> void:
 	check(car.global_position.distance_to(start) > 12.0, "drove %.1f m off the lot" % car.global_position.distance_to(start))
 	check(float(car.rec.fuel) < fuel0 and float(car.rec.miles) > 0.0, "burns fuel and logs miles")
 	Input.action_press("move_back")
-	await frames(150)
+	var bf := 0
+	while car.forward_speed() > 0.8 and bf < 240:
+		await frames(1)
+		bf += 1
 	Input.action_release("move_back")
-	check(car.speed_mps() < 4.0, "brakes to %.1f m/s" % car.speed_mps())
+	check(car.speed_mps() < 1.5 and bf < 120, "brakes to a stop in %.1f s (S held again reverses)" % (bf / 60.0))
 	await frames(30)
 	Vehicles.player_exit_request(car)
 	await frames(3)
@@ -95,8 +102,9 @@ func _ready() -> void:
 
 	# Damage, dents, repair quote, customs.
 	var body0 := float(car.rec.body)
+	var dents0: int = car.rec.get("dents", []).size()
 	car.apply_damage(30.0, Vector3(0.9, 0.6, 2.0))
-	check(float(car.rec.body) < body0 and car.rec.dents.size() == 1, "crash damage and a dent are recorded")
+	check(float(car.rec.body) < body0 and car.rec.dents.size() == dents0 + 1, "crash damage and a dent are recorded (%s)" % car.rec.dents.size())
 	var rq: Dictionary = sites.repair_quote(car.rec)
 	check(rq.body > 0 and rq.engine > 0, "customs quotes body %s and engine %s" % [rq.body, rq.engine])
 	var cp: Control = load("res://vehicles/ui/customs_panel.gd").new()
@@ -140,7 +148,9 @@ func _ready() -> void:
 	await frames(10)
 	car = Vehicles.spawn(id)
 	Vehicles.enter_car(car, p)
-	var zone: Vector3 = sites._zones.filter(func(z): return z.id == g.id)[0].center
+	var zl: Array = sites._zones.filter(func(z): return z.id == g.id)
+	check(zl.size() == 1, "deck has a drive-in zone")
+	var zone: Vector3 = zl[0].center if zl.size() > 0 else Vector3.ZERO
 	car.global_position = zone + Vector3.UP * 0.4
 	car.linear_velocity = Vector3.ZERO
 	await frames(20)
@@ -178,7 +188,7 @@ func _ready() -> void:
 	if near.size() > 0:
 		var tgt: Dictionary = near[0]
 		p.teleport(tgt.pos + Vector3(0, 0.3, 4.0), 0.0)
-		await frames(60)
+		await frames(90)
 		check(Vehicles.ambient.active.size() > 0, "walking up swaps parked props for real cars: %d" % Vehicles.ambient.active.size())
 		var real: Car = null
 		for e in Vehicles.ambient.active:
@@ -202,7 +212,8 @@ func _ready() -> void:
 	await frames(3)
 	hp._offer = float(used.ask) * 0.9
 	hp._make_offer()
-	hp._accept_counter()
+	if not hp.done:
+		hp._accept_counter()
 	check(Vehicles.owned_ids().size() == n0 + 1, "haggled and bought a used %s" % VehicleCatalog.get_model(used.model).name)
 	UI.close_all()
 

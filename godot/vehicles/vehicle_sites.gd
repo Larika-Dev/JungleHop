@@ -37,6 +37,7 @@ var _garage_markers := {}
 var _mat_cache := {}
 var _built := false
 var _bay_cam: Camera3D
+var _public := {}            # deck garage id -> garage dict
 
 
 func _ready() -> void:
@@ -207,8 +208,6 @@ func _build_site(s: Dictionary) -> void:
 	var hyp := sqrt(gap * gap + drop * drop)
 	var ang := atan2(drop, gap)
 	box(root, Vector3(9.0, 0.3, hyp + 0.4), Vector3(0, -drop * 0.5 - 0.15, d * 0.5 + gap * 0.5), _mat("CONCRETE_AGED", Color("#A6A29A"), 0.9), true, Vector3(ang, 0, 0))
-	for side in [-1.0, 1.0]:
-		box(root, Vector3((w - 9.0) * 0.5, 0.18, 0.3), Vector3(side * (w + 9.0) * 0.25, 0.09, d * 0.5 - 0.15), _mat("GRANITE_CURB", Color("#9E9E98")))
 	match str(s.kind):
 		"dealer": _build_dealer(root, s)
 		"used": _build_used(root, s)
@@ -393,9 +392,9 @@ func open_dealer(model_id: String, display_car: Car) -> void:
 func delivery_spot(site_id: String) -> Transform3D:
 	var t: Transform3D = xf.get(site_id, Transform3D.IDENTITY)
 	var s: Dictionary = site_by_id.get(site_id, {})
-	var local := Transform3D(Basis.IDENTITY, Vector3(12.0, 0.15, float(s.get("d", 30.0)) * 0.5 - 6.0))
+	var local := Transform3D(Basis.IDENTITY, Vector3(4.5, 0.15, float(s.get("d", 30.0)) * 0.5 - 4.0))
 	if s.get("kind", "") == "used":
-		local.origin = Vector3(9.0, 0.15, 9.0)
+		local.origin = Vector3(3.0, 0.15, 10.0)
 	return t * local
 
 
@@ -1100,7 +1099,7 @@ func _build_decks() -> void:
 		add_child(root)
 		var gid := "deck:" + str(b.id)
 		_garage_zone(root, gid, str(b.get("name", "Parking deck")), "PUBLIC PARKING  $%d/HR" % int(DECK_RATE))
-		set_meta(gid, {"id": gid, "name": str(b.get("name", "Parking deck")), "position": entry, "yaw": yaw, "capacity": 6,
+		_public[gid] = ({"id": gid, "name": str(b.get("name", "Parking deck")), "position": entry, "yaw": yaw, "capacity": 6,
 			"kind": "deck", "fee_hour": DECK_RATE, "cap": DECK_CAP, "private": false})
 
 
@@ -1136,11 +1135,7 @@ func _build_property_garages() -> void:
 
 
 func public_garages() -> Array:
-	var out := []
-	for k in get_meta_list():
-		if str(k).begins_with("deck:"):
-			out.append(get_meta(k))
-	return out
+	return _public.values()
 
 
 func garage_zone_at(p: Vector3) -> String:

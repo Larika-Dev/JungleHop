@@ -47,9 +47,9 @@ func _init() -> void:
 	_vp.add_child(_pivot)
 	var cam := Camera3D.new()
 	cam.fov = 40.0
-	cam.position = Vector3(0, 2.4, 8.2)
 	_vp.add_child(cam)
-	cam.look_at(Vector3(0, 0.6, 0))
+	cam.transform = Transform3D.IDENTITY.looking_at(Vector3(0, 0.6, 0) - Vector3(0, 2.4, 8.2), Vector3.UP)
+	cam.position = Vector3(0, 2.4, 8.2)
 	cam.current = true
 
 
