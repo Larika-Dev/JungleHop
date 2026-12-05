@@ -149,6 +149,20 @@ func _draw() -> void:
 			if ml != "":
 				draw_string_outline(_font, ms + Vector2(11, 5), ml, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
 				draw_string(_font, ms + Vector2(11, 5), ml, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, mc)
+	# Other systems' markers (Vehicles: your cars, dealerships, gas, garages, impound).
+	for sys in ["Vehicles"]:
+		var node := get_node_or_null("/root/" + sys)
+		if node and node.has_method("map_markers"):
+			for mk in node.map_markers():
+				var s := _to_screen(mk.pos)
+				var col: Color = mk.get("color", Color.WHITE)
+				if str(mk.get("kind", "")) == "car":
+					draw_rect(Rect2(s - Vector2(7, 4), Vector2(14, 8)), col)
+				else:
+					draw_circle(s, 6.0, col)
+				if _zoom > 0.35 or str(mk.get("kind", "")) == "car":
+					draw_string_outline(_font, s + Vector2(9, 5), str(mk.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color.BLACK)
+					draw_string(_font, s + Vector2(9, 5), str(mk.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col.lightened(0.3))
 	var pl := GameState.get_player()
 	if pl:
 		var s := _to_screen(Vector2(pl.global_position.x, pl.global_position.z))

@@ -37,6 +37,8 @@ func _process(delta: float) -> void:
 	if _accum >= NpcConfig.STREAM_INTERVAL:
 		_accum = 0.0
 		var t0 := Time.get_ticks_usec()
+		sim.focus = _focus_pos()
+		sim.has_focus = true
 		sim.update_all(t)
 		_select()
 		last_pass_usec = Time.get_ticks_usec() - t0
@@ -52,7 +54,7 @@ func _process(delta: float) -> void:
 			continue
 		sim.update_one(i, t)
 		var p := sim.pos[i]
-		var moving := sim.state[i] == NpcSimulation.WALKING
+		var moving := sim.state[i] == NpcSimulation.WALKING or sim.state[i] == NpcSimulation.STROLLING
 		var before := body.global_position
 		body.global_position = p
 		if moving:

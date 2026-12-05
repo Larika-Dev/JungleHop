@@ -54,6 +54,7 @@ func _run() -> void:
 	dlg.set_personality("npc_42", dlg.personality_ids()[3])
 	# A partner moves in
 	var npcs = r.get_node("NPCs")
+	npcs.ensure_ready()   # --script runs skip the background generation
 	while not npcs.ready_state:
 		await process_frame
 	var home0 = r.get_node("Home")
