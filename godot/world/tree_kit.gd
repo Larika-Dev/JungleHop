@@ -76,6 +76,124 @@ static func make(pine: bool, leaf: Color, bark: Color, seed: int, cards_per_lump
 	return mesh
 
 
+## Species crown shapes (unit tree): crown centre height, horizontal / vertical radius,
+## fork height, primary limb count, foliage clusters relative to the default.
+const SHAPES := {
+	"willow_oak": [0.64, 0.33, 0.27, 0.34, 6, 1.15],
+	"white_oak": [0.62, 0.34, 0.26, 0.32, 6, 1.1],
+	"red_maple": [0.64, 0.25, 0.28, 0.36, 5, 1.0],
+	"sugar_maple": [0.63, 0.29, 0.29, 0.34, 5, 1.05],
+	"dogwood": [0.6, 0.36, 0.22, 0.3, 5, 0.8],
+	"magnolia": [0.58, 0.24, 0.36, 0.2, 4, 1.2],
+	"holly": [0.55, 0.22, 0.42, 0.12, 4, 1.25],
+	"ginkgo": [0.66, 0.2, 0.3, 0.4, 5, 0.85],
+}
+
+
+## Broadleaf tree with a real limb structure: tapered trunk, primary limbs forking into
+## secondaries, and foliage clusters of leaf cards at the limb tips and over the crown shell.
+## Cards carry baked ambient occlusion in their vertex color (dark inside and under the crown)
+## and crown-outward normals, so the canopy shades like a volume with depth instead of a blob.
+## Each seed gives a different tree; the city uses several per species.
+static func make_broadleaf(species: String, leaf: Color, bark: Color, seed: int, clusters: int = 40) -> ArrayMesh:
+	var sh: Array = SHAPES.get(species, SHAPES["white_oak"])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([species, seed])
+	var cy: float = sh[0] * rng.randf_range(0.96, 1.04)
+	var rx: float = sh[1] * rng.randf_range(0.88, 1.12)
+	var ry: float = sh[2] * rng.randf_range(0.9, 1.1)
+	var fork: float = sh[3] * rng.randf_range(0.9, 1.1)
+	var center := Vector3(rng.randf_range(-0.02, 0.02), cy, rng.randf_range(-0.02, 0.02))
+	var conical: bool = species == "holly" or species == "magnolia"
+	# --- wood
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lean := Vector3(rng.randf_range(-0.03, 0.03), 0, rng.randf_range(-0.03, 0.03))
+	var top := Vector3(0, fork, 0) + lean
+	_limb(st, Vector3.ZERO, top, 0.03, 0.022, bark, 8)
+	_limb(st, top, center + Vector3(0, ry * 0.5, 0), 0.02, 0.006, bark, 6)   # leader into the crown
+	var tips: Array = []
+	var nprim: int = sh[4]
+	var a0 := rng.randf() * TAU
+	for i in nprim:
+		var a := a0 + TAU * (float(i) + rng.randf_range(-0.25, 0.25)) / nprim
+		var start := top.lerp(center, rng.randf_range(0.0, 0.35))
+		var dirh := Vector3(cos(a), 0, sin(a))
+		var tip := center + dirh * rx * rng.randf_range(0.6, 0.85) + Vector3(0, ry * rng.randf_range(-0.25, 0.45), 0)
+		var mid := start.lerp(tip, 0.5) + Vector3(0, rng.randf_range(0.0, 0.04), 0)
+		_limb(st, start, mid, 0.016, 0.011, bark, 6)
+		_limb(st, mid, tip, 0.011, 0.004, bark, 5)
+		tips.append(tip)
+		for k in rng.randi_range(2, 3):
+			var bp := start.lerp(tip, rng.randf_range(0.4, 0.8))
+			var bdir := (tip - start).normalized().rotated(Vector3.UP, rng.randf_range(-1.2, 1.2))
+			bdir = (bdir + Vector3(0, rng.randf_range(0.1, 0.6), 0)).normalized()
+			var btip := bp + bdir * rng.randf_range(0.08, 0.15)
+			_limb(st, bp, btip, 0.007, 0.002, bark, 4)
+			tips.append(btip)
+	var mesh := _finish(st)
+	# --- dark inner core so the middle of the crown is not see-through
+	var core := SurfaceTool.new()
+	core.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_blob(core, center + Vector3(0, ry * 0.05, 0), Vector3(rx * 0.55, ry * 0.55, rx * 0.55), leaf.darkened(0.45))
+	core.generate_normals()
+	core.commit(mesh)
+	if _solid_mat == null:
+		_solid_mat = _mat(false, false)
+	mesh.surface_set_material(1, _solid_mat)
+	if clusters <= 0:
+		return mesh
+	# --- foliage clusters: at limb tips, then spread over the crown shell
+	var pts: Array = []
+	for t in tips:
+		pts.append(t)
+	var want := int(clusters * float(sh[5]))
+	var guard := 0
+	while pts.size() < want and guard < want * 20:
+		guard += 1
+		var d := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1))
+		if d.length() > 1.0 or d.length() < 0.55:
+			continue
+		if conical:
+			# narrower toward the top
+			var hfrac := clampf(d.y * 0.5 + 0.5, 0.0, 1.0)
+			d.x *= lerpf(1.1, 0.35, hfrac)
+			d.z *= lerpf(1.1, 0.35, hfrac)
+		if d.y < -0.75:
+			continue   # flat-ish crown base
+		pts.append(center + Vector3(d.x * rx, d.y * ry, d.z * rx))
+	var leaves := SurfaceTool.new()
+	leaves.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var autumn := Color(0.69, 0.54, 0.18)   # the #B08A2E late-October blend (CLAUDE.md 4.6)
+	for c in pts:
+		var cc: Vector3 = c
+		var rel := cc - center
+		var radial := clampf(Vector3(rel.x / rx, rel.y / ry, rel.z / rx).length(), 0.0, 1.2)
+		var up01 := clampf(rel.y / ry * 0.5 + 0.5, 0.0, 1.0)
+		var ccol := leaf
+		if species == "willow_oak" and rng.randf() < 0.3:
+			ccol = leaf.lerp(autumn, rng.randf_range(0.5, 0.9))
+		else:
+			ccol = ccol.lightened(rng.randf_range(0.0, 0.1)) if rng.randf() < 0.5 else ccol.darkened(rng.randf_range(0.0, 0.12))
+		var cr := rng.randf_range(0.045, 0.075)
+		var out := Vector3(rel.x / rx, rel.y / ry, rel.z / rx).normalized()
+		for k in rng.randi_range(7, 10):
+			var d := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.7, 1), rng.randf_range(-1, 1)).normalized()
+			var p := cc + d * cr * rng.randf_range(0.3, 1.0)
+			var prel := p - center
+			var pr := clampf(Vector3(prel.x / rx, prel.y / ry, prel.z / rx).length(), 0.0, 1.2)
+			# baked occlusion: inner and lower leaves darker
+			var ao := clampf(0.42 + 0.58 * smoothstep(0.35, 1.0, pr), 0.0, 1.0) * lerpf(0.72, 1.0, up01)
+			var n := (out * 0.65 + d * 0.35).normalized()
+			_card(leaves, p, d, rng.randf_range(0.085, 0.125), ccol * Color(ao, ao, ao, 1.0), rng, n)
+		radial = radial   # (kept for readability of the AO terms above)
+	leaves.commit(mesh)
+	if _leaf_mat == null:
+		_leaf_mat = _mat(true, false)
+	mesh.surface_set_material(2, _leaf_mat)
+	return mesh
+
+
 ## One leaf card: a quad centred at c facing roughly along d, with a crown-outward normal
 ## (so the cluster shades like a soft volume rather than flat planes).
 static func _card(st: SurfaceTool, c: Vector3, d: Vector3, size: float, col: Color, rng: RandomNumberGenerator, n: Vector3) -> void:

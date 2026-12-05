@@ -106,6 +106,9 @@ void fragment() {
 		vec3 sand = vec3(0.37, 0.33, 0.26);
 		col = base * (0.85 + 0.3 * mix(0.5, b.y, cm_aa(5.0, fw))) * (0.92 + 0.16 * meso);
 		col = mix(col, sand * 0.6, b.x * ba * 0.8);
+		// years of foot traffic: grime dulls the fired color, more so away from the busy middle
+		float lum = dot(col, vec3(0.3, 0.59, 0.11));
+		col = mix(col, vec3(lum) * vec3(1.05, 0.95, 0.85), 0.28 + 0.12 * macro) * 0.9;
 		rough = mix(0.8 + 0.1 * b.y, 0.95, b.x * ba);
 		h = (1.0 - b.x) * 0.003 * ba;
 	} else if (marking) {
