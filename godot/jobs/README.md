@@ -7,6 +7,53 @@ minute), with tips at the cafe, bar, barber, tattoo studio and delivery counter.
 
 Autoload: `JobSystem="*res://jobs/job_system.gd"` (the one line this folder adds to `project.godot`).
 
+## Careers (v2, December 2026)
+
+33 careers now. The 16 added in this pass, each with its own mini-game (hands-on 3D or typing at the work PC):
+
+| Career | Where | Mini-game | Pay |
+|---|---|---|---|
+| Fast-Food Crew | takeout and taco shops | Hands-on: cook patties on the grill, stack the sandwich in ticket order, fries and a filled drink, ticket on the pass | hourly |
+| Server | diners, brewpub, pizza, Pamlico Inn | Hands-on: take orders at tables, run plates to the right table before guests lose patience, drop checks (tips) | hourly + tips |
+| Grocery Cashier | Loomhouse Co-op, delis | Hands-on: scan or weigh every item, bag heavy before fragile, count change from the drawer | hourly |
+| Retail Associate | clothing, retail, hardware, records, ONSU Athletics | Hands-on: fold returns, shelve by type and size, fetch what the customer asks for | hourly |
+| Gas Station Attendant | Pamlico Petro (Carrburg and Rosemary St, pumps out front) | Hands-on: right fuel grade, hold the nozzle to the exact amount, squeegee, receipt | hourly |
+| Delivery Driver | Piedmont Parcel (the mill) | Hands-on: load the van in stop order, then drive the route in order | hourly |
+| Warehouse Associate | Loomhouse Logistics (the mill) | Hands-on: pick from bins, smallest box that fits, right outbound lane | hourly |
+| Office Associate | firms, CMPD, ONSU, realty, law | PC: invoice totals with tax, first free calendar slot, reconcile spreadsheets, route mail | salary |
+| Real Estate Agent | Hilltop Realty Group (Hamilton St, 2nd floor) | PC: find the listing that fits the brief in the MLS, type the highest offer the buyer signs | base + 2.5% commission |
+| Law | Battle & Venable LLP (Hamilton St, 3rd floor) | PC: cite the statute, compute damages, type the objection | salary |
+| Financial Analyst | Summit Capital, Bluebird Bank, Tarheel Ledger | PC: net margin, P/E, buy/hold/sell by desk rules | salary |
+| Software Developer | Billram Labs, Piedmont Analytics | PC: type the fixed line for a failing test, trace what code returns | salary |
+| Police | CMPD HQ (CHU_0955) and Rosemary Substation | Hands-on: radar the car, check light/tag/headlights, pull over violators, lay the right citation | salary |
+| Fire Rescue | Fire Station 1 and 2 | Hands-on: knock down spreading fires with the hose, ladder to trapped people | salary, 24 h shifts |
+| EMS | ONSU Health (Medical Deck 2) | Hands-on: treat in priority order, right gear on the right body part, load for transport | salary |
+| Research | ONSU labs | Hands-on: pipette exact volumes of the right reagent into the right wells | salary |
+
+### Getting hired
+- **Apply** at the staff terminal or from the phone (`submit_application`). Pick a shift, write a note to the manager.
+- **Walk-in jobs** (no degree, light background check): the manager interviews you on the spot.
+- **Professional jobs**: within a day the manager messages an interview slot (next weekday, 10:00-16:00) at the workplace. Miss it and the job goes to someone else.
+- **Interview**: five questions, four answers each. The decision weighs the interview, experience in the role, your note, charm skill, reliability and charisma, dress (office jobs, via `Inventory.outfit_formality()`), and recent history with that company.
+- **Offer**: accept within 3 days. Turned down? Reapply after a week.
+
+### Pay
+- Wages build up on your next paycheck as you work; no cash during the shift (tips are still cash).
+- **Payday** is Friday 09:00: weekly for hourly jobs, every other Friday for salaried ones. Withholding: federal brackets (annualised, standard deduction), FICA 7.65%, state 4.25%.
+- Deposit goes to `Bank.direct_deposit(net, employer, memo, stub)` when the Bank exists, else `Life.money` bank balance. Stubs: `JobSystem.paystubs()`. Signing bonuses and commission go on the next check.
+
+### Reviews, promotions, firing
+- **Weekly review** (1-5): mini-game scores, attendance (worked vs. scheduled shifts), punctuality, how you get on with the manager.
+- 4.5+ and eligible: promoted on the spot. 4.0+: merit raise (+3%). 2.0 or less: written warning; a second within 30 days: fired.
+- Still: 3 no-shows in 14 days = fired; 3 late arrivals in 14 days = a strike; a conviction ends trusted jobs.
+
+### Coworkers
+Coworkers are the town's real NPCs who work in that building (`NPCs.workers_at`). The shift header names who's on with you, and after a shift you get to know one or two of them (Life relationships, flag `coworker`).
+
+### API for other systems
+`listings(filter)`, `submit_application(job_id, {shift, cover})`, `applications()`, `application_for(job_id)`, `interview_questions(app_id)`, `finish_interview(app_id, choices)`, `accept_offer(app_id)`, `decline_offer(app_id)`, `schedule(days)`, `paystubs()`, `pending_pay(job_id)`, `performance_reviews(job_id)`, `pay_text(job_id, rank)`, `coworkers(job_id)`, `coworker_names(job_id, n)`, `workplace_of_npc(npc_id)`, `sale_listings()`, `report_commission(...)`.
+Signals: `application_updated(app)`, `paycheck_issued(stub)`, `performance_review(job_id, review)`, `commission_earned(job_id, amount, sale)`, plus `hired`, `fired`, `promoted`, `shift_started`, `shift_ended`, `notice`.
+
 ## How a job works in game
 
 1. Walk into the workplace and look at the **STAFF terminal** (a 120 cm kiosk in the main

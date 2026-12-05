@@ -166,7 +166,7 @@ func _run() -> void:
 				var res: Dictionary = js.end_shift()
 				UI.close_all()
 				await get_tree().process_frame
-				check(life.money.cash + life.money.bank > cash0, "paid for hours worked ($%.2f -> $%.2f)" % [cash0, life.money.cash + life.money.bank])
+				check(js.pending_pay(hired) > 0.0 or life.money.cash + life.money.bank > cash0, "hours worked go on the next paycheck ($%.2f pending)" % js.pending_pay(hired))
 			else:
 				print("NOTE  could not start shift now: ", why)
 	# Education
