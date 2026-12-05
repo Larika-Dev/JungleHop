@@ -1,0 +1,2 @@
+class_name CityLifeWorld
+extends Node3D

@@ -58,6 +58,12 @@ var routes_built := 0
 const ROUTE_BUDGET := 60        # routes per update_all pass (about 0.3 ms each)
 var _want: Array = []
 var _status := {}   # index -> "hurt" | "killed" | "away" (removed from the street)
+## Optional: func(i: int, day: int) -> Array, a schedule for that day (CityLife
+## routines vary every day). Without it, rec.day_work / rec.day_off repeat.
+var schedule_provider: Callable
+## Optional: func(day: int) -> void, called once per update_all pass (prebuilds tomorrow).
+var tick_hook: Callable
+var _spot := PackedByteArray()        # 1 = the current block has an exact outdoor spot
 
 
 func _init(p_population: Array, p_buildings: Array) -> void:
@@ -88,6 +94,7 @@ func _resize_paths(n: int) -> void:
 	_pfrom.resize(n)
 	_pending.resize(n)
 	_skey.resize(n)
+	_spot.resize(n)
 	for i in range(old, n):
 		_path[i] = PackedVector3Array()
 		_cum[i] = PackedFloat32Array()
@@ -114,6 +121,8 @@ func resize_for_new_npcs() -> void:
 ## Game time in hours since Day 1 00:00 (GameClock.total_minutes / 60).
 func update_all(t: float) -> void:
 	var snap := _last_t < 0.0 or absf(t - _last_t) > 0.75
+	if tick_hook.is_valid():
+		tick_hook.call(int(floorf(t / 24.0)))
 	_want.clear()
 	for i in population.size():
 		update_one(i, t, snap, false)
@@ -140,19 +149,20 @@ func update_one(i: int, t: float, snap := false, can_route := true) -> void:
 	var rec: Dictionary = population[i]
 	var day := int(floorf(t / 24.0))
 	var h := t - day * 24.0
-	var sched: Array = rec.day_work if rec.work_days[day % 7] else rec.day_off
+	var sched: Array = schedule_of(i, day)
 	var bi := sched.size() - 1
 	while bi > 0 and sched[bi][0] > h:
 		bi -= 1
 	var key := day * 64 + bi
 	var speed := float(rec.walk_speed)
 	if key != _key[i]:
-		var first := _key[i] < 0
+		var first := _key[i] == -1
 		var was_home := state[i] == AT_PLACE or state[i] == STROLLING
 		_key[i] = key
 		_block[i] = bi
 		var dest := place_point(i, sched[bi])
 		var nb: int = sched[bi][2]
+		_spot[i] = 1 if sched[bi].size() > 3 else 0
 		if first or snap:
 			pos[i] = dest
 			_from[i] = dest
@@ -178,6 +188,10 @@ func update_one(i: int, t: float, snap := false, can_route := true) -> void:
 	var travelled := maxf(0.0, (t - _depart[i]) * NpcConfig.REAL_SECONDS_PER_GAME_HOUR) * speed
 	var total := _travel_equivalent(plen, speed) * speed
 	if plen < 0.05 or travelled >= total:
+		if sched[bi][1] == "away":
+			pos[i] = _dest[i]
+			state[i] = GONE
+			return
 		if sched[bi][1] == "stroll" and _stroll_at(i, key, t - _depart[i] - total / speed / NpcConfig.REAL_SECONDS_PER_GAME_HOUR, speed):
 			return
 		pos[i] = _dest[i]
@@ -229,7 +243,12 @@ func _route(i: int) -> PackedVector3Array:
 	if a < 0:
 		a = walkways.closest_node(start)
 	var tb := _bld[i]
-	var b := walkways.node_for_building(str(buildings[tb].id)) if tb >= 0 else -1
+	var outdoor := _spot[i] == 1
+	var b := -1
+	if outdoor:
+		b = walkways.closest_node(dest)
+	elif tb >= 0:
+		b = walkways.node_for_building(str(buildings[tb].id))
 	if b < 0:
 		return straight
 	var mid := walkways.route_nodes(a, b)
@@ -237,6 +256,9 @@ func _route(i: int) -> PackedVector3Array:
 		return straight
 	routes_built += 1
 	out.append_array(mid)
+	if outdoor:
+		out.append(dest)
+		return out
 	var door := _door(buildings[tb])
 	out.append(door)
 	if dest.distance_squared_to(door) > 0.01:
@@ -308,6 +330,8 @@ func _distance_along(dist: float, walked_equiv: float, speed: float) -> Vector2:
 ## The spot an NPC goes to for a schedule block: inside the building on the
 ## ground floor, or outside near the door for a stroll. Stable per NPC.
 func place_point(i: int, block: Array) -> Vector3:
+	if block.size() > 3 and block[3] is Vector3:
+		return block[3]
 	var b: Dictionary = buildings[block[2]]
 	var hsh := hash([i, block[2], block[1]])
 	var u := float(hsh & 0xffff) / 65535.0 - 0.5
@@ -328,22 +352,44 @@ func place_point(i: int, block: Array) -> Vector3:
 	return Vector3(b.origin[0] + c * lx + s * lz, door.y, b.origin[2] - s * lx + c * lz)
 
 
+## Today's schedule for NPC i (day = floor(game hours / 24)).
+func schedule_of(i: int, day: int) -> Array:
+	if schedule_provider.is_valid():
+		return schedule_provider.call(i, day)
+	var rec: Dictionary = population[i]
+	return rec.day_work if rec.work_days[day % 7] else rec.day_off
+
+
+## The current schedule block of NPC i: [hour, activity, building_index(, spot)].
+func block_of(i: int) -> Array:
+	if _key[i] < 0: return []
+	var sched: Array = schedule_of(i, int(_key[i] / 64))
+	return sched[mini(_block[i], sched.size() - 1)]
+
+
 func activity_of(i: int) -> String:
 	var rec: Dictionary = population[i]
 	if _key[i] < 0: return ""
 	var day := int(_key[i] / 64)
-	var sched: Array = rec.day_work if rec.work_days[day % 7] else rec.day_off
+	var sched: Array = schedule_of(i, day)
 	if state[i] == WALKING or state[i] == RIDING:
 		return "commuting"
-	return sched[_block[i]][1]
+	return sched[mini(_block[i], sched.size() - 1)][1]
 
 
 func place_of(i: int) -> String:
 	var rec: Dictionary = population[i]
 	if _key[i] < 0: return ""
 	var day := int(_key[i] / 64)
-	var sched: Array = rec.day_work if rec.work_days[day % 7] else rec.day_off
-	return buildings[sched[_block[i]][2]].id
+	var sched: Array = schedule_of(i, day)
+	return buildings[sched[mini(_block[i], sched.size() - 1)][2]].id
+
+
+## The schedule changed mid-day (an appointment, a new job): walk to the new
+## block from where they are instead of teleporting.
+func refresh(i: int) -> void:
+	if i >= 0 and i < _key.size() and _key[i] >= 0:
+		_key[i] = -2
 
 
 func set_status(i: int, status: String) -> void:
