@@ -498,6 +498,7 @@ func _meet(p: Dictionary) -> void:
 
 ## Result of a hangout the player chose how to spend ("talk", "treat", "deep", "flirt").
 func finish_hangout(p: Dictionary, style: String) -> Dictionary:
+	p.status = "done"
 	var life := _life()
 	var date: bool = p.kind == "date"
 	var df := rng.randf_range(6.0, 11.0)
@@ -814,8 +815,8 @@ func make_post(i: int) -> Dictionary:
 	var mp: Array = PhoneTexts.MY_POSTS[i]
 	var life := _life()
 	var rep: float = 0.0
-	if life and life.get("standing") and life.standing.get("reputation") != null:
-		rep = float(life.standing.reputation)
+	if life and life.get("standing") and life.standing.has_method("reputation"):
+		rep = float(life.standing.reputation())
 	var likes := int(rng.randi_range(0, 8) + followers * rng.randf_range(0.05, 0.25) + rep * 2.0)
 	feed.push_front({"id": _id(), "author_id": "me", "author": player_name(), "text": str(mp[1]), "t": now(), "likes": likes, "liked": false})
 	posts_made += 1
@@ -1184,7 +1185,9 @@ func _show_banner(n: Dictionary) -> void:
 		v.add_child(b)
 	_banner_box.add_child(pc)
 	while _banner_box.get_child_count() > 4:
-		_banner_box.get_child(0).queue_free()
+		var old := _banner_box.get_child(0)
+		_banner_box.remove_child(old)
+		old.queue_free()
 	var tw := pc.create_tween()
 	tw.tween_interval(5.0)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.5)

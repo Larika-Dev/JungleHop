@@ -146,7 +146,7 @@ func _row(i: int, e: Dictionary, where: String) -> Control:
 	name_box.add_child(sl)
 	r.add_child(name_box)
 	if d.has("use"):
-		var verb := {"food": "Eat", "drink": "Drink", "ingredient": "Eat", "care": "Use"}.get(str(d.cat), "Use")
+		var verb: String = {"food": "Eat", "drink": "Drink", "ingredient": "Eat", "care": "Use"}.get(str(d.cat), "Use")
 		if "book" in d.get("tags", []):
 			verb = "Read"
 		var why := Inventory.can_use(id)

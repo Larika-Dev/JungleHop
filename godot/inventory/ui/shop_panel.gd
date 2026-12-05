@@ -86,7 +86,7 @@ func _build_aisles() -> void:
 	UiKit.clear(_aisles)
 	for c in cats:
 		var key: String = c
-		var label := Inventory.CATEGORY_NAMES.get(key, "")
+		var label: String = Inventory.CATEGORY_NAMES.get(key, "")
 		if key.begins_with("clothing:"):
 			label = Inventory.SLOT_NAMES.get(key.substr(9), "Clothing") + "s"
 		var b := UiKit.button(label, func(): _aisle = key; _build_aisles())

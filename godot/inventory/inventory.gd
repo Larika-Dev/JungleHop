@@ -314,13 +314,13 @@ func storage() -> Array:
 
 func is_at_home() -> bool:
 	var home := get_node_or_null("/root/Home")
-	var pl := GameState.get_player() if has_node("/root/GameState") else null
-	if home == null or pl == null or str(home.room_id) == "":
+	if home == null or str(home.room_id) == "":
 		return false
 	var life := _life()
-	if life and str(life.place.get("building_id", "")) == str(home.building_id) and str(home.building_id) != "":
+	if life and str(home.building_id) != "" and str(life.place.get("building_id", "")) == str(home.building_id):
 		return true
-	return pl.global_position.distance_to(home.home_position()) < 12.0
+	var pl := GameState.get_player() if has_node("/root/GameState") else null
+	return pl != null and pl.global_position.distance_to(home.home_position()) < 12.0
 
 
 ## True at home or in a building that has a kitchen room you're standing in.
@@ -432,7 +432,7 @@ func use(id: String, where: String = "carried") -> Dictionary:
 		if str(d.cat) in ["food", "drink"]:
 			stats.items_eaten = int(stats.items_eaten) + 1
 	_sync_status_flags()
-	var verb := {"food": "You eat the", "drink": "You drink the", "ingredient": "You eat the", "care": "You use the"}.get(str(d.cat), "You use the")
+	var verb: String = {"food": "You eat the", "drink": "You drink the", "ingredient": "You eat the", "care": "You use the"}.get(str(d.cat), "You use the")
 	var msg := "%s %s." % [verb, item_name(id).to_lower()]
 	if "book" in tags:
 		msg = "You read for a while."
@@ -502,7 +502,7 @@ func status_lines() -> Array:
 # ----------------------------------------------------------------------------- clothing
 func add_clothing(id: String, color: int = -1) -> int:
 	var c: Dictionary = def(id).get("clothing", {})
-	var colors: Array = c.get("colors", [0])
+	var colors: Array = (c.get("colors", [0]) as Array).map(func(x): return int(x))
 	if color < 0 or not (color in colors):
 		color = int(colors[0])
 	var uid := _uid_seq
@@ -594,7 +594,7 @@ func outfit_formality() -> float:
 	var n := 0.0
 	for w in ws:
 		var c: Dictionary = def(str(w.id)).get("clothing", {})
-		var weight := {"top": 1.2, "bottom": 1.0, "shoes": 0.8, "outer": 1.0, "accessory": 0.5}.get(str(c.slot), 1.0)
+		var weight: float = {"top": 1.2, "bottom": 1.0, "shoes": 0.8, "outer": 1.0, "accessory": 0.5}.get(str(c.slot), 1.0)
 		f += float(c.get("formality", 0.3)) * weight
 		n += weight
 	return clampf(f / n, 0.0, 1.0)
