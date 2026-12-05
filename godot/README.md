@@ -47,7 +47,25 @@ The pck is embedded, so `CathedralMount.exe` is a single file (about 130 MB). It
 ```bash
 godot --headless --path godot res://tests/smoke_test.tscn      # clock, spawn, interiors, doors, stairs, walking, save/load
 xvfb-run godot --path godot res://tests/shots.tscn -- /tmp/shots  # review screenshots (needs a real renderer)
+godot --headless --path godot -s res://world/tests/props_test.gd < /dev/null   # street props, decals, café furniture
+xvfb-run godot --path godot res://tests/env_shots.tscn -- /tmp/env   # 9 street-level environment views
+xvfb-run godot --path godot res://tests/prop_gallery.tscn -- /tmp/gallery.png [--lod] [model ...]   # prop catalog
+godot --headless --path godot -s res://tests/buildings_test.gd   # modeled building exteriors, all quality tiers
+xvfb-run godot --path godot --rendering-driver vulkan res://tests/building_shots.tscn -- /tmp/shots after-  # building review shots
 ```
+
+## Buildings
+
+Every non-landmark building's exterior is modeled in code (`world/buildings/`): `BuildingDetail` builds
+walls with real window and door openings (taken from the exterior openings in `rooms.json`, so they line
+up with the streamed interiors), sashes and muntins, sills, lintels, shutters, storefronts with signs and
+awnings, porches, cornices, gable / hip / gambrel roofs with gutters and downspouts, chimneys, fire
+escapes, balconies, utility clutter and rooftop units. `BuildingStreamer` builds them on worker threads
+around the camera and swaps between three levels: a simple massing far away, the modeled building, and a
+"fine" layer of small parts close up. Ranges follow the quality preset and the "Detailed building
+distance" setting (Low 70 m, Medium 110 m, High 160 m, Ultra 240 m). Surfaces use `facade.gdshader`
+(material kind in the vertex alpha: brick, siding, fieldstone, slate, shingle, canvas ... plus grime,
+drips, moss) and `window_glass.gdshader` (interior-mapped rooms and lit shops).
 
 ## Updating the city
 
@@ -62,14 +80,22 @@ tools/godot/sync-data.sh         # copies data into godot/data and rebuilds godo
 interiors are built at runtime from `rooms.json` within 35 m of the player (`world/interior_streamer.gd`),
 with hinged doors and stair/elevator travel between floors.
 
+Street dressing comes from `data/props.json` (`tools/godot/export-godot-props.ts`, placed on the web city's
+road network): lamp posts, signals, signs, benches, bins, hydrants, bike racks and bicycles, parked cars,
+café seating (real Furniture pieces), planters, mailboxes, dumpsters, utility poles with wires, litter,
+shrubs, ferns, and ground decals (leaves, needles, cracks, patches, puddles, oil, mulch). Props are
+code-built meshes (`world/props/`), drawn as 64 m chunk MultiMeshes with LODs; the graphics preset scales
+their density and draw distance, and solid props get colliders near the player (`world/street_props.gd`,
+`world/ground_decals.gd`).
+
 ## Layout
 
 ```
 core/       autoloads: GameClock, GameState, Settings, CityData; interaction/interactable.gd
-world/      city scene, day/night, interior streamer, doors, floor travel, trees
+world/      city scene, day/night, interior streamer, doors, floor travel, trees, street props, decals
 player/     player controller and procedural character body
 ui/         UI autoload (theme, toasts, panels, action menu), title, settings, character creator, HUD, pause
-data/       buildings.json, rooms.json, palette.json, map labels, trees.json
+data/       buildings.json, rooms.json, palette.json, map labels, trees.json, props.json
 assets/     map GLBs and fonts (open licenses in assets/fonts)
 tests/      smoke test and screenshot scenes
 ```

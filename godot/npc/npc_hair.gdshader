@@ -20,10 +20,11 @@ void fragment() {
 	ALPHA = strand * edge;
 	ALPHA_SCISSOR_THRESHOLD = 0.35;
 	vec3 c = hair_color * (0.7 + 0.4 * r) * mix(0.75, 1.05, UV.y);
-	// a soft sheen band along the strand, like light catching the hair
-	float sheen = pow(clamp(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0), 3.0);
-	c += hair_color * 0.25 * sheen;
+	// root-to-tip darkening and per-strand value noise
+	c *= 0.85 + 0.3 * hash(lane * 7.3 + floor(UV.x * 31.0));
 	ALBEDO = c;
+	// soft sheen, no glitter: strand cards facing the sun used to flash white
 	ROUGHNESS = 0.55;
-	SPECULAR = 0.45;
+	SPECULAR = 0.15;
+	AO = mix(0.55, 1.0, UV.y);   // roots sit in the shadow of the hair above
 }
