@@ -64,6 +64,22 @@ func nearest(p: Vector3) -> Dictionary:
 	return best
 
 
+## Direction of road ri's segment nearest to p.
+func dir_on(ri: int, p: Vector3) -> Vector2:
+	var q := Vector2(p.x, p.z)
+	var pts: Array = roads[ri].get("pts", [])
+	var best := Vector2.RIGHT
+	var bd := 1e18
+	for i in pts.size() - 1:
+		var a := Vector2(float(pts[i][0]), float(pts[i][1]))
+		var b := Vector2(float(pts[i + 1][0]), float(pts[i + 1][1]))
+		var d := Geometry2D.get_closest_point_to_segment(q, a, b).distance_squared_to(q)
+		if d < bd:
+			bd = d
+			best = (b - a).normalized()
+	return best
+
+
 func limit_at(p: Vector3) -> float:
 	var n := nearest(p)
 	return float(n.get("limit", 11.2)) if not n.is_empty() and float(n.dist) < 14.0 else 15.6
