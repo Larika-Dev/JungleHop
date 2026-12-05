@@ -47,6 +47,7 @@ var _dialogue_open := false
 
 func _ready() -> void:
 	rng.randomize()
+	add_to_group("map_overlay")
 	_load_defs()
 	procedural = Procedural.new()
 	procedural.setup(self)
@@ -122,6 +123,21 @@ func _ensure_hud() -> void:
 	_hud = load("res://missions/ui/mission_hud.gd").new()
 	_hud.name = "MissionHUD"
 	add_child(_hud)
+
+
+## Map screen points: the tracked objective, other active objectives, and mission givers.
+func map_points() -> Array:
+	var out: Array = []
+	var mk: Script = load("res://missions/marker.gd")
+	for id in runs:
+		var wp: Dictionary = runs[id].waypoint()
+		if not wp.is_empty():
+			out.append({"pos": wp.pos, "color": mk.COLORS.get(str(runs[id].def.kind), Color.WHITE),
+				"label": ("> " if id == tracked else "") + str(runs[id].def.title)})
+	for id in offers:
+		var d := def_of(id)
+		out.append({"pos": offers[id].pos, "color": mk.COLORS.get(str(d.get("kind", "side")), Color.WHITE), "label": str(d.get("title", id))})
+	return out
 
 
 func world_root() -> Node3D:

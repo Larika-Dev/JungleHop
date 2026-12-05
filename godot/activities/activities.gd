@@ -613,7 +613,7 @@ func _mingle() -> void:
 	var nid := str(a.npc_id)
 	if nid == "" or life.get("relationships") == null:
 		return
-	var first := not life.relationships.knows(nid) if life.relationships.has_method("knows") else true
+	var first: bool = not life.relationships.knows(nid) if life.relationships.has_method("knows") else true
 	life.relationships.change(nid, rng.randf_range(4, 10), 0.0, "Met at " + str(e.get("title", "an event")))
 	if life.get("standing") and life.standing.has_method("note_interaction"):
 		life.standing.note_interaction(nid)

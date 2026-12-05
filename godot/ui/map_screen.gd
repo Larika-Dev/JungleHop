@@ -134,6 +134,21 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([s + Vector2(0, -16), s + Vector2(8, -4), s + Vector2(0, 4), s + Vector2(-8, -4)]), Color("#FFD27A"))
 			draw_string_outline(_font, s + Vector2(12, -6), "GPS: " + str(phone.waypoint_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
 			draw_string(_font, s + Vector2(12, -6), "GPS: " + str(phone.waypoint_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#FFD27A"))
+	# Other systems' map points (missions, events, police): nodes in group "map_overlay" with
+	# map_points() -> [{pos: Vector3, color: Color, label: String}].
+	for ov in get_tree().get_nodes_in_group("map_overlay"):
+		if not ov.has_method("map_points"):
+			continue
+		for mp in ov.map_points():
+			var mpos: Vector3 = mp.get("pos", Vector3.ZERO)
+			var ms := _to_screen(Vector2(mpos.x, mpos.z))
+			var mc: Color = mp.get("color", Color.WHITE)
+			draw_circle(ms, 8.0, Color.BLACK)
+			draw_circle(ms, 6.0, mc)
+			var ml := str(mp.get("label", ""))
+			if ml != "":
+				draw_string_outline(_font, ms + Vector2(11, 5), ml, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
+				draw_string(_font, ms + Vector2(11, 5), ml, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, mc)
 	var pl := GameState.get_player()
 	if pl:
 		var s := _to_screen(Vector2(pl.global_position.x, pl.global_position.z))
