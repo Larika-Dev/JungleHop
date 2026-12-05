@@ -27,6 +27,7 @@ Law="*res://crime/law.gd"
 NPCs="*res://npc/npc_manager.gd"
 Dialogue="*res://dialogue/dialogue.gd"
 Home="*res://core/home.gd"
+Missions="*res://missions/missions.gd"
 
 [display]
 
