@@ -249,10 +249,24 @@ func _spawn_player() -> void:
 		pos = Vector3(pending[0], pending[1], pending[2])
 		yaw = pending[3]
 		GameState.remove_meta("pending_player_pos")
+		_guard_loaded_position(pos, yaw)
 	else:
 		pos.y = ground_height(pos) + 0.05
 	player.teleport(pos, yaw)
 	interiors.target = player
+
+
+## A loaded game can put you on an upper floor whose interior collision streams in a few
+## frames later. Hold the player in place until then, and catch a fall through the floor.
+func _guard_loaded_position(pos: Vector3, yaw: float) -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var t := 0.0
+	while t < 4.0 and is_instance_valid(player):
+		if player.global_position.y < pos.y - 1.5:
+			player.teleport(pos, yaw)
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
 
 
 ## Ground height under a point, by ray against the world layer. Physics must have stepped once

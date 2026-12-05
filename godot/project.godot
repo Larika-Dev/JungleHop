@@ -28,6 +28,9 @@ NPCs="*res://npc/npc_manager.gd"
 Dialogue="*res://dialogue/dialogue.gd"
 Home="*res://core/home.gd"
 CityLife="*res://citylife/city_life.gd"
+Inventory="*res://inventory/inventory.gd"
+Phone="*res://phone/phone.gd"
+Interactions="*res://interact/interactions.gd"
 
 [display]
 

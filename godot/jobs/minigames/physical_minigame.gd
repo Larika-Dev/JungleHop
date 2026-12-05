@@ -23,6 +23,7 @@ var held_offset := Vector3.ZERO
 var mouse_ground := Vector3.ZERO
 var mouse_down := false
 var _mats := {}
+var _source_n := 0
 
 
 func _build_body(parent: Control) -> void:
@@ -219,9 +220,37 @@ func _on_view_input(event: InputEvent) -> void:
 			release()
 
 
+## A bin/stack that always offers one more: the item at `pos` is draggable and
+## a fresh copy appears as soon as it is picked up. make.call() -> Node3D.
+func add_source(key: String, pos: Vector3, make: Callable, data := {}) -> String:
+	_source_n += 1
+	var id := "%s#%d" % [key, _source_n]
+	var n: Node3D = make.call()
+	n.position = pos
+	var d: Dictionary = data.duplicate()
+	d["_source"] = key
+	d["_make"] = make
+	d["_pos"] = pos
+	add_item(id, n, true, d)
+	return id
+
+
+## The id of the item a source currently offers.
+func source_item(key: String) -> String:
+	for id in items:
+		if items[id].data.get("_source", "") == key:
+			return id
+	return ""
+
+
 func grab(id: String) -> bool:
 	if not items.has(id) or not items[id].draggable:
 		return false
+	var d: Dictionary = items[id].data
+	if d.has("_source"):
+		var key: String = d._source
+		d.erase("_source")
+		add_source(key, d._pos, d._make, d.duplicate())
 	held = id
 	items[id].node.position.y = 0.06
 	_on_grab(id)
@@ -240,7 +269,10 @@ func release() -> void:
 	var z := zone_at(n.position)
 	var keep := _on_drop(id, z)
 	if not keep and items.has(id):
-		items[id].node.position = items[id].home
+		if items[id].data.has("_make"):
+			remove_item(id)  # a copy taken from a bin goes back in the bin
+		else:
+			items[id].node.position = items[id].home
 
 
 ## Test helper: pick up `id`, carry it to zone `zone_id` and let go.
@@ -250,6 +282,25 @@ func move_item_to_zone(id: String, zone_id: String) -> void:
 	var z: Dictionary = zones[zone_id]
 	items[id].node.position = Vector3(z.pos.x, 0.06, z.pos.z)
 	release()
+
+
+## Test helper: take one from a source bin and drop it on a zone.
+func take_to_zone(source_key: String, zone_id: String) -> void:
+	var id := source_item(source_key)
+	if id != "":
+		move_item_to_zone(id, zone_id)
+
+
+## Test helper: hold `id` over zone `zone_id` for `seconds` (fires _on_hover).
+func hold_over(id: String, zone_id: String, seconds: float, step := 0.05) -> void:
+	if not grab(id):
+		return
+	var z: Dictionary = zones[zone_id]
+	items[id].node.position = Vector3(z.pos.x, 0.06, z.pos.z)
+	var t := 0.0
+	while t < seconds and held == id:
+		_on_hover(id, zone_id, step)
+		t += step
 
 
 func _mg_process(delta: float) -> void:

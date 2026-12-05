@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "max_concurrent_jobs": 2,
  "strikes_to_fire": 3,
  "roles": [
@@ -71,7 +71,8 @@
     }
    ],
    "kind": "physical",
-   "check": "basic"
+   "check": "basic",
+   "pay_type": "hourly"
   },
   {
    "id": "bartender",
@@ -130,7 +131,8 @@
     }
    ],
    "kind": "physical",
-   "check": "basic"
+   "check": "basic",
+   "pay_type": "hourly"
   },
   {
    "id": "pizza_cook",
@@ -197,7 +199,8 @@
     }
    ],
    "kind": "physical",
-   "check": "basic"
+   "check": "basic",
+   "pay_type": "hourly"
   },
   {
    "id": "cashier",
@@ -266,7 +269,8 @@
     }
    ],
    "kind": "pc",
-   "check": "basic"
+   "check": "basic",
+   "pay_type": "hourly"
   },
   {
    "id": "bookseller",
@@ -328,7 +332,8 @@
     }
    ],
    "kind": "physical",
-   "check": "basic"
+   "check": "basic",
+   "pay_type": "hourly"
   },
   {
    "id": "bank_teller",
@@ -386,7 +391,8 @@
     }
    ],
    "kind": "pc",
-   "check": "trusted"
+   "check": "trusted",
+   "pay_type": "hourly"
   },
   {
    "id": "er_nurse",
@@ -459,7 +465,8 @@
     }
    ],
    "kind": "pc",
-   "check": "trusted"
+   "check": "trusted",
+   "pay_type": "hourly"
   },
   {
    "id": "lab_tech",
@@ -532,7 +539,8 @@
     }
    ],
    "kind": "physical",
-   "check": "trusted"
+   "check": "trusted",
+   "pay_type": "hourly"
   },
   {
    "id": "librarian",
@@ -600,7 +608,8 @@
     }
    ],
    "kind": "pc",
-   "check": "standard"
+   "check": "standard",
+   "pay_type": "hourly"
   },
   {
    "id": "custodian",
@@ -659,7 +668,8 @@
     }
    ],
    "kind": "physical",
-   "check": "standard"
+   "check": "standard",
+   "pay_type": "hourly"
   },
   {
    "id": "cinema_usher",
@@ -713,7 +723,8 @@
     }
    ],
    "kind": "pc",
-   "check": "basic"
+   "check": "basic",
+   "pay_type": "hourly"
   },
   {
    "id": "tattoo_artist",
@@ -763,7 +774,8 @@
     }
    ],
    "kind": "physical",
-   "check": "none"
+   "check": "none",
+   "pay_type": "hourly"
   },
   {
    "id": "barber",
@@ -806,7 +818,8 @@
     }
    ],
    "kind": "physical",
-   "check": "basic"
+   "check": "basic",
+   "pay_type": "hourly"
   },
   {
    "id": "inn_front_desk",
@@ -885,7 +898,8 @@
     }
    ],
    "kind": "pc",
-   "check": "standard"
+   "check": "standard",
+   "pay_type": "hourly"
   },
   {
    "id": "university_grader",
@@ -944,7 +958,8 @@
     }
    ],
    "kind": "pc",
-   "check": "trusted"
+   "check": "trusted",
+   "pay_type": "hourly"
   },
   {
    "id": "delivery_rider",
@@ -999,7 +1014,8 @@
     }
    ],
    "kind": "physical",
-   "check": "basic"
+   "check": "basic",
+   "pay_type": "hourly"
   },
   {
    "id": "it_support",
@@ -1062,7 +1078,1241 @@
     }
    ],
    "kind": "pc",
-   "check": "standard"
+   "check": "standard",
+   "pay_type": "hourly"
+  },
+  {
+   "id": "fast_food",
+   "name": "Fast-Food Crew",
+   "minigame": "burger_line",
+   "kind": "physical",
+   "check": "none",
+   "skill": "cooking",
+   "blurb": "Read the ticket, cook patties on the grill, stack the sandwich in order, bag the fries and slide the tray up.",
+   "shifts": [
+    {
+     "name": "Lunch",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 10,
+     "end": 16
+    },
+    {
+     "name": "Dinner",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 16,
+     "end": 22
+    },
+    {
+     "name": "Late night",
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "start": 21,
+     "end": 27
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Crew Member",
+     "wage": 12.0,
+     "min_hours": 0,
+     "min_performance": 0.0
+    },
+    {
+     "title": "Crew Trainer",
+     "wage": 13.25,
+     "min_hours": 20,
+     "min_performance": 0.6
+    },
+    {
+     "title": "Shift Supervisor",
+     "wage": 15.5,
+     "min_hours": 60,
+     "min_performance": 0.7
+    },
+    {
+     "title": "Restaurant Manager",
+     "wage": 20.0,
+     "min_hours": 140,
+     "min_performance": 0.75,
+     "education_any": [
+      "cert_food_safety"
+     ]
+    }
+   ],
+   "pay_type": "hourly"
+  },
+  {
+   "id": "waiter",
+   "name": "Server",
+   "minigame": "table_service",
+   "kind": "physical",
+   "check": "basic",
+   "skill": "charm",
+   "tips": 1.4,
+   "blurb": "Take orders at your tables, run plates from the pass to the right table before guests get impatient, drop checks and bus dishes.",
+   "shifts": [
+    {
+     "name": "Brunch",
+     "days": [
+      4,
+      5,
+      6
+     ],
+     "start": 8,
+     "end": 15
+    },
+    {
+     "name": "Lunch",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "start": 11,
+     "end": 17
+    },
+    {
+     "name": "Dinner",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 16,
+     "end": 23
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Busser",
+     "wage": 9.5,
+     "min_hours": 0,
+     "min_performance": 0.0
+    },
+    {
+     "title": "Server",
+     "wage": 10.5,
+     "min_hours": 16,
+     "min_performance": 0.6
+    },
+    {
+     "title": "Lead Server",
+     "wage": 12.5,
+     "min_hours": 60,
+     "min_performance": 0.7
+    },
+    {
+     "title": "Front of House Manager",
+     "wage": 19.0,
+     "min_hours": 140,
+     "min_performance": 0.75,
+     "education_any": [
+      "cert_food_safety",
+      "ba_business"
+     ]
+    }
+   ],
+   "pay_type": "hourly"
+  },
+  {
+   "id": "grocery_cashier",
+   "name": "Grocery Cashier",
+   "minigame": "checkout_lane",
+   "kind": "physical",
+   "check": "basic",
+   "skill": "logic",
+   "blurb": "Pull each item over the scanner, weigh produce, bag heavy things first, then count the customer's change out of the drawer.",
+   "shifts": [
+    {
+     "name": "Open",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 7,
+     "end": 15
+    },
+    {
+     "name": "Close",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 14,
+     "end": 22
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Cashier",
+     "wage": 13.0,
+     "min_hours": 0,
+     "min_performance": 0.0
+    },
+    {
+     "title": "Lead Cashier",
+     "wage": 14.5,
+     "min_hours": 24,
+     "min_performance": 0.65
+    },
+    {
+     "title": "Front End Supervisor",
+     "wage": 17.0,
+     "min_hours": 80,
+     "min_performance": 0.72
+    },
+    {
+     "title": "Assistant Store Manager",
+     "wage": 21.5,
+     "min_hours": 180,
+     "min_performance": 0.78,
+     "education_any": [
+      "ba_business",
+      "cert_bookkeeping"
+     ]
+    }
+   ],
+   "pay_type": "hourly"
+  },
+  {
+   "id": "retail_associate",
+   "name": "Retail Associate",
+   "minigame": "stock_floor",
+   "kind": "physical",
+   "check": "basic",
+   "skill": "charm",
+   "blurb": "Fold returns and hang them on the right rack in size order, then fetch exactly what each customer asks for.",
+   "shifts": [
+    {
+     "name": "Day",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 9,
+     "end": 17
+    },
+    {
+     "name": "Close",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 13,
+     "end": 21
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Sales Associate",
+     "wage": 12.5,
+     "min_hours": 0,
+     "min_performance": 0.0
+    },
+    {
+     "title": "Senior Associate",
+     "wage": 14.0,
+     "min_hours": 24,
+     "min_performance": 0.65
+    },
+    {
+     "title": "Department Lead",
+     "wage": 16.5,
+     "min_hours": 80,
+     "min_performance": 0.72
+    },
+    {
+     "title": "Store Manager",
+     "wage": 23.0,
+     "min_hours": 180,
+     "min_performance": 0.78,
+     "education_any": [
+      "ba_business",
+      "mba"
+     ]
+    }
+   ],
+   "pay_type": "hourly"
+  },
+  {
+   "id": "gas_attendant",
+   "name": "Gas Station Attendant",
+   "minigame": "fuel_pump",
+   "kind": "physical",
+   "check": "basic",
+   "skill": "mechanics",
+   "blurb": "Match each car to the right fuel grade, hold the nozzle in the filler to the exact amount, then squeegee the windshield.",
+   "shifts": [
+    {
+     "name": "Morning",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 5,
+     "end": 13
+    },
+    {
+     "name": "Evening",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 13,
+     "end": 21
+    },
+    {
+     "name": "Overnight",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 21,
+     "end": 29
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Attendant",
+     "wage": 11.75,
+     "min_hours": 0,
+     "min_performance": 0.0
+    },
+    {
+     "title": "Senior Attendant",
+     "wage": 13.0,
+     "min_hours": 24,
+     "min_performance": 0.65
+    },
+    {
+     "title": "Assistant Manager",
+     "wage": 15.5,
+     "min_hours": 80,
+     "min_performance": 0.72
+    },
+    {
+     "title": "Station Manager",
+     "wage": 19.5,
+     "min_hours": 160,
+     "min_performance": 0.78
+    }
+   ],
+   "pay_type": "hourly"
+  },
+  {
+   "id": "delivery_driver",
+   "name": "Delivery Driver",
+   "minigame": "parcel_route",
+   "kind": "physical",
+   "check": "standard",
+   "skill": "fitness",
+   "adult": true,
+   "blurb": "Load the van in stop order, then drive the route through the blocks and drop every parcel at its address before end of day.",
+   "shifts": [
+    {
+     "name": "Day route",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "start": 8,
+     "end": 16
+    },
+    {
+     "name": "Evening route",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "start": 13,
+     "end": 21
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Driver Helper",
+     "wage": 14.0,
+     "min_hours": 0,
+     "min_performance": 0.0
+    },
+    {
+     "title": "Delivery Driver",
+     "wage": 16.5,
+     "min_hours": 20,
+     "min_performance": 0.62
+    },
+    {
+     "title": "Senior Driver",
+     "wage": 18.5,
+     "min_hours": 80,
+     "min_performance": 0.72
+    },
+    {
+     "title": "Route Supervisor",
+     "wage": 22.5,
+     "min_hours": 180,
+     "min_performance": 0.78
+    }
+   ],
+   "pay_type": "hourly"
+  },
+  {
+   "id": "warehouse_worker",
+   "name": "Warehouse Associate",
+   "minigame": "pick_pack",
+   "kind": "physical",
+   "check": "basic",
+   "skill": "fitness",
+   "blurb": "Pick each order from the bins, pack it in the right size box and push it onto the outbound lane for its region.",
+   "shifts": [
+    {
+     "name": "Day",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "start": 6,
+     "end": 14
+    },
+    {
+     "name": "Swing",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "start": 14,
+     "end": 22
+    },
+    {
+     "name": "Weekend",
+     "days": [
+      5,
+      6
+     ],
+     "start": 7,
+     "end": 19
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Picker",
+     "wage": 15.0,
+     "min_hours": 0,
+     "min_performance": 0.0
+    },
+    {
+     "title": "Packer Lead",
+     "wage": 16.5,
+     "min_hours": 30,
+     "min_performance": 0.65
+    },
+    {
+     "title": "Inventory Specialist",
+     "wage": 19.0,
+     "min_hours": 90,
+     "min_performance": 0.72
+    },
+    {
+     "title": "Shift Manager",
+     "wage": 24.0,
+     "min_hours": 200,
+     "min_performance": 0.78,
+     "education_any": [
+      "ba_business",
+      "aa_general"
+     ]
+    }
+   ],
+   "pay_type": "hourly"
+  },
+  {
+   "id": "office_worker",
+   "name": "Office Associate",
+   "minigame": "office_inbox",
+   "kind": "pc",
+   "check": "standard",
+   "skill": "logic",
+   "pay_type": "salary",
+   "blurb": "Work the inbox: total the invoices, book meetings into free calendar slots and reconcile the spreadsheet rows.",
+   "shifts": [
+    {
+     "name": "Office hours",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "start": 9,
+     "end": 17
+    },
+    {
+     "name": "Early",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "start": 7,
+     "end": 15
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Office Assistant",
+     "wage": 17.31,
+     "min_hours": 0,
+     "min_performance": 0.0,
+     "salary": 36000
+    },
+    {
+     "title": "Administrative Coordinator",
+     "wage": 20.67,
+     "min_hours": 40,
+     "min_performance": 0.65,
+     "salary": 43000
+    },
+    {
+     "title": "Office Manager",
+     "wage": 25.96,
+     "min_hours": 120,
+     "min_performance": 0.72,
+     "education_any": [
+      "ba_business",
+      "aa_general",
+      "cert_bookkeeping"
+     ],
+     "salary": 54000
+    },
+    {
+     "title": "Operations Director",
+     "wage": 37.5,
+     "min_hours": 260,
+     "min_performance": 0.8,
+     "education_any": [
+      "ba_business",
+      "mba"
+     ],
+     "salary": 78000
+    }
+   ]
+  },
+  {
+   "id": "real_estate_agent",
+   "name": "Real Estate Agent",
+   "minigame": "realty_deal",
+   "kind": "pc",
+   "check": "standard",
+   "skill": "charm",
+   "pay_type": "commission",
+   "commission": 0.025,
+   "blurb": "Match each client's brief to a listing in the MLS, then negotiate the price by typing offers until buyer and seller meet. Paid on commission.",
+   "shifts": [
+    {
+     "name": "Office",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "start": 9,
+     "end": 17
+    },
+    {
+     "name": "Weekend showings",
+     "days": [
+      4,
+      5,
+      6
+     ],
+     "start": 11,
+     "end": 19
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Licensed Agent",
+     "wage": 8.0,
+     "min_hours": 0,
+     "min_performance": 0.0
+    },
+    {
+     "title": "Agent",
+     "wage": 9.0,
+     "min_hours": 24,
+     "min_performance": 0.62
+    },
+    {
+     "title": "Senior Agent",
+     "wage": 10.0,
+     "min_hours": 80,
+     "min_performance": 0.7,
+     "education_any": [
+      "ba_business"
+     ]
+    },
+    {
+     "title": "Managing Broker",
+     "wage": 14.0,
+     "min_hours": 200,
+     "min_performance": 0.78,
+     "education_any": [
+      "ba_business",
+      "mba"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lawyer",
+   "name": "Law",
+   "minigame": "legal_brief",
+   "kind": "pc",
+   "check": "trusted",
+   "skill": "writing",
+   "pay_type": "salary",
+   "blurb": "Read the facts, cite the right statute from the code book, compute damages and type the objection when opposing counsel slips.",
+   "shifts": [
+    {
+     "name": "Office hours",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "start": 8,
+     "end": 18
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Legal Assistant",
+     "wage": 19.23,
+     "min_hours": 0,
+     "min_performance": 0.0,
+     "salary": 40000
+    },
+    {
+     "title": "Paralegal",
+     "wage": 25.0,
+     "min_hours": 40,
+     "min_performance": 0.65,
+     "education_tags": [
+      "degree:bachelor"
+     ],
+     "salary": 52000
+    },
+    {
+     "title": "Associate Attorney",
+     "wage": 47.12,
+     "min_hours": 100,
+     "min_performance": 0.72,
+     "education_tags": [
+      "degree:master"
+     ],
+     "salary": 98000
+    },
+    {
+     "title": "Senior Associate",
+     "wage": 63.46,
+     "min_hours": 220,
+     "min_performance": 0.78,
+     "education_tags": [
+      "degree:master"
+     ],
+     "salary": 132000
+    },
+    {
+     "title": "Partner",
+     "wage": 100.96,
+     "min_hours": 400,
+     "min_performance": 0.85,
+     "education_tags": [
+      "degree:master"
+     ],
+     "salary": 210000
+    }
+   ]
+  },
+  {
+   "id": "financial_analyst",
+   "name": "Financial Analyst",
+   "minigame": "fin_model",
+   "kind": "pc",
+   "check": "trusted",
+   "skill": "logic",
+   "pay_type": "salary",
+   "blurb": "Pull the numbers off each company's statements, type the margin and P/E, and make the buy, hold or sell call by the desk's rules.",
+   "shifts": [
+    {
+     "name": "Market hours",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "start": 8,
+     "end": 17
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Analyst Intern",
+     "wage": 20.19,
+     "min_hours": 0,
+     "min_performance": 0.0,
+     "education_any": [
+      "ba_business",
+      "bs_mathematics",
+      "minor_business",
+      "minor_mathematics"
+     ],
+     "salary": 42000
+    },
+    {
+     "title": "Financial Analyst",
+     "wage": 32.69,
+     "min_hours": 40,
+     "min_performance": 0.68,
+     "education_any": [
+      "ba_business",
+      "bs_mathematics"
+     ],
+     "salary": 68000
+    },
+    {
+     "title": "Senior Analyst",
+     "wage": 44.23,
+     "min_hours": 140,
+     "min_performance": 0.75,
+     "education_any": [
+      "ba_business",
+      "bs_mathematics"
+     ],
+     "salary": 92000
+    },
+    {
+     "title": "Portfolio Manager",
+     "wage": 69.71,
+     "min_hours": 300,
+     "min_performance": 0.82,
+     "education_any": [
+      "mba"
+     ],
+     "salary": 145000
+    }
+   ]
+  },
+  {
+   "id": "software_developer",
+   "name": "Software Developer",
+   "minigame": "code_fix",
+   "kind": "pc",
+   "check": "standard",
+   "skill": "logic",
+   "pay_type": "salary",
+   "blurb": "Read the failing test, find the bug and type the fixed line, or trace the function and type what it returns.",
+   "shifts": [
+    {
+     "name": "Core hours",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "start": 10,
+     "end": 18
+    },
+    {
+     "name": "Early",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "start": 8,
+     "end": 16
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Software Intern",
+     "wage": 23.08,
+     "min_hours": 0,
+     "min_performance": 0.0,
+     "education_any": [
+      "bs_computer_science",
+      "minor_computer_science",
+      "cert_it_support"
+     ],
+     "salary": 48000
+    },
+    {
+     "title": "Junior Developer",
+     "wage": 37.5,
+     "min_hours": 40,
+     "min_performance": 0.66,
+     "education_any": [
+      "bs_computer_science"
+     ],
+     "salary": 78000
+    },
+    {
+     "title": "Software Engineer",
+     "wage": 53.85,
+     "min_hours": 140,
+     "min_performance": 0.74,
+     "education_any": [
+      "bs_computer_science"
+     ],
+     "salary": 112000
+    },
+    {
+     "title": "Senior Engineer",
+     "wage": 71.15,
+     "min_hours": 260,
+     "min_performance": 0.8,
+     "education_any": [
+      "bs_computer_science",
+      "ms_computer_science"
+     ],
+     "salary": 148000
+    },
+    {
+     "title": "Engineering Manager",
+     "wage": 87.5,
+     "min_hours": 420,
+     "min_performance": 0.85,
+     "education_any": [
+      "ms_computer_science",
+      "mba"
+     ],
+     "salary": 182000
+    }
+   ]
+  },
+  {
+   "id": "police_officer",
+   "name": "Police",
+   "minigame": "traffic_patrol",
+   "kind": "physical",
+   "check": "trusted",
+   "skill": "fitness",
+   "adult": true,
+   "pay_type": "salary",
+   "blurb": "Work the radar on your beat: lock onto speeders and red-light runners, pull them over and write the right citation.",
+   "shifts": [
+    {
+     "name": "Day patrol",
+     "days": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "start": 7,
+     "end": 19
+    },
+    {
+     "name": "Night patrol",
+     "days": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 19,
+     "end": 31
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Police Cadet",
+     "wage": 20.19,
+     "min_hours": 0,
+     "min_performance": 0.0,
+     "salary": 42000
+    },
+    {
+     "title": "Patrol Officer",
+     "wage": 25.96,
+     "min_hours": 36,
+     "min_performance": 0.65,
+     "salary": 54000
+    },
+    {
+     "title": "Corporal",
+     "wage": 29.81,
+     "min_hours": 120,
+     "min_performance": 0.72,
+     "salary": 62000
+    },
+    {
+     "title": "Sergeant",
+     "wage": 35.58,
+     "min_hours": 240,
+     "min_performance": 0.78,
+     "education_any": [
+      "aa_general",
+      "ba_history",
+      "ba_business"
+     ],
+     "salary": 74000
+    },
+    {
+     "title": "Lieutenant",
+     "wage": 43.27,
+     "min_hours": 420,
+     "min_performance": 0.84,
+     "education_tags": [
+      "degree:bachelor"
+     ],
+     "salary": 90000
+    }
+   ]
+  },
+  {
+   "id": "firefighter",
+   "name": "Fire Rescue",
+   "minigame": "fire_hose",
+   "kind": "physical",
+   "check": "standard",
+   "skill": "fitness",
+   "adult": true,
+   "pay_type": "salary",
+   "blurb": "Knock down fires before they spread across the building with the hose, and swing the ladder to anyone trapped at a window.",
+   "shifts": [
+    {
+     "name": "A shift",
+     "days": [
+      0,
+      3,
+      6
+     ],
+     "start": 7,
+     "end": 31
+    },
+    {
+     "name": "B shift",
+     "days": [
+      1,
+      4
+     ],
+     "start": 7,
+     "end": 31
+    },
+    {
+     "name": "C shift",
+     "days": [
+      2,
+      5
+     ],
+     "start": 7,
+     "end": 31
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Probationary Firefighter",
+     "wage": 19.23,
+     "min_hours": 0,
+     "min_performance": 0.0,
+     "salary": 40000
+    },
+    {
+     "title": "Firefighter",
+     "wage": 24.04,
+     "min_hours": 48,
+     "min_performance": 0.65,
+     "education_any": [
+      "cert_cpr"
+     ],
+     "salary": 50000
+    },
+    {
+     "title": "Engineer",
+     "wage": 27.88,
+     "min_hours": 150,
+     "min_performance": 0.72,
+     "education_any": [
+      "cert_cpr"
+     ],
+     "salary": 58000
+    },
+    {
+     "title": "Fire Captain",
+     "wage": 34.62,
+     "min_hours": 300,
+     "min_performance": 0.8,
+     "education_any": [
+      "cert_cpr"
+     ],
+     "salary": 72000
+    }
+   ]
+  },
+  {
+   "id": "paramedic",
+   "name": "EMS",
+   "minigame": "ems_call",
+   "kind": "physical",
+   "check": "trusted",
+   "skill": "knowledge",
+   "adult": true,
+   "pay_type": "salary",
+   "blurb": "On each call, read the vitals and treat in the right order: airway, bleeding, then the rest, by putting the right gear on the right spot.",
+   "shifts": [
+    {
+     "name": "Day unit",
+     "days": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "start": 7,
+     "end": 19
+    },
+    {
+     "name": "Night unit",
+     "days": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "start": 19,
+     "end": 31
+    }
+   ],
+   "ranks": [
+    {
+     "title": "EMT Trainee",
+     "wage": 17.31,
+     "min_hours": 0,
+     "min_performance": 0.0,
+     "salary": 36000
+    },
+    {
+     "title": "EMT-Basic",
+     "wage": 20.19,
+     "min_hours": 36,
+     "min_performance": 0.65,
+     "education_any": [
+      "cert_cpr"
+     ],
+     "salary": 42000
+    },
+    {
+     "title": "Paramedic",
+     "wage": 26.92,
+     "min_hours": 120,
+     "min_performance": 0.72,
+     "education_any": [
+      "cert_cpr"
+     ],
+     "salary": 56000
+    },
+    {
+     "title": "Critical Care Paramedic",
+     "wage": 32.69,
+     "min_hours": 260,
+     "min_performance": 0.8,
+     "education_any": [
+      "bs_nursing",
+      "bs_biology"
+     ],
+     "salary": 68000
+    },
+    {
+     "title": "EMS Supervisor",
+     "wage": 38.46,
+     "min_hours": 420,
+     "min_performance": 0.84,
+     "education_any": [
+      "bs_nursing",
+      "bs_biology"
+     ],
+     "salary": 80000
+    }
+   ]
+  },
+  {
+   "id": "university_researcher",
+   "name": "Research",
+   "minigame": "lab_pipette",
+   "kind": "physical",
+   "check": "standard",
+   "skill": "knowledge",
+   "pay_type": "salary",
+   "blurb": "Follow the protocol: draw each reagent with the pipette and dispense the exact volume into the right wells of the plate.",
+   "shifts": [
+    {
+     "name": "Lab hours",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "start": 9,
+     "end": 17
+    },
+    {
+     "name": "Late lab",
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "start": 13,
+     "end": 21
+    }
+   ],
+   "ranks": [
+    {
+     "title": "Undergraduate Research Assistant",
+     "wage": 14.42,
+     "min_hours": 0,
+     "min_performance": 0.0,
+     "salary": 30000
+    },
+    {
+     "title": "Research Technician",
+     "wage": 20.19,
+     "min_hours": 40,
+     "min_performance": 0.65,
+     "education_any": [
+      "bs_biology",
+      "bs_chemistry",
+      "bs_computer_science",
+      "bs_mathematics"
+     ],
+     "salary": 42000
+    },
+    {
+     "title": "Lab Manager",
+     "wage": 26.92,
+     "min_hours": 140,
+     "min_performance": 0.72,
+     "education_any": [
+      "bs_biology",
+      "bs_chemistry"
+     ],
+     "salary": 56000
+    },
+    {
+     "title": "Postdoctoral Fellow",
+     "wage": 30.77,
+     "min_hours": 240,
+     "min_performance": 0.78,
+     "education_tags": [
+      "degree:master"
+     ],
+     "salary": 64000
+    },
+    {
+     "title": "Principal Investigator",
+     "wage": 56.73,
+     "min_hours": 480,
+     "min_performance": 0.85,
+     "education_tags": [
+      "degree:master"
+     ],
+     "salary": 118000
+    }
+   ]
   }
  ]
 }

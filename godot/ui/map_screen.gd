@@ -11,6 +11,9 @@ const ROAD := {"hamilton": [Color("#E9E4D8"), 16.0], "main": [Color("#D9D2C2"), 
 const WORK := Color("#E8B923")
 const YOU := Color("#FF4FA3")
 
+## Set before adding to embed the map in another screen (pause menu tab): it then keeps its
+## parent's layout and ignores M / Esc.
+var embedded := false
 var _zoom := 0.55        # pixels per meter
 var _center := Vector2.ZERO   # world x,z at the screen center
 var _drag := false
@@ -20,7 +23,13 @@ var _work: Array = []    # [{name, pos}]
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	if not embedded:
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+	else:
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		size_flags_vertical = Control.SIZE_EXPAND_FILL
+		custom_minimum_size = Vector2(600, 400)
+		clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	_font = ThemeDB.fallback_font
@@ -51,12 +60,12 @@ func _ready() -> void:
 
 
 func _screen() -> Vector2:
-	return get_viewport_rect().size
+	return size if embedded else get_viewport_rect().size
 
 
 func _process(_d: float) -> void:
 	# Fill the screen whatever the parent's layout; redraw so the "you" arrow stays live.
-	if position != Vector2.ZERO or size != _screen():
+	if not embedded and (position != Vector2.ZERO or size != _screen()):
 		position = Vector2.ZERO
 		size = _screen()
 	queue_redraw()
@@ -111,6 +120,20 @@ func _draw() -> void:
 		draw_circle(s, 7.0, Color("#4F9A5A"))
 		draw_string_outline(_font, s + Vector2(10, 5), "Home", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
 		draw_string(_font, s + Vector2(10, 5), "Home", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#B8E0BE"))
+	var phone := get_node_or_null("/root/Phone")
+	if phone:
+		for p in phone.upcoming_plans():
+			var pp: Vector3 = phone._plan_pos(p)
+			var s := _to_screen(Vector2(pp.x, pp.z))
+			draw_circle(s, 6.0, Color("#B8577A"))
+			draw_string_outline(_font, s + Vector2(10, 5), "%s (%s)" % [p.place, p.name], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color.BLACK)
+			draw_string(_font, s + Vector2(10, 5), "%s (%s)" % [p.place, p.name], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#F2C6DA"))
+		if phone.has_waypoint():
+			var wp: Vector3 = phone.waypoint
+			var s := _to_screen(Vector2(wp.x, wp.z))
+			draw_colored_polygon(PackedVector2Array([s + Vector2(0, -16), s + Vector2(8, -4), s + Vector2(0, 4), s + Vector2(-8, -4)]), Color("#FFD27A"))
+			draw_string_outline(_font, s + Vector2(12, -6), "GPS: " + str(phone.waypoint_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
+			draw_string(_font, s + Vector2(12, -6), "GPS: " + str(phone.waypoint_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#FFD27A"))
 	var pl := GameState.get_player()
 	if pl:
 		var s := _to_screen(Vector2(pl.global_position.x, pl.global_position.z))
@@ -118,7 +141,7 @@ func _draw() -> void:
 		var dir := Vector2(fwd.x, fwd.z).normalized()
 		var side := Vector2(-dir.y, dir.x)
 		draw_colored_polygon(PackedVector2Array([s + dir * 14.0, s - dir * 8.0 + side * 8.0, s - dir * 8.0 - side * 8.0]), YOU)
-	var help := "Map  ·  wheel: zoom  ·  drag: pan  ·  M or Esc: close"
+	var help := "Map  ·  wheel: zoom  ·  drag: pan  ·  right-click: set GPS" + ("" if embedded else "  ·  M or Esc: close")
 	draw_string_outline(_font, Vector2(24, ss.y - 24), help, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 3, Color.BLACK)
 	draw_string(_font, Vector2(24, ss.y - 24), help, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 
@@ -133,12 +156,20 @@ func _gui_input(event: InputEvent) -> void:
 			queue_redraw()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			_drag = event.pressed
+		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			var phone := get_node_or_null("/root/Phone")
+			if phone:
+				var w: Vector2 = (event.position - _screen() * 0.5) / _zoom + _center
+				phone.set_waypoint(Vector3(w.x, 0.0, w.y), "Marked spot")
+				queue_redraw()
 	elif event is InputEventMouseMotion and _drag:
 		_center -= event.relative / _zoom
 		queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if embedded:
+		return
 	if event.is_action_pressed("map") or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		UI.close_panel(self)
