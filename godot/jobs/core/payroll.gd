@@ -133,7 +133,7 @@ func pay(job_id: String) -> Dictionary:
 	var tax := withholding(gross, periods)
 	var net := snappedf(gross - float(tax.total), 0.01)
 	var stub := {
-		"job_id": job_id, "employer": e.employer, "title": e.title, "period_start_day": int(e.start_day),
+		"job_id": job_id, "employer": e.employer, "company": e.employer, "title": e.title, "period_start_day": int(e.start_day),
 		"period_end_day": js.day_index(), "pay_day": js.day_index(), "hours": snappedf(float(e.hours), 0.01),
 		"gross": gross, "commission": snappedf(float(e.commission), 0.01), "tax": tax.total, "federal": tax.federal,
 		"fica": tax.fica, "state": tax.state, "net": net, "pay_type": e.pay_type,

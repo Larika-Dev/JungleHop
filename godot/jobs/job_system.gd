@@ -978,27 +978,28 @@ func application_for(job_id: String) -> Dictionary:
 	return hiring.open_app_for(job_id)
 
 
-func can_interview(app_id: int) -> String:
-	var a: Dictionary = hiring.find(app_id)
+func can_interview(app_id) -> String:
+	var a: Dictionary = hiring.find(int(app_id))
 	return "No such application" if a.is_empty() else hiring.can_interview(a)
 
 
 ## [{q, a: [[text, score]...]}] for the interview panel (scores are for the game, not shown).
-func interview_questions(app_id: int) -> Array:
-	var a: Dictionary = hiring.find(app_id)
+func interview_questions(app_id) -> Array:
+	var a: Dictionary = hiring.find(int(app_id))
 	return [] if a.is_empty() else hiring.questions(a)
 
 
-func finish_interview(app_id: int, choices: Array) -> Dictionary:
-	return hiring.finish_interview(app_id, choices)
+func finish_interview(app_id, choices: Array) -> Dictionary:
+	return hiring.finish_interview(int(app_id), choices)
 
 
-func accept_offer(app_id: int) -> Dictionary:
-	return hiring.accept(app_id)
+func accept_offer(app_id) -> Dictionary:
+	return hiring.accept(int(app_id)) if str(app_id).is_valid_int() else {"ok": false, "reason": "No offer to accept"}
 
 
-func decline_offer(app_id: int) -> void:
-	hiring.decline(app_id)
+func decline_offer(app_id) -> void:
+	if str(app_id).is_valid_int():
+		hiring.decline(int(app_id))
 
 
 ## Upcoming shifts for the calendar: [{job_id, title, place, start_min, end_min, name}].
