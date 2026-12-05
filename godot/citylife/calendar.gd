@@ -12,6 +12,8 @@ const MONTHS_SHORT := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "
 const WEEKDAYS := ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 static var _start_unix := -1
+static var _date_cache := {}
+static var _desc_cache := {}
 
 
 static func _start() -> int:
@@ -23,8 +25,13 @@ static func _start() -> int:
 
 ## {year, month (1-12), day, weekday (0 = Monday)} for a GameClock day (1-based).
 static func date_of(game_day: int) -> Dictionary:
+	var c = _date_cache.get(game_day)
+	if c != null:
+		return c
 	var d := Time.get_datetime_dict_from_unix_time(_start() + (game_day - 1) * 86400)
-	return {"year": int(d.year), "month": int(d.month), "day": int(d.day), "weekday": (game_day - 1) % 7 if game_day >= 1 else posmod(game_day - 1, 7)}
+	var out := {"year": int(d.year), "month": int(d.month), "day": int(d.day), "weekday": posmod(game_day - 1, 7)}
+	_date_cache[game_day] = out
+	return out
 
 
 ## Game day for a calendar date (inverse of date_of).
@@ -117,13 +124,19 @@ static func is_game_day(game_day: int) -> bool:
 
 
 static func describe(game_day: int) -> Dictionary:
+	var c = _desc_cache.get(game_day)
+	if c != null:
+		return c
 	var date := date_of(game_day)
-	return {
+	c = {
 		"year": date.year, "month": date.month, "day": date.day, "weekday": date.weekday,
 		"weekday_name": WEEKDAYS[date.weekday], "month_name": MONTHS[date.month - 1],
 		"season": season_of(date.month), "holiday": holiday_of(date), "term": term_of(date),
 		"game_day": is_game_day(game_day), "weekend": date.weekday >= 5,
+		"closure": is_closure_holiday(date),
 	}
+	_desc_cache[game_day] = c
+	return c
 
 
 ## "Mon, Aug 24 2026"

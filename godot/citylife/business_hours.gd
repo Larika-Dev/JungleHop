@@ -71,33 +71,56 @@ static func kind_of(b: Dictionary) -> String:
 
 
 static func has_hours(b: Dictionary) -> bool:
-	return TABLE.has(kind_of(b))
+	return TABLE.has(_kind(b))
 
 
 ## [open, close] for the day, close may exceed 24. [] if closed all day.
+static var _hours_cache := {}
+static var _kind_cache := {}
+
+
 static func hours_on(b: Dictionary, game_day: int) -> Array:
-	var kind := kind_of(b)
-	if not TABLE.has(kind):
-		return []
-	var date := CityCalendar.date_of(game_day)
-	if CityCalendar.is_closure_holiday(date) and not (kind in HOLIDAY_OPEN):
-		return []
-	var wd: int = date.weekday
-	var row: Array = TABLE[kind][0 if wd < 5 else (1 if wd == 5 else 2)]
-	# Academic buildings keep shorter hours outside term.
-	if kind in ["historic_academic", "modern_academic", "library"] and CityCalendar.term_of(date) in ["break", "summer"] and not row.is_empty():
-		row = [maxf(row[0], 8.0), minf(row[1], 18.0)]
+	return _hours_kind(_kind(b), game_day)
+
+
+## kind_of, cached on the building dictionary's id.
+static func _kind(b: Dictionary) -> String:
+	var id = b.get("id")
+	if id == null:
+		return kind_of(b)
+	var k = _kind_cache.get(id)
+	if k == null:
+		k = kind_of(b)
+		_kind_cache[id] = k
+	return k
+
+
+static func _hours_kind(kind: String, game_day: int) -> Array:
+	var key := kind + ":" + str(game_day)
+	var c = _hours_cache.get(key)
+	if c != null:
+		return c
+	var row: Array = []
+	if TABLE.has(kind):
+		var info := CityCalendar.describe(game_day)
+		if not (info.closure and not (kind in HOLIDAY_OPEN)):
+			var wd: int = info.weekday
+			row = TABLE[kind][0 if wd < 5 else (1 if wd == 5 else 2)]
+			# Academic buildings keep shorter hours outside term.
+			if kind in ["historic_academic", "modern_academic", "library"] and info.term in ["break", "summer"] and not row.is_empty():
+				row = [maxf(row[0], 8.0), minf(row[1], 18.0)]
+	_hours_cache[key] = row
 	return row
 
 
 static func is_open(b: Dictionary, game_day: int, hour: float) -> bool:
-	var kind := kind_of(b)
-	if kind in NO_HOURS or not TABLE.has(kind):
+	var kind := _kind(b)
+	if not TABLE.has(kind):
 		return true    # homes: residents come and go; no posted hours
-	var today := hours_on(b, game_day)
+	var today := _hours_kind(kind, game_day)
 	if not today.is_empty() and hour >= float(today[0]) and hour < float(today[1]):
 		return true
-	var yest := hours_on(b, game_day - 1)   # last night's late hours spill past midnight
+	var yest := _hours_kind(kind, game_day - 1)   # last night's late hours spill past midnight
 	return not yest.is_empty() and float(yest[1]) > 24.0 and hour < float(yest[1]) - 24.0
 
 
@@ -130,7 +153,7 @@ static func hours_text(b: Dictionary, game_day: int) -> String:
 ## The whole week as lines, Monday first, for a door sign.
 static func week_text(b: Dictionary, game_day: int) -> PackedStringArray:
 	var out := PackedStringArray()
-	var monday := game_day - CityCalendar.date_of(game_day).weekday
+	var monday: int = game_day - int(CityCalendar.date_of(game_day).weekday)
 	for k in 7:
 		out.append("%s  %s" % [CityCalendar.WEEKDAYS[k].substr(0, 3), hours_text(b, monday + k).replace("Closed today", "Closed")])
 	return out

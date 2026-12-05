@@ -31,6 +31,8 @@ var _prebuild_cursor := 0
 var _party_cache := {}
 var _student_houses: Array = []
 var builds := 0
+var _doors := PackedVector3Array()
+var _plans := {}    # i -> {day: plan} for the last two days built
 
 
 func _init(p_population: Array, p_buildings: Array, p_weather: CityWeather) -> void:
@@ -38,6 +40,8 @@ func _init(p_population: Array, p_buildings: Array, p_weather: CityWeather) -> v
 	buildings = p_buildings
 	weather = p_weather
 	places = CityPlaces.index(buildings)
+	for b in buildings:
+		_doors.append(CityPlaces.door(b))
 	resize()
 	var seen := {}
 	for rec in population:
@@ -64,9 +68,11 @@ func invalidate(i: int = -1) -> void:
 	if i < 0:
 		_day.fill(-999)
 		_next_day.fill(-999)
+		_plans.clear()
 	elif i < _day.size():
 		_day[i] = -999
 		_next_day[i] = -999
+		_plans.erase(i)
 
 
 ## The schedule NpcSimulation follows for NPC i on day (0-based).
@@ -109,8 +115,8 @@ func build(i: int, day: int) -> Array:
 	var home := home_of(rec)
 	if home < 0:
 		return [[0.0, "home", 0]]
-	var prev := _plan(i, day - 1)
-	var cur := _plan(i, day)
+	var prev := _plan_cached(i, day - 1)
+	var cur := _plan_cached(i, day)
 	var out: Array = []
 	# What they were doing at midnight: asleep, or still out from last night.
 	var carry: Array = []
@@ -141,6 +147,19 @@ func build(i: int, day: int) -> Array:
 	return _normalize(out)
 
 
+func _plan_cached(i: int, day: int) -> Dictionary:
+	var m: Dictionary = _plans.get(i, {})
+	if m.has(day):
+		return m[day]
+	var p := _plan(i, day)
+	if m.size() >= 3:
+		var lo: int = m.keys().min()
+		m.erase(lo)
+	m[day] = p
+	_plans[i] = m
+	return p
+
+
 ## One day's plan from waking up: {wake, bed (may pass 24), blocks}.
 func _plan(i: int, day: int) -> Dictionary:
 	var rec: Dictionary = population[i]
@@ -152,7 +171,7 @@ func _plan(i: int, day: int) -> Dictionary:
 	var home := home_of(rec)
 	var p := {"wake": 7.0, "bed": 23.0, "blocks": []}
 	var chrono := str(prefs.get("chronotype", "regular"))
-	var off := bool(info.weekend) or info.holiday != ""
+	var off: bool = bool(info.weekend) or str(info.holiday) != ""
 	match chrono:
 		"early_bird":
 			p.wake = rng.randf_range(5.5, 6.5) + (0.5 if off else 0.0)
@@ -192,16 +211,31 @@ func _open(bi: int, day: int, h: float, dur: float = 0.5) -> bool:
 
 ## First open place among candidates (favourite first), nearest to `near` if given.
 func _pick_open(cands: Array, day: int, h: float, dur: float, rng: RandomNumberGenerator, near := Vector3.INF) -> int:
-	var list: Array = []
-	for c in cands:
-		if c is int and c >= 0 and _open(c, day, h, dur):
-			list.append(c)
-	if list.is_empty():
+	if near == Vector3.INF:
+		for c in cands:
+			if c is int and c >= 0 and _open(c, day, h, dur):
+				return c
 		return -1
-	if near != Vector3.INF and list.size() > 1:
-		list.sort_custom(func(a, b): return CityPlaces.door(buildings[a]).distance_squared_to(near) < CityPlaces.door(buildings[b]).distance_squared_to(near))
-		return list[rng.randi() % mini(3, list.size())]
-	return list[0]
+	# A favourite ([fav] + list: the first entry appears twice) if open, else
+	# one of the three nearest open places.
+	if cands.size() > 1 and cands[0] is int and cands[0] >= 0 and cands.find(cands[0], 1) >= 0 and _open(cands[0], day, h, dur):
+		return cands[0]
+	var best := [-1, -1, -1]
+	var bd := [INF, INF, INF]
+	for c in cands:
+		if not (c is int) or c < 0:
+			continue
+		var d := _doors[c].distance_squared_to(near)
+		if d >= bd[2] or not _open(c, day, h, dur):
+			continue
+		if d < bd[0]:
+			best = [c, best[0], best[1]]; bd = [d, bd[0], bd[1]]
+		elif d < bd[1]:
+			best = [best[0], c, best[1]]; bd = [bd[0], d, bd[1]]
+		else:
+			best[2] = c; bd[2] = d
+	var n := 3 if best[2] >= 0 else (2 if best[1] >= 0 else (1 if best[0] >= 0 else 0))
+	return best[rng.randi() % n] if n > 0 else -1
 
 
 func _bad(day: int, h: float) -> bool:
@@ -209,7 +243,7 @@ func _bad(day: int, h: float) -> bool:
 
 
 func _home_pos(home: int) -> Vector3:
-	return CityPlaces.door(buildings[home])
+	return _doors[home]
 
 
 func _worker(i: int, rec: Dictionary, prefs: Dictionary, info: Dictionary, day: int, rng: RandomNumberGenerator, p: Dictionary, home: int) -> void:
@@ -240,7 +274,7 @@ func _worker(i: int, rec: Dictionary, prefs: Dictionary, info: Dictionary, day: 
 	if l >= 6.0:
 		var lunch := s + l * 0.5
 		if rng.randf() < 0.6:
-			var wp := CityPlaces.door(buildings[work])
+			var wp := _doors[work]
 			var f := _pick_open(places.food, day, lunch, 0.5, rng, wp)
 			if f >= 0:
 				_add(p, lunch, "eat", f)
@@ -275,7 +309,7 @@ func _student(i: int, rec: Dictionary, prefs: Dictionary, info: Dictionary, day:
 	var dining: Array = places.dining
 	if rng.randf() < 0.4 and p.wake + 0.4 < first - 0.6:
 		_add(p, p.wake + 0.35, "eat", _pick_open(dining + places.cafe, day, p.wake + 0.35, 0.4, rng, _home_pos(home)))
-	var t := p.wake + 0.4
+	var t: float = p.wake + 0.4
 	var ate_lunch := false
 	var lib: int = places.library[hash([rec.npc_id, "lib"]) % places.library.size()] if not places.library.is_empty() else -1
 	var ambitious := float(rec.traits.get("ambitious", 0.5))
@@ -283,11 +317,11 @@ func _student(i: int, rec: Dictionary, prefs: Dictionary, info: Dictionary, day:
 		if c.start - t > 1.0:
 			# A gap: lunch if it is lunchtime, otherwise study or hang out on the quad.
 			if not ate_lunch and t <= 13.5 and c.start >= 12.0:
-				var f := _pick_open(dining + places.food, day, maxf(t, 11.5), 0.6, rng, CityPlaces.door(buildings[c.building]))
+				var f := _pick_open(dining + places.food, day, maxf(t, 11.5), 0.6, rng, _doors[c.building])
 				_add(p, maxf(t, 11.5), "eat", f)
 				ate_lunch = f >= 0
 			elif not _bad(day, t) and rng.randf() < 0.35:
-				var pk := CityParks.nearest(CityPlaces.door(buildings[c.building]))
+				var pk := CityParks.nearest(_doors[c.building])
 				_add(p, t, "park", c.building, CityParks.spot(pk, hash([i, day, int(t)]), buildings))
 			elif lib >= 0 and _open(lib, day, t, 0.8):
 				_add(p, t, "study", lib)
@@ -322,7 +356,7 @@ func _unemployed(i: int, rec: Dictionary, prefs: Dictionary, info: Dictionary, d
 		return
 	p.wake = maxf(p.wake, rng.randf_range(7.5, 9.5))
 	_add(p, p.wake, "home", home)
-	var t := p.wake + 1.0
+	var t: float = p.wake + 1.0
 	if rng.randf() < 0.6:
 		var cands: Array = places.office.duplicate()
 		if cands.is_empty(): cands = places.shop.duplicate()
@@ -342,7 +376,7 @@ func _unemployed(i: int, rec: Dictionary, prefs: Dictionary, info: Dictionary, d
 func _free_day(i: int, rec: Dictionary, prefs: Dictionary, info: Dictionary, day: int, rng: RandomNumberGenerator, p: Dictionary, home: int, retired: bool) -> void:
 	_add(p, p.wake, "home", home)
 	var t: float = p.wake + rng.randf_range(0.5, 1.25)
-	var fan := rec.role == "student" or "basketball" in rec.get("interests", []) or "sports" in rec.get("interests", []) or hash([rec.npc_id, "fan"]) % 5 == 0
+	var fan: bool = rec.role == "student" or "basketball" in rec.get("interests", []) or "sports" in rec.get("interests", []) or hash([rec.npc_id, "fan"]) % 5 == 0
 	if info.game_day and fan and places.stadium >= 0 and hash([rec.npc_id, day, "game"]) % 10 < (7 if rec.role == "student" else 5):
 		var fq := 1
 		_add(p, maxf(t, 9.5), "tailgate", places.stadium, CityParks.spot(fq, hash([i, day, "tg"]), buildings))
@@ -351,7 +385,7 @@ func _free_day(i: int, rec: Dictionary, prefs: Dictionary, info: Dictionary, day
 		_evening(i, rec, prefs, info, day, rng, p, home, 17.5)
 		return
 	# Morning
-	var market := info.weekday == 5 and info.month >= 4 and info.month <= 11 and not _bad(day, 9.0)
+	var market: bool = info.weekday == 5 and info.month >= 4 and info.month <= 11 and not _bad(day, 9.0)
 	var r := rng.randf()
 	if market and r < (0.45 if retired else 0.25):
 		_add(p, maxf(t, 8.0), "market", int(places.grocery[0]) if not places.grocery.is_empty() else home, CityParks.spot(3, hash([i, day, "mk"]), buildings))
@@ -423,7 +457,7 @@ func _evening(i: int, rec: Dictionary, prefs: Dictionary, info: Dictionary, day:
 			drng.seed = hash([a, b, day, "place"])
 			var cands: Array = places.food.duplicate()
 			var hp := _home_pos(home)
-			cands.sort_custom(func(x, y): return CityPlaces.door(buildings[x]).distance_squared_to(hp) < CityPlaces.door(buildings[y]).distance_squared_to(hp))
+			cands.sort_custom(func(x, y): return _doors[x].distance_squared_to(hp) < _doors[y].distance_squared_to(hp))
 			var spot_b := _pick_open(cands.slice(0, 12), day, 19.0, 1.5, drng)
 			if spot_b >= 0:
 				_add(p, 19.0, "date", spot_b)

@@ -86,6 +86,8 @@ func _init() -> void:
 	# Full simulated day with the routines plugged into the simulation.
 	var sim := NpcSimulation.new(pop, bld)
 	sim.walkways = null
+	sim.focus = Vector3(0, 0, 0)   # the player at The Summit
+	sim.has_focus = true
 	sim.schedule_provider = routines.schedule
 	sim.tick_hook = func(d: int) -> void: routines.prebuild(d, 30)
 	var worst := 0
@@ -128,7 +130,7 @@ func _init() -> void:
 	var bar := -1
 	for k in bld.size():
 		if BusinessHours.kind_of(bld[k]) == "bar": bar = k; break
-	check(BusinessHours.is_open(bld[bar], 3, 25.5 - 24.0 + 24.0 - 24.0 + 1.0) and not BusinessHours.is_open(bld[bar], 3, 10.0), "bars open late, closed in the morning")
+	check(BusinessHours.is_open(bld[bar], 3, 1.0) and BusinessHours.is_open(bld[bar], 3, 23.0) and not BusinessHours.is_open(bld[bar], 3, 10.0), "bars open late, closed in the morning")
 	print("  total %d ms" % (Time.get_ticks_msec() - t0))
 	print("RESULT test_routines: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
 	quit(1 if failures else 0)

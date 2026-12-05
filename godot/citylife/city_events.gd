@@ -109,10 +109,10 @@ func _start(kind: String, k: Dictionary, hour: int, rng: RandomNumberGenerator) 
 		e.center = spots[rng.randi() % spots.size()]
 		var want := rng.randi_range(int(k.crowd[0]), int(k.crowd[1]))
 		var students: bool = k.get("students", false)
-		var offset := rng.randi() % npcs.population.size()
+		var offset: int = rng.randi() % npcs.population.size()
 		var n: int = npcs.population.size()
 		for s in n:
-			var i := (offset + s * 7919) % n
+			var i: int = (offset + s * 7919) % n
 			var rec: Dictionary = npcs.population[i]
 			if students and rec.role != "student": continue
 			var hi := routines.home_of(rec)

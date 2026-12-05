@@ -24,6 +24,10 @@ const ROUTE_RADIUS := 300.0     # trips within this of the focus follow the walk
 const STROLL_LENGTH := 60.0     # meters out before turning back
 const STROLL_PACE := 0.7        # strolling speed vs walking speed
 const RIDE_SPEED := 9.0
+## Walking far from the player (out of sight) is compressed so trips fit the
+## schedule; within ROUTE_RADIUS people walk at their real pace.
+const FAR_SPEEDUP := 6.0
+const SEEN_RADIUS := 150.0      # beyond the streamer's unload radius (140 m)
 const MAX_RIDE_SECONDS := 10.0   # real seconds; one game hour is 60 s, so trips fit the schedule
 
 var population: Array
@@ -184,6 +188,8 @@ func update_one(i: int, t: float, snap := false, can_route := true) -> void:
 			_set_path(i, _route(i))
 		else:
 			_want.append(i)
+	if has_focus and focus.distance_squared_to(pos[i]) > SEEN_RADIUS * SEEN_RADIUS:
+		speed *= FAR_SPEEDUP   # nobody sees them: get there in time for their next block
 	var plen := _plen[i]
 	var travelled := maxf(0.0, (t - _depart[i]) * NpcConfig.REAL_SECONDS_PER_GAME_HOUR) * speed
 	var total := _travel_equivalent(plen, speed) * speed
