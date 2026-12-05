@@ -199,10 +199,10 @@ func _stats_text() -> String:
 	if jobs and jobs.has_method("shift_status"):
 		var s: Dictionary = jobs.shift_status()
 		if not s.is_empty():
-			return "$%.2f/hr   on shift %d:%02d   earned $%.2f%s   review %d%%   ends in %d:%02d" % [
+			return "$%.2f/hr   on shift %d:%02d   earned $%.2f%s   review %d%%   ends in %d:%02d%s" % [
 				s.wage, int(s.minutes) / 60, int(s.minutes) % 60, s.earned,
 				("  tips $%.2f" % s.tips) if s.tips > 0 else "", roundi(s.performance * 100),
-				maxi(0, int(s.ends_in)) / 60, maxi(0, int(s.ends_in)) % 60]
+				maxi(0, int(s.ends_in)) / 60, maxi(0, int(s.ends_in)) % 60, s.get("crew", "")]
 	var avg := 0.0
 	for s in scores:
 		avg += s
@@ -220,6 +220,37 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		clock_out()
+
+
+const FALLBACK_NAMES := ["Ava Ramos", "Ben Okafor", "Chloe Park", "Dev Patel", "Ella Brooks", "Femi Mensah", "Grace Liu",
+	"Hector Alvarez", "Isla Moreau", "Jamal Tatum", "Kira Sato", "Leo Haddad", "Maya Chen", "Noah Pike", "Omar Santos", "Priya Shah"]
+
+
+## A resident's name for a customer, client or patient: real NPCs from the
+## population when it is loaded, so the people you serve live in town.
+func person_name() -> String:
+	var npcs := get_node_or_null("/root/NPCs") if is_inside_tree() else null
+	if npcs and npcs.get("population") is Array and not npcs.population.is_empty():
+		var rec: Dictionary = npcs.population[rng.randi_range(0, npcs.population.size() - 1)]
+		var n := String(rec.get("name", ""))
+		if n == "":
+			n = ("%s %s" % [rec.get("first", ""), rec.get("last", "")]).strip_edges()
+		if n != "":
+			return n
+	return pick(FALLBACK_NAMES)
+
+
+func first_name(full: String) -> String:
+	return full.split(" ")[0]
+
+
+## "Coworkers on shift: ..." from JobSystem, for the header.
+func crew_text() -> String:
+	if jobs and job_id != "" and jobs.has_method("coworker_names"):
+		var names: Array = jobs.coworker_names(job_id, 3)
+		if not names.is_empty():
+			return "   crew: " + ", ".join(PackedStringArray(names))
+	return ""
 
 
 func pick(arr: Array):
