@@ -94,6 +94,8 @@ func _on_game_started() -> void:
 		_loaded = false
 		return
 	reset()
+	# Everyone has a phone plan.
+	add_recurring("phone_plan", 12.0, CYCLE_DAYS, "Phone plan (Piedmont Wireless)", "utilities")
 
 
 ## Fresh finances for a new life: $1,000 cash (Life seeds it), an empty checking account with an
@@ -137,6 +139,11 @@ func net_worth() -> float:
 	var prop := get_node_or_null("/root/Property")
 	if prop and prop.has_method("equity_total"):
 		nw += prop.equity_total()
+	var veh := get_node_or_null("/root/Vehicles")
+	if veh and veh.has_method("owned"):
+		for v in veh.owned():
+			if v is Dictionary:
+				nw += float(v.get("value", 0.0))
 	return snappedf(nw - debt_total(), 0.01)
 
 
