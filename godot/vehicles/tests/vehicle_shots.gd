@@ -32,6 +32,8 @@ func _ready() -> void:
 	cam.far = 1500.0
 	city.add_child(cam)
 	for v in VIEWS:
+		if args.has("--drive-only"):
+			break
 		var xf: Transform3D = Vehicles.sites.xf[v[1]]
 		GameClock.set_time(1, 15, 30)
 		GameClock.paused = true
@@ -47,7 +49,13 @@ func _ready() -> void:
 	Life.money.add(80000.0, "shots", true)
 	var res: Dictionary = Vehicles.sites.purchase("corva_sprint", {"color": "Carolina Blue", "finish": "pearl", "wheels": "split_ten", "pay": "auto"})
 	await get_tree().physics_frame
-	var car: Car = Vehicles.nodes[res.id]
+	if not res.get("ok", false):
+		push_error("purchase failed: %s" % res)
+		get_tree().quit(1)
+		return
+	var car: Car = Vehicles.nodes.get(res.id)
+	if car == null:
+		car = Vehicles.spawn(res.id)
 	p.teleport(car.global_position + Vector3(3, 0, 0), 0.0)
 	Vehicles.enter_car(car, p)
 	GameClock.paused = false

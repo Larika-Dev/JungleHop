@@ -1108,7 +1108,7 @@ func on_car_crash(c: Car, other: Node, impact: float) -> void:
 		return
 	if other and other.is_in_group("npc") and impact > 4.0 and law:
 		_hit = {"t": GameClock.total_minutes, "pos": c.global_position, "victim": str(other.get("npc_id")) if other.get("npc_id") != null else ""}
-	elif other is Car and impact > 9.0 and law:
+	elif other and (other is Car or other.is_in_group("npc_car")) and impact > 9.0 and law:
 		law.commit("reckless_driving", {"position": c.global_position})
 
 
