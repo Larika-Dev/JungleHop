@@ -84,3 +84,7 @@ cm_quality={
 "type": "float",
 "value": 2.0
 }
+cm_wet={
+"type": "float",
+"value": 0.0
+}
