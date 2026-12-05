@@ -9,8 +9,17 @@ var industry := OptionButton.new()
 var open_only := CheckBox.new()
 
 
+var career := false
+
+
 func with_building(b: String) -> Control:
 	only_building = b
+	return self
+
+
+## "My career": jobs, reviews, pay stubs and applications.
+func with_career() -> Control:
+	career = true
 	return self
 
 
@@ -24,12 +33,12 @@ func _ready() -> void:
 	top.add_theme_constant_override("separation", 16)
 	v.add_child(top)
 	var title := Label.new()
-	title.text = "Companies here" if only_building != "" else "Job listings"
+	title.text = "My career" if career else "Companies here" if only_building != "" else "Job listings"
 	title.add_theme_font_size_override("font_size", 26)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
 	var js := _js()
-	if only_building == "" and js:
+	if only_building == "" and js and not career:
 		industry.add_item("All industries")
 		var inds := {}
 		for c in js.company_order:
@@ -76,6 +85,8 @@ func build_text() -> String:
 	var js := _js()
 	if js == null:
 		return "Job system not loaded."
+	if career:
+		return career_text(js)
 	var want_ind := "" if only_building != "" or industry.selected <= 0 else industry.get_item_text(industry.selected)
 	var s := ""
 	var shown := 0
@@ -123,11 +134,49 @@ func _posting_text(js: Node, id: String) -> String:
 			req.append(" or ".join(PackedStringArray(rk.education_any)))
 		if rk.has("education_tags"):
 			req.append(", ".join(PackedStringArray(rk.education_tags)))
-		ladder.append("%s%s $%.2f%s" % ["> " if mine and js.rank_of(id) == r else "", rk.title, rk.wage, (" [" + "; ".join(req) + "]") if not req.is_empty() else ""])
+		ladder.append("%s%s %s%s" % ["> " if mine and js.rank_of(id) == r else "", rk.title, js.pay_text(id, r), (" [" + "; ".join(req) + "]") if not req.is_empty() else ""])
 	s += "    " + "  →  ".join(ladder) + "\n"
 	if not mine:
 		var why: String = js.can_apply(id)
-		s += "    [color=%s]%s[/color]\n" % ["#7fd88a" if why == "" else "#f2a03d", "You can apply at the staff terminal." if why == "" else why]
+		s += "    [color=%s]%s[/color]\n" % ["#7fd88a" if why == "" else "#f2a03d", ("Walk in and ask for %s: interviews on the spot." % j.manager_name if js.hiring.walk_in(id) else "Apply at the staff terminal or from your phone; interviews by appointment.") if why == "" else why]
+	return s
+
+
+func career_text(js: Node) -> String:
+	var s := ""
+	if js.employment.is_empty():
+		s += "You're not working anywhere right now.\n\n"
+	for id in js.employment:
+		var e: Dictionary = js.employment[id]
+		var j: Dictionary = js.jobs[id]
+		s += "[b][font_size=22]%s, %s[/font_size][/b]\n" % [js.title_of(id), j.place]
+		s += "Pay %s.  Next shift %s.  Manager %s.\n" % [js.pay_text(id), js.next_shift_text(id), j.manager_name]
+		s += "Hours here %.1f (%.1f at this rank).  Running score %d%%.  Strikes %d.  Warnings %d.\n" % [float(e.hours_total), float(e.hours_rank),
+			roundi(float(e.perf) * 100), e.strikes.size(), e.get("warnings", []).size()]
+		var gap: String = js.promotion_gap(id)
+		s += "Next promotion: %s\n" % ("eligible now, ask your manager" if gap == "" else gap)
+		s += "On your next paycheck (%s): $%.2f\n" % [js.day_name(js.payroll.next_payday(id)), js.pending_pay(id)]
+		var revs: Array = e.get("reviews", [])
+		for r in revs.slice(maxi(0, revs.size() - 4)):
+			s += "   Review day %d: %.1f/5, %d/%d shifts, %d late, outcome %s\n" % [int(r.day) + 1, float(r.rating), int(r.worked), int(r.scheduled), int(r.late), r.outcome]
+		s += "\n"
+	var stubs: Array = js.paystubs()
+	if not stubs.is_empty():
+		s += "[b]Pay stubs[/b]\n"
+		for st in stubs.slice(maxi(0, stubs.size() - 8)):
+			s += "   Day %d  %s  %.1f h  gross $%.2f%s  taxes $%.2f  net [b]$%.2f[/b]\n" % [int(st.pay_day) + 1, st.employer, float(st.hours), float(st.gross),
+				("  (commission $%.2f)" % float(st.commission)) if float(st.get("commission", 0.0)) > 0 else "", float(st.tax), float(st.net)]
+		s += "\n"
+	var apps: Array = js.applications()
+	if not apps.is_empty():
+		s += "[b]Applications[/b]\n"
+		for a in apps.slice(maxi(0, apps.size() - 8)):
+			var line := "   %s at %s: %s" % [js.roles[js.jobs[a.job_id].role].name, js.jobs[a.job_id].place, a.status]
+			if a.status == "interview":
+				line += " (%s)" % ("now" if a.walk_in else js.time_text(a.interview_min))
+			s += line + "\n"
+	for h in js.history.slice(maxi(0, js.history.size() - 5)):
+		s += "   Former: %s at %s, left day %d (%s)\n" % [h.title, h.place, int(h.left_day) + 1, h.reason]
 	return s
 
 

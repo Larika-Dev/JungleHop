@@ -1,7 +1,7 @@
 {
  "version": 1,
  "seed": 1795,
- "count": 231,
+ "count": 238,
  "companies": [
   {
    "id": "red_clay_roasters",
@@ -50,7 +50,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 2001,
    "manager": "Avery Moreau",
@@ -84,7 +85,8 @@
     "HAM_N_046"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1961,
    "manager": "Wen Moreau",
@@ -117,7 +119,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1964,
    "manager": "Odette Venable",
@@ -151,7 +154,8 @@
    ],
    "roles": [
     "pizza_cook",
-    "delivery_rider"
+    "delivery_rider",
+    "waiter"
    ],
    "founded": 1936,
    "manager": "Jordan Pettigrew",
@@ -249,7 +253,8 @@
    ],
    "roles": [
     "cashier",
-    "delivery_rider"
+    "delivery_rider",
+    "grocery_cashier"
    ],
    "founded": 1950,
    "manager": "Tobias Lindqvist",
@@ -511,7 +516,8 @@
     "HAM_N_001"
    ],
    "roles": [
-    "bank_teller"
+    "bank_teller",
+    "financial_analyst"
    ],
    "founded": 1936,
    "manager": "Ines Venable",
@@ -1101,7 +1107,8 @@
    ],
    "roles": [
     "barista",
-    "cashier"
+    "cashier",
+    "waiter"
    ],
    "founded": 1902,
    "manager": "Rowan Alvarez",
@@ -1127,7 +1134,8 @@
    ],
    "roles": [
     "bartender",
-    "pizza_cook"
+    "pizza_cook",
+    "waiter"
    ],
    "founded": 1992,
    "manager": "Imani Lyle",
@@ -1707,7 +1715,8 @@
     "HAM_N_014"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1906,
    "manager": "Imani Sato",
@@ -1732,7 +1741,8 @@
     "HAM_N_019"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1896,
    "manager": "Jordan Lyle",
@@ -1756,7 +1766,8 @@
     "HAM_N_037"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 2005,
    "manager": "Morgan Kowalski",
@@ -1781,7 +1792,8 @@
     "HAM_N_044"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1947,
    "manager": "Emeka Tatum",
@@ -1804,7 +1816,8 @@
     "HAM_N_059"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1947,
    "manager": "Emeka Collins",
@@ -1829,7 +1842,8 @@
     "HAM_S_073"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1921,
    "manager": "Dana Ellis",
@@ -1854,7 +1868,8 @@
     "HAM_S_090"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1937,
    "manager": "Reggie Moreau",
@@ -1879,7 +1894,8 @@
     "RRN_0057"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1943,
    "manager": "Riley Chen",
@@ -1902,7 +1918,8 @@
     "RRN_0132"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1940,
    "manager": "Marisol Sato",
@@ -1926,7 +1943,8 @@
     "RRS_0157"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1913,
    "manager": "Theo Chen",
@@ -1951,7 +1969,8 @@
     "RRS_0170"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1988,
    "manager": "Harper Whitaker",
@@ -1974,7 +1993,8 @@
     "RRS_0208"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1894,
    "manager": "Mae Ramos",
@@ -1997,7 +2017,8 @@
     "RRS_0214"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1907,
    "manager": "Theo Ivanova",
@@ -2021,7 +2042,8 @@
     "RRS_0290"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1925,
    "manager": "Elliot Ellis",
@@ -2045,7 +2067,8 @@
     "CBG_1180"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 2011,
    "manager": "Bea Nakamura",
@@ -2068,7 +2091,8 @@
     "CBG_1183"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 2006,
    "manager": "Rowan Pettigrew",
@@ -2091,7 +2115,8 @@
     "CBG_1185"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1901,
    "manager": "Priya Hooper",
@@ -2115,7 +2140,8 @@
     "CBG_1217"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1941,
    "manager": "Rowan Venable",
@@ -2140,7 +2166,8 @@
     "CBG_1230"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1975,
    "manager": "Wen Ivanova",
@@ -2165,7 +2192,8 @@
     "CBG_1234"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1900,
    "manager": "Drew Moreau",
@@ -2190,7 +2218,8 @@
     "CBG_1239"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 2002,
    "manager": "Wen Collins",
@@ -2213,7 +2242,8 @@
     "CBG_1269"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1934,
    "manager": "Marisol Chen",
@@ -2237,7 +2267,8 @@
    ],
    "roles": [
     "cashier",
-    "delivery_rider"
+    "delivery_rider",
+    "grocery_cashier"
    ],
    "founded": 1958,
    "manager": "Wen Alvarez",
@@ -2261,7 +2292,8 @@
    ],
    "roles": [
     "cashier",
-    "delivery_rider"
+    "delivery_rider",
+    "grocery_cashier"
    ],
    "founded": 1953,
    "manager": "Wen Ramos",
@@ -2287,7 +2319,8 @@
    ],
    "roles": [
     "cashier",
-    "delivery_rider"
+    "delivery_rider",
+    "grocery_cashier"
    ],
    "founded": 2006,
    "manager": "Taylor Ramos",
@@ -2312,7 +2345,8 @@
    ],
    "roles": [
     "cashier",
-    "delivery_rider"
+    "delivery_rider",
+    "grocery_cashier"
    ],
    "founded": 1971,
    "manager": "Bea Santos",
@@ -2337,7 +2371,8 @@
    ],
    "roles": [
     "cashier",
-    "delivery_rider"
+    "delivery_rider",
+    "grocery_cashier"
    ],
    "founded": 1970,
    "manager": "Morgan Ferreira",
@@ -2363,7 +2398,8 @@
    ],
    "roles": [
     "cashier",
-    "delivery_rider"
+    "delivery_rider",
+    "grocery_cashier"
    ],
    "founded": 1987,
    "manager": "Emeka Caldwell",
@@ -2388,7 +2424,8 @@
    ],
    "roles": [
     "cashier",
-    "delivery_rider"
+    "delivery_rider",
+    "grocery_cashier"
    ],
    "founded": 1942,
    "manager": "Morgan Barnes",
@@ -2413,7 +2450,8 @@
    ],
    "roles": [
     "cashier",
-    "delivery_rider"
+    "delivery_rider",
+    "grocery_cashier"
    ],
    "founded": 1912,
    "manager": "Dex Whitaker",
@@ -2439,7 +2477,8 @@
    ],
    "roles": [
     "cashier",
-    "delivery_rider"
+    "delivery_rider",
+    "grocery_cashier"
    ],
    "founded": 2003,
    "manager": "Rowan Ellis",
@@ -2487,7 +2526,8 @@
    ],
    "roles": [
     "barista",
-    "cashier"
+    "cashier",
+    "waiter"
    ],
    "founded": 2016,
    "manager": "Drew Okafor",
@@ -3124,7 +3164,8 @@
     "HAM_S_013"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1900,
    "manager": "Dana Collins",
@@ -3365,7 +3406,8 @@
    ],
    "roles": [
     "pizza_cook",
-    "delivery_rider"
+    "delivery_rider",
+    "waiter"
    ],
    "founded": 1971,
    "manager": "Tobias Ramos",
@@ -3389,7 +3431,8 @@
    ],
    "roles": [
     "pizza_cook",
-    "delivery_rider"
+    "delivery_rider",
+    "waiter"
    ],
    "founded": 1954,
    "manager": "Mae Haddad",
@@ -3414,7 +3457,8 @@
    ],
    "roles": [
     "pizza_cook",
-    "delivery_rider"
+    "delivery_rider",
+    "waiter"
    ],
    "founded": 1933,
    "manager": "Riley Ivanova",
@@ -3439,7 +3483,8 @@
    ],
    "roles": [
     "pizza_cook",
-    "delivery_rider"
+    "delivery_rider",
+    "waiter"
    ],
    "founded": 2016,
    "manager": "Wen Ramos",
@@ -3464,7 +3509,8 @@
    ],
    "roles": [
     "pizza_cook",
-    "delivery_rider"
+    "delivery_rider",
+    "waiter"
    ],
    "founded": 1974,
    "manager": "Quinn Haddad",
@@ -3490,7 +3536,8 @@
    ],
    "roles": [
     "pizza_cook",
-    "delivery_rider"
+    "delivery_rider",
+    "waiter"
    ],
    "founded": 1894,
    "manager": "Calvin Lyle",
@@ -3517,7 +3564,8 @@
    ],
    "roles": [
     "pizza_cook",
-    "delivery_rider"
+    "delivery_rider",
+    "waiter"
    ],
    "founded": 1915,
    "manager": "Bea Caldwell",
@@ -3544,7 +3592,8 @@
    ],
    "roles": [
     "pizza_cook",
-    "delivery_rider"
+    "delivery_rider",
+    "waiter"
    ],
    "founded": 1904,
    "manager": "Avery Hooper",
@@ -3569,7 +3618,8 @@
     "HAM_S_012"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1994,
    "manager": "Wen Hooper",
@@ -3594,7 +3644,8 @@
     "HAM_N_005"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1927,
    "manager": "Quinn Brandt",
@@ -3618,7 +3669,8 @@
     "HAM_N_018"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1995,
    "manager": "Dex Brooks",
@@ -3643,7 +3695,8 @@
     "HAM_N_030"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1902,
    "manager": "Bea Battle",
@@ -3666,7 +3719,8 @@
     "HAM_N_032"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1944,
    "manager": "Priya Haddad",
@@ -3690,7 +3744,8 @@
     "HAM_N_033"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 2012,
    "manager": "Emeka Pike",
@@ -3714,7 +3769,8 @@
     "HAM_N_036"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1931,
    "manager": "Morgan Doyle",
@@ -3738,7 +3794,8 @@
     "HAM_N_039"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1968,
    "manager": "Ruth Barnes",
@@ -3763,7 +3820,8 @@
     "HAM_N_057"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1914,
    "manager": "Odette Hooper",
@@ -3786,7 +3844,8 @@
     "HAM_S_070"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1925,
    "manager": "Tobias Barnes",
@@ -3809,7 +3868,8 @@
     "HAM_S_072"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1999,
    "manager": "Calvin Ramos",
@@ -3834,7 +3894,8 @@
     "HAM_S_082"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1987,
    "manager": "Sasha Tatum",
@@ -3858,7 +3919,8 @@
     "HAM_S_089"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1894,
    "manager": "Nadia Chen",
@@ -3882,7 +3944,8 @@
     "HAM_S_095"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1959,
    "manager": "Bea Moreau",
@@ -3905,7 +3968,8 @@
     "RRN_0035"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 2016,
    "manager": "Taylor Alvarez",
@@ -3928,7 +3992,8 @@
     "RRN_0043"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 2016,
    "manager": "Hollis Barnes",
@@ -3952,7 +4017,8 @@
     "RRN_0063"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1981,
    "manager": "Sasha Alvarez",
@@ -3976,7 +4042,8 @@
     "RRN_0075"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1899,
    "manager": "Taylor Collins",
@@ -4000,7 +4067,8 @@
     "RRN_0141"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1946,
    "manager": "Lorna Hooper",
@@ -4024,7 +4092,8 @@
     "RRS_0151"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1947,
    "manager": "Dana Moreau",
@@ -4040,31 +4109,6 @@
    "tagline": "Independent retail on Rosemary Row."
   },
   {
-   "id": "the_wandering_satchel_supply_rrs_0272",
-   "name": "The Wandering Satchel Supply",
-   "industry": "Retail",
-   "buildings": [
-    "RRS_0272"
-   ],
-   "roles": [
-    "cashier"
-   ],
-   "founded": 1957,
-   "manager": "Silas Hooper",
-   "owner": "Priya Ramos",
-   "employees": 13,
-   "pay_scale": 0.97,
-   "standards": 0.0,
-   "experience_required": 0,
-   "rating": 4.4,
-   "perks": [
-    "health_plan",
-    "signing_bonus",
-    "flex_shifts"
-   ],
-   "tagline": "Independent retail on Rosemary Row."
-  },
-  {
    "id": "sweet_gum_goods_cbg_1179",
    "name": "Sweet Gum Goods",
    "industry": "Retail",
@@ -4072,7 +4116,8 @@
     "CBG_1179"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1900,
    "manager": "Casey Caldwell",
@@ -4096,7 +4141,8 @@
     "CBG_1188"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 1892,
    "manager": "Silas Haddad",
@@ -4119,7 +4165,8 @@
     "CBG_1220"
    ],
    "roles": [
-    "cashier"
+    "cashier",
+    "retail_associate"
    ],
    "founded": 2001,
    "manager": "Drew Barnes",
@@ -4132,29 +4179,6 @@
    "perks": [
     "flex_shifts",
     "paid_breaks"
-   ],
-   "tagline": "Independent retail on Carrburg."
-  },
-  {
-   "id": "the_ridgeline_supply_cbg_1233",
-   "name": "The Ridgeline Supply",
-   "industry": "Retail",
-   "buildings": [
-    "CBG_1233"
-   ],
-   "roles": [
-    "cashier"
-   ],
-   "founded": 2005,
-   "manager": "Hank Brooks",
-   "owner": "Imani Graves",
-   "employees": 14,
-   "pay_scale": 1.08,
-   "standards": 0.0,
-   "experience_required": 0,
-   "rating": 3.7,
-   "perks": [
-    "signing_bonus"
    ],
    "tagline": "Independent retail on Carrburg."
   },
@@ -4458,7 +4482,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1951,
    "manager": "Marisol Nakamura",
@@ -4483,7 +4508,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1951,
    "manager": "Lupe Mensah",
@@ -4508,7 +4534,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 2000,
    "manager": "Mae Hartley",
@@ -4532,7 +4559,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1914,
    "manager": "Nadia Collins",
@@ -4557,7 +4585,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 2016,
    "manager": "Dex Lindqvist",
@@ -4584,7 +4613,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1954,
    "manager": "Drew Ramos",
@@ -4610,7 +4640,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1908,
    "manager": "Imani Sato",
@@ -4636,7 +4667,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1989,
    "manager": "Ines Hooper",
@@ -4661,7 +4693,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1911,
    "manager": "Drew Caldwell",
@@ -4685,7 +4718,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1981,
    "manager": "Mae Ellis",
@@ -4711,7 +4745,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1935,
    "manager": "Hollis Alvarez",
@@ -4737,7 +4772,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 2023,
    "manager": "Harper Santos",
@@ -4761,7 +4797,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1936,
    "manager": "Harper Okafor",
@@ -4787,7 +4824,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1943,
    "manager": "Tobias Mensah",
@@ -4812,7 +4850,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 2019,
    "manager": "Lorna Moreau",
@@ -4838,7 +4877,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1931,
    "manager": "Jordan Barnes",
@@ -4863,7 +4903,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1976,
    "manager": "Lorna Okafor",
@@ -4889,7 +4930,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1920,
    "manager": "Nadia Moreau",
@@ -4915,7 +4957,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1890,
    "manager": "Drew Collins",
@@ -4941,7 +4984,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1961,
    "manager": "Dex Doyle",
@@ -4967,7 +5011,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1897,
    "manager": "Jordan Pettigrew",
@@ -4993,7 +5038,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1911,
    "manager": "Morgan Haddad",
@@ -5017,7 +5063,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 2003,
    "manager": "Taylor Sato",
@@ -5042,7 +5089,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1895,
    "manager": "Odette Ferreira",
@@ -5069,7 +5117,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1996,
    "manager": "Dex Collins",
@@ -5096,7 +5145,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1996,
    "manager": "Odette Battle",
@@ -5122,7 +5172,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 2010,
    "manager": "Bea Sato",
@@ -5149,7 +5200,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1924,
    "manager": "Marisol Hartley",
@@ -5174,7 +5226,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 2005,
    "manager": "Calvin Brandt",
@@ -5199,7 +5252,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1928,
    "manager": "Lorna Nakamura",
@@ -5224,7 +5278,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1960,
    "manager": "June Tatum",
@@ -5249,7 +5304,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1943,
    "manager": "Marisol Ellis",
@@ -5275,7 +5331,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1897,
    "manager": "Riley Santos",
@@ -5301,7 +5358,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1989,
    "manager": "Mae Tatum",
@@ -5328,7 +5386,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1943,
    "manager": "Theo Graves",
@@ -5352,7 +5411,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 2009,
    "manager": "Morgan Tatum",
@@ -5377,7 +5437,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1988,
    "manager": "Ines Sato",
@@ -5403,7 +5464,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1940,
    "manager": "Emeka Sato",
@@ -5429,7 +5491,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1903,
    "manager": "Kofi Haddad",
@@ -5454,7 +5517,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1897,
    "manager": "Tobias Whitaker",
@@ -5479,7 +5543,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1962,
    "manager": "Ines Santos",
@@ -5504,7 +5569,8 @@
    ],
    "roles": [
     "delivery_rider",
-    "cashier"
+    "cashier",
+    "fast_food"
    ],
    "founded": 1904,
    "manager": "June Chen",
@@ -5610,7 +5676,9 @@
     "university_grader",
     "librarian",
     "custodian",
-    "it_support"
+    "it_support",
+    "university_researcher",
+    "office_worker"
    ],
    "founded": 1795,
    "manager": "Lupe Mangum",
@@ -5646,6 +5714,15 @@
      "ONSU_0020",
      "ONSU_0022"
     ],
+    "university_researcher": [
+     "ONSU_0009",
+     "ONSU_0015",
+     "ONSU_0018",
+     "ONSU_0021"
+    ],
+    "office_worker": [
+     "LM05_FOUNDERS_HALL"
+    ],
     "librarian": [
      "LM03_WILBERFORCE",
      "LM08_ASHGROVE"
@@ -5677,12 +5754,14 @@
     "LM13_MED_TOWER_A",
     "LM13_MED_TOWER_B",
     "LM13_MED_TOWER_C",
-    "LM13_MED_TOWER_D"
+    "LM13_MED_TOWER_D",
+    "LM13_MED_DECK_2"
    ],
    "roles": [
     "er_nurse",
     "lab_tech",
-    "custodian"
+    "custodian",
+    "paramedic"
    ],
    "founded": 1952,
    "manager": "Mae Hartley",
@@ -5699,6 +5778,9 @@
    ],
    "tagline": "Level I trauma center for the Piedmont.",
    "role_buildings": {
+    "paramedic": [
+     "LM13_MED_DECK_2"
+    ],
     "er_nurse": [
      "LM13_MED_TOWER_D"
     ],
@@ -5721,7 +5803,8 @@
    ],
    "roles": [
     "cashier",
-    "custodian"
+    "custodian",
+    "retail_associate"
    ],
    "founded": 1888,
    "manager": "Rowan Battle",
@@ -5748,7 +5831,8 @@
    "roles": [
     "inn_front_desk",
     "bartender",
-    "custodian"
+    "custodian",
+    "waiter"
    ],
    "founded": 1924,
    "manager": "Casey Collins",
@@ -5774,7 +5858,8 @@
    ],
    "roles": [
     "cashier",
-    "custodian"
+    "custodian",
+    "grocery_cashier"
    ],
    "founded": 1979,
    "manager": "Sasha Barnes",
@@ -5800,7 +5885,9 @@
    ],
    "roles": [
     "it_support",
-    "custodian"
+    "custodian",
+    "software_developer",
+    "office_worker"
    ],
    "founded": 1957,
    "manager": "Rowan Nakamura",
@@ -5825,7 +5912,9 @@
    ],
    "roles": [
     "it_support",
-    "custodian"
+    "custodian",
+    "office_worker",
+    "financial_analyst"
    ],
    "founded": 2023,
    "manager": "Morgan Haddad",
@@ -5867,6 +5956,290 @@
    ],
    "tagline": "Pay at the booth.",
    "industry_catalog": "Parking"
+  },
+  {
+   "id": "pamlico_petro",
+   "name": "Pamlico Petro",
+   "industry": "Gas Station",
+   "buildings": [
+    "CBG_1233",
+    "RRS_0272"
+   ],
+   "roles": [
+    "gas_attendant",
+    "cashier"
+   ],
+   "founded": 1958,
+   "manager": "Reggie Kowalski",
+   "owner": "Silas Santos",
+   "employees": 24,
+   "pay_scale": 0.98,
+   "standards": 0.05,
+   "experience_required": 0,
+   "rating": 3.6,
+   "perks": [
+    "flex_shifts",
+    "staff_discount"
+   ],
+   "tagline": "Fuel, coffee and windshield service on both ends of town.",
+   "chain": true,
+   "branch_names": {
+    "CBG_1233": "The Ridgeline Supply",
+    "RRS_0272": "The Wandering Satchel Supply"
+   },
+   "industry_catalog": "Retail",
+   "fuel": true
+  },
+  {
+   "id": "loomhouse_logistics",
+   "name": "Loomhouse Logistics",
+   "industry": "Warehouse",
+   "buildings": [
+    "CBG_1178"
+   ],
+   "roles": [
+    "warehouse_worker"
+   ],
+   "founded": 2004,
+   "manager": "Jordan Kowalski",
+   "owner": "Ines Doyle",
+   "employees": 140,
+   "pay_scale": 1.04,
+   "standards": 0.0,
+   "experience_required": 0,
+   "rating": 3.7,
+   "perks": [
+    "health_plan",
+    "paid_breaks",
+    "signing_bonus"
+   ],
+   "tagline": "Third-party fulfilment out of the mill's north bays.",
+   "site_floor": {
+    "CBG_1178": 0
+   }
+  },
+  {
+   "id": "piedmont_parcel",
+   "name": "Piedmont Parcel",
+   "industry": "Delivery",
+   "buildings": [
+    "CBG_1178"
+   ],
+   "roles": [
+    "delivery_driver"
+   ],
+   "founded": 1997,
+   "manager": "Calvin Doyle",
+   "owner": "Drew Pettigrew",
+   "employees": 75,
+   "pay_scale": 1.02,
+   "standards": 0.0,
+   "experience_required": 0,
+   "rating": 3.4,
+   "perks": [
+    "health_plan",
+    "flex_shifts"
+   ],
+   "tagline": "Same-day parcels anywhere in the Mount."
+  },
+  {
+   "id": "hilltop_realty",
+   "name": "Hilltop Realty Group",
+   "industry": "Real Estate",
+   "buildings": [
+    "HAM_N_018",
+    "HAM_S_072"
+   ],
+   "roles": [
+    "real_estate_agent",
+    "office_worker"
+   ],
+   "founded": 1976,
+   "manager": "Priya Haddad",
+   "owner": "Lorna Pettigrew",
+   "employees": 32,
+   "pay_scale": 1.0,
+   "standards": 0.0,
+   "experience_required": 0,
+   "rating": 4.3,
+   "perks": [
+    "flex_shifts"
+   ],
+   "tagline": "Bungalows, condos and the odd castle since 1976.",
+   "site_floor": {
+    "HAM_N_018": 1,
+    "HAM_S_072": 1
+   },
+   "signs": {
+    "HAM_N_018": "Hilltop Realty Group  -  2nd floor",
+    "HAM_S_072": "Hilltop Realty Group  -  2nd floor"
+   }
+  },
+  {
+   "id": "battle_venable",
+   "name": "Battle & Venable LLP",
+   "industry": "Law",
+   "buildings": [
+    "HAM_N_019"
+   ],
+   "roles": [
+    "lawyer",
+    "office_worker"
+   ],
+   "founded": 1921,
+   "manager": "Silas Chen",
+   "owner": "Mateo Graves",
+   "employees": 48,
+   "pay_scale": 1.06,
+   "standards": 0.05,
+   "experience_required": 0,
+   "rating": 4.1,
+   "perks": [
+    "health_plan",
+    "paid_breaks"
+   ],
+   "tagline": "Trial lawyers for the Piedmont since 1921.",
+   "site_floor": {
+    "HAM_N_019": 2
+   },
+   "signs": {
+    "HAM_N_019": "Battle & Venable LLP  -  3rd floor"
+   }
+  },
+  {
+   "id": "summit_capital",
+   "name": "Summit Capital Advisors",
+   "industry": "Finance",
+   "buildings": [
+    "HAM_N_036"
+   ],
+   "roles": [
+    "financial_analyst",
+    "office_worker"
+   ],
+   "founded": 1988,
+   "manager": "Morgan Doyle",
+   "owner": "Tobias Haddad",
+   "employees": 26,
+   "pay_scale": 1.08,
+   "standards": 0.05,
+   "experience_required": 16,
+   "rating": 3.9,
+   "perks": [
+    "health_plan",
+    "signing_bonus"
+   ],
+   "tagline": "Patient money for Pamlico companies.",
+   "site_floor": {
+    "HAM_N_036": 2
+   },
+   "signs": {
+    "HAM_N_036": "Summit Capital Advisors  -  3rd floor"
+   }
+  },
+  {
+   "id": "billram_labs",
+   "name": "Billram Labs",
+   "industry": "Software",
+   "buildings": [
+    "HAM_N_041"
+   ],
+   "roles": [
+    "software_developer",
+    "it_support"
+   ],
+   "founded": 2016,
+   "manager": "Theo Haddad",
+   "owner": "Lupe Ferreira",
+   "employees": 38,
+   "pay_scale": 1.05,
+   "standards": 0.1,
+   "experience_required": 0,
+   "rating": 4.5,
+   "perks": [
+    "health_plan",
+    "flex_shifts",
+    "free_meal"
+   ],
+   "tagline": "Campus apps, built two blocks from campus.",
+   "site_floor": {
+    "HAM_N_041": 2
+   },
+   "signs": {
+    "HAM_N_041": "Billram Labs  -  3rd floor"
+   }
+  },
+  {
+   "id": "cmpd",
+   "name": "Cathedral Mount Police Department",
+   "industry": "Police",
+   "buildings": [
+    "CHU_0955",
+    "RRD_0029"
+   ],
+   "roles": [
+    "police_officer",
+    "office_worker"
+   ],
+   "founded": 1851,
+   "manager": "Morgan Sato",
+   "owner": "Priya Pike",
+   "employees": 96,
+   "pay_scale": 1.0,
+   "standards": 0.0,
+   "experience_required": 0,
+   "rating": 3.5,
+   "perks": [
+    "health_plan",
+    "paid_breaks"
+   ],
+   "tagline": "To protect and serve the Mount.",
+   "branch_names": {
+    "CHU_0955": "CMPD Headquarters",
+    "RRD_0029": "CMPD Rosemary Substation"
+   },
+   "role_buildings": {
+    "office_worker": [
+     "CHU_0955"
+    ]
+   },
+   "signs": {
+    "RRD_0029": "CMPD Rosemary Substation"
+   }
+  },
+  {
+   "id": "cm_fire_rescue",
+   "name": "Cathedral Mount Fire Rescue",
+   "industry": "Fire",
+   "buildings": [
+    "LM13_MED_DECK_2",
+    "RRD_0030"
+   ],
+   "roles": [
+    "firefighter"
+   ],
+   "founded": 1889,
+   "manager": "Mae Brooks",
+   "owner": "Kofi Haddad",
+   "employees": 64,
+   "pay_scale": 1.0,
+   "standards": 0.05,
+   "experience_required": 0,
+   "rating": 4.6,
+   "perks": [
+    "health_plan",
+    "free_meal",
+    "paid_breaks"
+   ],
+   "tagline": "Two stations, four engines, one ladder.",
+   "branch_names": {
+    "LM13_MED_DECK_2": "Fire Station 2",
+    "RRD_0030": "Fire Station 1"
+   },
+   "signs": {
+    "LM13_MED_DECK_2": "Fire Station 2",
+    "RRD_0030": "Fire Station 1"
+   }
   }
  ]
 }
