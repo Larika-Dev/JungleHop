@@ -253,7 +253,7 @@ func _closing(v: VBoxContainer, pid: String, price: float) -> void:
 	K.label(c, "Closing", 19)
 	K.kv(c, "Price", bank.fmt(price))
 	K.kv(c, "Closing costs (2%)", bank.fmt(float(q.closing)))
-	K.kv(c, "You have (cash + checking + savings)", bank.fmt(bank.cash() + bank.checking() + bank.savings))
+	K.kv(c, "You have (cash + checking + savings)", bank.fmt(bank.cash() + bank.checking() + bank.savings()))
 	var mq: Dictionary = q.mortgage_quote
 	K.kv(c, "Minimum down payment", bank.fmt(float(q.down_min)))
 	if mq.ok:

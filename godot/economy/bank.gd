@@ -54,7 +54,7 @@ const DISTRICT_TIERS := {
 const CASH_ONLY_TYPES := ["takeout", "tacos", "bar", "pizza", "deli", "records", "tattoo"]
 
 var Money: RefCounted   # Life.money (cash / bank / ledger); a local stand-in without Life
-var savings: float = 0.0
+var savings_balance: float = 0.0
 var has_savings := false
 ## Debit card: status active | frozen | lost; pin "" until the player chooses one at the first ATM.
 var card := {"status": "active", "pin": "", "last4": "4821", "daily_withdrawn": 0.0, "withdraw_day": 0}
@@ -101,7 +101,7 @@ func _on_game_started() -> void:
 ## Fresh finances for a new life: $1,000 cash (Life seeds it), an empty checking account with an
 ## active debit card (no PIN yet), no savings, credit score 660.
 func reset() -> void:
-	savings = 0.0
+	savings_balance = 0.0
 	has_savings = false
 	card = {"status": "active", "pin": "", "last4": "%04d" % (1000 + randi() % 9000), "daily_withdrawn": 0.0, "withdraw_day": 0}
 	pay_preference = "card"
@@ -115,6 +115,10 @@ func reset() -> void:
 
 
 # --- Balances ---------------------------------------------------------------------
+
+func savings() -> float:
+	return savings_balance
+
 
 func cash() -> float:
 	return Money.cash
@@ -135,7 +139,7 @@ func debt_total() -> float:
 
 ## Cash + checking + savings + property equity - debts.
 func net_worth() -> float:
-	var nw := cash() + checking() + savings
+	var nw := cash() + checking() + savings_balance
 	var prop := get_node_or_null("/root/Property")
 	if prop and prop.has_method("equity_total"):
 		nw += prop.equity_total()
@@ -171,7 +175,7 @@ func _record(amount: float, memo: String, category: String, method: String, acco
 	var t := _now()
 	var e := {"day": t[0], "minute": t[1], "amount": snappedf(amount, 0.01), "memo": memo,
 		"category": category, "method": method, "account": account,
-		"cash": snappedf(cash(), 0.01), "checking": snappedf(checking(), 0.01), "savings": snappedf(savings, 0.01)}
+		"cash": snappedf(cash(), 0.01), "checking": snappedf(checking(), 0.01), "savings": snappedf(savings_balance, 0.01)}
 	history.append(e)
 	if history.size() > HISTORY_MAX:
 		history.pop_front()
@@ -334,18 +338,18 @@ func transfer(from: String, to: String, amount: float) -> bool:
 		return false
 	if (from == "savings" or to == "savings") and not has_savings:
 		return false
-	var have: float = {"cash": cash(), "checking": checking(), "savings": savings}.get(from, 0.0)
+	var have: float = {"cash": cash(), "checking": checking(), "savings": savings_balance}.get(from, 0.0)
 	if have + 0.0001 < amount:
 		return false
 	_quiet += 1
 	match from:
 		"cash": Money.cash = snappedf(Money.cash - amount, 0.01)
 		"checking": Money.bank = snappedf(Money.bank - amount, 0.01)
-		"savings": savings = snappedf(savings - amount, 0.01)
+		"savings": savings_balance = snappedf(savings_balance - amount, 0.01)
 	match to:
 		"cash": Money.cash = snappedf(Money.cash + amount, 0.01)
 		"checking": Money.bank = snappedf(Money.bank + amount, 0.01)
-		"savings": savings = snappedf(savings + amount, 0.01)
+		"savings": savings_balance = snappedf(savings_balance + amount, 0.01)
 	Money.money_changed.emit(Money.cash, Money.bank, 0.0, "Transfer")
 	_quiet -= 1
 	var label := {"cash": "cash", "checking": "checking", "savings": "savings"}
@@ -506,10 +510,10 @@ func pay_bill(id: String) -> bool:
 func _on_day(day: int) -> void:
 	_process_bills(day)
 	_process_loans(day)
-	if day % CYCLE_DAYS == 1 and savings > 0.0:
-		var interest := snappedf(savings * SAVINGS_APY * CYCLE_DAYS / 365.0, 0.01)
+	if day % CYCLE_DAYS == 1 and savings_balance > 0.0:
+		var interest := snappedf(savings_balance * SAVINGS_APY * CYCLE_DAYS / 365.0, 0.01)
 		if interest > 0.0:
-			savings += interest
+			savings_balance += interest
 			_record(interest, "Savings interest", "income", "interest", "savings")
 
 
@@ -748,14 +752,14 @@ func open_finances() -> void:
 # --- Save ---------------------------------------------------------------------------
 
 func save_data() -> Dictionary:
-	return {"savings": savings, "has_savings": has_savings, "card": card.duplicate(), "pay_preference": pay_preference,
+	return {"savings": savings_balance, "has_savings": has_savings, "card": card.duplicate(), "pay_preference": pay_preference,
 		"credit_score": credit_score, "history": history.duplicate(true), "stubs": stubs.duplicate(true),
 		"bills": bills.duplicate(true), "loans": loans.duplicate(true), "loan_seq": _loan_seq}
 
 
 func load_data(d: Dictionary) -> void:
 	_loaded = true
-	savings = float(d.get("savings", 0.0))
+	savings_balance = float(d.get("savings", 0.0))
 	has_savings = bool(d.get("has_savings", false))
 	card = {"status": "active", "pin": "", "last4": "4821", "daily_withdrawn": 0.0, "withdraw_day": 0}
 	card.merge(d.get("card", {}), true)

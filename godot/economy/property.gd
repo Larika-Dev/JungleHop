@@ -455,7 +455,7 @@ func _bank() -> Node:
 
 func _money_available() -> float:
 	var b := _bank()
-	return b.cash() + b.checking() + b.savings
+	return b.cash() + b.checking() + b.savings()
 
 
 ## "" if the player would be approved for a lease, otherwise the landlord's reason.
@@ -468,7 +468,7 @@ func lease_check(pid: String) -> String:
 	if _money_available() < upfront:
 		return "You need %s up front (deposit + first week)" % b.fmt(upfront)
 	var income: float = b.income_last(28) / 4.0
-	var reserves: float = b.checking() + b.savings
+	var reserves: float = b.checking() + b.savings()
 	if income < rent * 2.5 and reserves < rent * 12.0:
 		return "Income must be 2.5x the rent (%s a week), or savings of %s" % [b.fmt(rent * 2.5), b.fmt(rent * 12.0)]
 	if b.credit_score < 580:
@@ -532,8 +532,8 @@ func _pay(amount: float, memo: String, cat: String) -> bool:
 	if _money_available() + 0.001 < amount:
 		return false
 	var need := amount
-	if b.savings > 0.0:
-		var from_sav := minf(b.savings, maxf(0.0, need - b.checking()))
+	if b.savings() > 0.0:
+		var from_sav := minf(b.savings(), maxf(0.0, need - b.checking()))
 		if from_sav > 0.0:
 			b.transfer("savings", "checking", from_sav)
 	if b.checking() < need:

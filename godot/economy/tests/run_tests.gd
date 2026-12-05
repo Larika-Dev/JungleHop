@@ -132,7 +132,7 @@ func _run() -> void:
 	ok(bank.stubs.size() == 1 and near(float(bank.stubs[0].tax), 187.5), "pay stub kept")
 
 	# --- Savings ---------------------------------------------------------------------------
-	ok(bank.open_savings() and bank.transfer("checking", "savings", 1000.0) and near(bank.savings, 1000.0), "savings account")
+	ok(bank.open_savings() and bank.transfer("checking", "savings", 1000.0) and near(bank.savings(), 1000.0), "savings account")
 
 	# --- Bills, late fees, credit ------------------------------------------------------------
 	bank.add_recurring("test_bill", 50.0, 7, "Test bill", "utilities", true, 1)
@@ -170,12 +170,12 @@ func _run() -> void:
 	var why: String = prop.lease_check(lease_pid)
 	ok(why == "", "lease approved (%s)" % why)
 	var old_home: String = prop.home_pid
-	var avail: float = bank.cash() + bank.checking() + bank.savings
+	var avail: float = bank.cash() + bank.checking() + bank.savings()
 	ok(prop.sign_lease(lease_pid) == "", "lease signed")
 	ok(prop.home_pid == lease_pid and home.room_id == prop.get_unit(lease_pid).bed_room, "moved in: Home points at the new bedroom")
 	ok(bank.bills.has("rent:" + lease_pid) and bank.bills.has("utilities:" + lease_pid) and bank.bills.has("insurance:" + lease_pid), "rent, utilities and insurance billed")
 	var rent: float = prop.rent_of(lease_pid)
-	ok(near(avail - (bank.cash() + bank.checking() + bank.savings), rent * 3.0, 0.05), "paid deposit + first week")
+	ok(near(avail - (bank.cash() + bank.checking() + bank.savings()), rent * 3.0, 0.05), "paid deposit + first week")
 	ok(prop.holdings.has(old_home), "old room kept until notice")
 	ok(prop.give_notice(old_home) == "" and not bank.bills.has("rent:" + old_home), "notice on the old room stops its rent")
 	ok(not prop.is_listed(lease_pid), "your place is off the market")
@@ -214,7 +214,7 @@ func _run() -> void:
 
 	# --- Eviction -------------------------------------------------------------------------------
 	bank.transfer("checking", "cash", bank.checking())
-	bank.transfer("savings", "cash", bank.savings)
+	bank.transfer("savings", "cash", bank.savings())
 	life.money.lose_cash(life.money.cash, "Test: broke")
 	days(7 + prop.EVICTION_DAYS + 1)
 	ok(not prop.holdings.has(hp), "evicted from the house after unpaid rent")

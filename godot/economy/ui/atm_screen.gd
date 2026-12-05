@@ -170,7 +170,7 @@ func _draw() -> void:
 			_t("Available balance")
 			_t("Checking  %s" % bank.fmt(bank.checking()), 28)
 			if bank.has_savings:
-				_t("Savings   %s" % bank.fmt(bank.savings), 22)
+				_t("Savings   %s" % bank.fmt(bank.savings()), 22)
 			if not in_network:
 				_t("(%s balance inquiry fee waived)" % operator, 14, K.MUTED)
 			_opt("Back", func(): _go("menu"))

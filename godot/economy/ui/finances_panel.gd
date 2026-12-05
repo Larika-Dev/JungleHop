@@ -68,7 +68,7 @@ func refresh() -> void:
 
 func _overview(v: VBoxContainer) -> void:
 	var row := K.hbox(v, 14)
-	for pair in [["Cash", bank.cash()], ["Checking", bank.checking()], ["Savings", bank.savings if bank.has_savings else -1.0], ["Debt", bank.debt_total()]]:
+	for pair in [["Cash", bank.cash()], ["Checking", bank.checking()], ["Savings", bank.savings() if bank.has_savings else -1.0], ["Debt", bank.debt_total()]]:
 		var c := K.card(row)
 		c.custom_minimum_size.x = 190
 		K.label(c, pair[0], 15, K.MUTED)

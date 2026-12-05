@@ -54,7 +54,7 @@ func _draw() -> void:
 	var sum := K.card(_body)
 	K.kv(sum, "Cash on you", bank.fmt(bank.cash()))
 	K.kv(sum, "Checking", bank.fmt(bank.checking()))
-	K.kv(sum, "Savings", bank.fmt(bank.savings) if bank.has_savings else "no account")
+	K.kv(sum, "Savings", bank.fmt(bank.savings()) if bank.has_savings else "no account")
 	K.kv(sum, "Credit score", "%d (%s)" % [bank.credit_score, bank.credit_band()])
 	if _note != "":
 		K.label(_body, _note, 18, K.GOLD)
@@ -81,7 +81,7 @@ func _draw() -> void:
 					_say("Your savings account is open."))
 			else:
 				var r := K.hbox(_body)
-				_amount = _amount_box(r, maxf(bank.checking(), bank.savings), 1.0)
+				_amount = _amount_box(r, maxf(bank.checking(), bank.savings()), 1.0)
 				K.button(r, "Checking → savings", func():
 					if bank.transfer("checking", "savings", _amount.value): _say("Moved to savings.")
 					else: _say("Not enough in checking."))
