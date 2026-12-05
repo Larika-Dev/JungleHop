@@ -27,6 +27,7 @@ var _spawn_t := 0.0
 var _clock_s := 0.0
 var _claimed := {}     # driver index -> car
 var _rng := RandomNumberGenerator.new()
+var _bad_weather := false
 
 
 func _ready() -> void:
@@ -74,10 +75,9 @@ func target_count() -> int:
 		var sim: NpcSimulation = npcs.sim
 		var cl := get_node_or_null("/root/CityLife")
 		for i in range(0, sim.population.size(), 4):
-			if sim.state[i] == NpcSimulation.RIDING and not sim.population[i].get("life", {}).get("car", {}).is_empty():
+			if _driving(sim, i):
 				riders += 4
-		if cl and cl.weather.is_bad(cl.now_hours()):
-			riders = int(riders * 1.2)
+		_bad_weather = cl != null and cl.weather.is_bad(cl.now_hours())
 	var h := fmod(float(get_node("/root/GameClock").total_minutes) / 60.0, 24.0) if has_node("/root/GameClock") else 12.0
 	var base := 2 if h < 5.5 or h > 23.5 else 5
 	return clampi(base + int(riders / RIDERS_PER_CAR), 2, max_cars)
@@ -94,7 +94,7 @@ func _manage(focus: Vector3) -> void:
 	var npcs := get_node_or_null("/root/NPCs")
 	if npcs and npcs.sim:
 		for c in cars:
-			if c.driver >= 0 and c.state == TrafficCar.DRIVE and npcs.sim.state[c.driver] != NpcSimulation.RIDING:
+			if c.driver >= 0 and c.state == TrafficCar.DRIVE and npcs.sim.state[c.driver] == NpcSimulation.AT_PLACE:
 				c.park()
 	var want := target_count()
 	var tries := 0
@@ -188,10 +188,20 @@ func _pick_driver() -> int:
 	var start := _rng.randi() % n
 	for k in 400:
 		var i := (start + k * 7) % n
-		if sim.state[i] == NpcSimulation.RIDING and not _claimed.has(i) \
-				and not sim.population[i].get("life", {}).get("car", {}).is_empty():
+		if not _claimed.has(i) and _driving(sim, i):
 			return i
 	return -1
+
+
+## On a trip long enough to drive, and owns a car (bad weather: anyone with a car).
+func _driving(sim: NpcSimulation, i: int) -> bool:
+	var st := sim.state[i]
+	if st != NpcSimulation.RIDING and st != NpcSimulation.WALKING:
+		return false
+	if sim._plen[i] < NpcSimulation.RIDE_DISTANCE:
+		return false
+	var life: Dictionary = sim.population[i].get("life", {})
+	return not life.get("car", {}).is_empty() and (str(life.get("commute", "")) == "car" or _bad_weather)
 
 
 func _remove(c: TrafficCar) -> void:

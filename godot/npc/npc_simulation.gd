@@ -60,6 +60,7 @@ var _scum: Array = []
 var _skey := PackedInt64Array()
 var routes_built := 0
 const ROUTE_BUDGET := 60        # routes per update_all pass (about 0.3 ms each)
+const ROUTE_USEC := 12000       # and at most this long routing in one pass
 var _want: Array = []
 var _status := {}   # index -> "hurt" | "killed" | "away" (removed from the street)
 ## Optional: func(i: int, day: int) -> Array, a schedule for that day (CityLife
@@ -142,8 +143,13 @@ func update_all(t: float) -> void:
 		_want.clear()
 		for k in ROUTE_BUDGET:
 			_want.append(int(scored[k].y))
+	var t0 := Time.get_ticks_usec()
+	var n := 0
 	for i in _want:
 		update_one(i, t, false, true)
+		n += 1
+		if n >= ROUTE_BUDGET or Time.get_ticks_usec() - t0 > ROUTE_USEC:
+			break   # the rest keep walking straight placeholders until a later pass
 
 
 func update_one(i: int, t: float, snap := false, can_route := true) -> void:
@@ -183,7 +189,7 @@ func update_one(i: int, t: float, snap := false, can_route := true) -> void:
 			_pending[i] = 1
 		_bld[i] = nb
 	if _pending[i] == 1 and _in_range(i):
-		if can_route or not has_focus:
+		if can_route:
 			_pending[i] = 0
 			_set_path(i, _route(i))
 		else:

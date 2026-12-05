@@ -199,15 +199,22 @@ func nearest_lane(p: Vector3, max_dist := 30.0) -> Dictionary:
 			for eid in _grid.get(c + Vector2i(dx, dz), []):
 				var e: Dictionary = edges[eid]
 				var n := int(ceil(e.len / 4.0))
-				for k in n + 1:
-					var d: float = e.len * k / n
-					var q := lane_point(eid, d)
-					var dist := Vector2(q.x - p.x, q.z - p.z).length()
+				var prev := lane_point(eid, 0.0)
+				for k in range(1, n + 1):
+					var d1: float = e.len * k / n
+					var q := lane_point(eid, d1)
+					# Closest point on the segment prev..q (in plan).
+					var ab := Vector2(q.x - prev.x, q.z - prev.z)
+					var ap := Vector2(p.x - prev.x, p.z - prev.z)
+					var f := clampf(ap.dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+					var dist := (ap - ab * f).length()
 					if dist < bd:
 						bd = dist
+						var d: float = e.len * (k - 1 + f) / n
 						var t := edge_dir(eid, d)
 						best = {"edge": eid, "d": d, "distance": dist, "limit_mps": e.limit, "road": e.road,
 							"road_name": roads[e.road].name, "heading": atan2(-t.x, -t.z), "direction": t}
+					prev = q
 	return best
 
 

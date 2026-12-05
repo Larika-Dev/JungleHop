@@ -111,7 +111,7 @@ func setup(p_graph: LaneGraph, p_cls: String, p_color: Color) -> void:
 		add_child(torso)
 	body = AnimatableBody3D.new()
 	body.sync_to_physics = false
-	body.collision_layer = 1
+	body.collision_layer = 8   # the player collides with layer 4; ground rays (layer 1) ignore cars
 	body.collision_mask = 0
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()
