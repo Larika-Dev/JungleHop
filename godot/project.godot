@@ -31,6 +31,7 @@ CityLife="*res://citylife/city_life.gd"
 Inventory="*res://inventory/inventory.gd"
 Phone="*res://phone/phone.gd"
 Interactions="*res://interact/interactions.gd"
+Vehicles="*res://vehicles/vehicles.gd"
 
 [display]
 

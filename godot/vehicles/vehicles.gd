@@ -58,6 +58,26 @@ func _ready() -> void:
 	GameClock.minute_passed.connect(_on_minute)
 	GameClock.hour_passed.connect(_on_hour)
 	GameClock.day_passed.connect(_on_day)
+	_hook_bank.call_deferred()
+
+
+## Miss three weekly payments on an auto loan and the lender repossesses the car.
+func _hook_bank() -> void:
+	var bank := get_node_or_null("/root/Bank")
+	if bank and bank.has_signal("bill_overdue"):
+		bank.bill_overdue.connect(_on_bill_overdue)
+
+
+func _on_bill_overdue(bill_id: String, _amount: float, days_late: int) -> void:
+	for id in db.keys():
+		var r: Dictionary = db[id]
+		if str(r.get("loan_id", "")) != "" and str(r.loan_id) == bill_id:
+			if days_late >= 21:
+				alert("Repossessed", "The lender took back your %s after three missed payments." % VehicleCatalog.get_model(r.model).name)
+				remove_vehicle(id)
+			elif days_late >= 7:
+				alert("Payment overdue", "Your auto loan for the %s is %d days late. Three missed weeks and it's repossessed." % [VehicleCatalog.get_model(r.model).name, days_late])
+			return
 
 
 func _add_inputs() -> void:
@@ -175,15 +195,19 @@ func remove_recurring(id: String) -> void:
 
 
 ## Auto loan for a purchase: Bank.request_loan when it exists, else a simple dealer loan billed weekly.
+## The financed amount goes to the seller: callers charge only the down payment.
 func request_loan(amount: float, weeks: int, memo: String) -> Dictionary:
 	var bank := get_node_or_null("/root/Bank")
 	if bank and bank.has_method("request_loan"):
-		return bank.request_loan(amount, weeks, memo)
+		var res: Dictionary = bank.request_loan(amount, weeks, "Auto loan: " + memo, "auto", "", false)
+		if not res.has("weekly_payment"):
+			res["weekly_payment"] = float(res.get("weekly", 0.0))
+		return res
 	var apr := 0.079 + (0.06 if _has_felony() else 0.0)
 	var total := amount * (1.0 + apr * weeks / 52.0)
 	var weekly := ceilf(total / weeks * 100.0) / 100.0
 	var lid := "veh_loan_%d" % _seq
-	credit(amount, "Auto loan: " + memo, "loan")
+	_seq += 1
 	add_recurring(lid, weekly, 7, "Auto loan payment: " + memo, "loan")
 	return {"ok": true, "loan_id": lid, "weekly_payment": weekly, "apr": apr, "reason": ""}
 
@@ -385,6 +409,8 @@ func car_actions(c: Car, actor: Node) -> Array[Dictionary]:
 		if c.owned_by_player:
 			out.append({"id": "toggle_lock", "label": "Unlock" if c.locked else "Lock"})
 			out.append({"id": "inspect", "label": "Check condition"})
+			if c.fuel_fraction() < 0.2 and sites and sites.gas_cans > 0 and not VehicleCatalog.is_electric(str(r.model)):
+				out.append({"id": "gas_can", "label": "Pour in a gas can (%d left)" % sites.gas_cans})
 			if wrecked or c.fuel_fraction() <= 0.0:
 				out.append({"id": "tow", "label": "Call a tow to the customs shop ($%d)" % int(TOW_SERVICE)})
 		if r.get("stolen_by_player", false) and sites:
@@ -405,6 +431,9 @@ func car_action(c: Car, id: String, actor: Node) -> void:
 				c.locked = false
 				c.rec["locked"] = false
 			enter_car(c, actor as Node3D)
+		"gas_can":
+			if sites:
+				sites.pour_gas_can(c)
 		"toggle_lock":
 			c.locked = not c.locked
 			c.rec["locked"] = c.locked
@@ -574,7 +603,11 @@ func is_driving() -> bool:
 
 
 func open_vehicle_menu(_c: Car) -> void:
-	UI.open_panel(make_garage_panel())
+	if UI.is_panel_open():
+		return
+	var p := make_garage_panel()
+	p.set("standalone", true)
+	UI.open_panel(p)
 
 
 func make_garage_panel() -> Control:

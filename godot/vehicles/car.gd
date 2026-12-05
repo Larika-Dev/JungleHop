@@ -298,10 +298,10 @@ func exit_car() -> bool:
 	var W := float(model.wid)
 	var spots := [Vector3(W * 0.5 + 0.7, 0.1, _seat_z), Vector3(-W * 0.5 - 0.7, 0.1, _seat_z),
 		Vector3(0, 0.2, float(model.len) * 0.5 + 0.9), Vector3(0, 0.2, -float(model.len) * 0.5 - 0.9)]
-	var out := global_transform * spots[0]
+	var out: Vector3 = global_transform * spots[0]
 	var space := get_world_3d().direct_space_state
 	for s in spots:
-		var wp := global_transform * s
+		var wp: Vector3 = global_transform * s
 		var q := PhysicsShapeQueryParameters3D.new()
 		var cap := CapsuleShape3D.new()
 		cap.radius = 0.3
