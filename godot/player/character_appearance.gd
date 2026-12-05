@@ -28,6 +28,14 @@ func _build_detailed(p: Dictionary) -> bool:
 	rec["wardrobe"] = {"top": "tee_white", "bottom": "chinos_khaki", "shoes": "sneaker_white", "outer": ""}
 	rec["wardrobe_tint"] = {"top": CLOTH_COLORS[clampi(int(p.get("shirt_color", 0)), 0, CLOTH_COLORS.size() - 1)],
 		"bottom": CLOTH_COLORS[clampi(int(p.get("pants_color", 1)), 0, CLOTH_COLORS.size() - 1)]}
+	# What the player actually wears (Inventory writes profile.outfit: slot -> {mesh, color}).
+	var worn: Dictionary = p.get("outfit", {})
+	for slot in ["top", "bottom", "shoes", "outer"]:
+		if worn.has(slot) and str(worn[slot].get("mesh", "")) != "":
+			rec.wardrobe[slot] = str(worn[slot].mesh)
+			rec.wardrobe_tint[slot] = CLOTH_COLORS[clampi(int(worn[slot].get("color", 0)), 0, CLOTH_COLORS.size() - 1)]
+		elif slot == "outer" and not worn.is_empty():
+			rec.wardrobe[slot] = ""
 	_body = load("res://npc/npc_body.gd").new()
 	_body.name = "Body"
 	add_child(_body)

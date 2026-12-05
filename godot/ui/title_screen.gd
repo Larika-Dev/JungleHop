@@ -71,9 +71,12 @@ func _build_menu() -> void:
 	gap.custom_minimum_size.y = 40
 	v.add_child(gap)
 	var first: Button = null
-	if GameState.has_save(1):
-		first = _btn(v, "Continue", func(): load_and_start(1))
+	var latest := GameState.latest_slot()
+	if latest >= 0:
+		first = _btn(v, "Continue", func(): load_and_start(GameState.latest_slot()))
 	var ng := _btn(v, "New Game", _new_game)
+	if latest >= 0:
+		_btn(v, "Load Game", func(): load("res://ui/save_slots.gd").open_as_panel(false))
 	_btn(v, "Settings", func(): UI.open_panel(load("res://ui/settings_menu.gd").new()))
 	if ResourceLoader.exists("res://npc/generator/npc_generator.gd"):
 		_btn(v, "NPC Generator", func(): UI.open_panel(load("res://npc/generator/npc_generator.gd").new()))
@@ -118,7 +121,7 @@ static func start_new(profile: Dictionary) -> void:
 static func load_and_start(slot: int) -> void:
 	var data := GameState.load_game(slot)
 	if data.is_empty():
-		UI.notify("No save found.")
+		UI.notify(GameState.last_save_error if GameState.last_save_error != "" else "No save found.")
 		return
 	if data.has("player_pos"):
 		GameState.set_meta("pending_player_pos", data["player_pos"])
