@@ -86,7 +86,7 @@ func time_string() -> String:
 
 
 func date_string() -> String:
-	return "Day %d, %s" % [day, WEEKDAY_NAMES[weekday]]
+	return CityCalendar.short_string(day)   # "Mon, Aug 24 2026" (citylife/calendar.gd)
 
 
 ## True when the current hour is in [h_start, h_end). Handles ranges past midnight (22, 6).

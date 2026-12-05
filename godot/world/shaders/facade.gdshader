@@ -22,6 +22,7 @@ uniform vec3 warm : source_color = vec3(1.0, 0.851, 0.627);      // INTERIOR_WAR
 uniform vec3 cool : source_color = vec3(0.949, 0.965, 1.0);      // INTERIOR_COOL
 global uniform float cm_night;
 global uniform float cm_quality;
+global uniform float cm_wet;
 
 
 void vertex() {
@@ -279,6 +280,8 @@ void fragment() {
 	}
 	float k = 0.004 * clamp(cm_quality, 0.5, 3.0) / 2.0;
 	NORMAL = cm_bump(VERTEX, NORMAL, h * k);
+	col *= 1.0 - 0.12 * cm_wet;
+	rough = mix(rough, 0.35, cm_wet * 0.5);
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	METALLIC = metal;
