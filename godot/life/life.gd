@@ -500,6 +500,31 @@ func apply_external_action(action_id: String, target: Variant, actor: Variant) -
 		"external": true})
 
 
+# --- Prices and payment (the Bank autoload adds price tiers and card/cash) ----
+
+## What an action costs here: Bank's business price tier applies to place actions.
+func price_of(def: Dictionary) -> float:
+	var bank := get_node_or_null("/root/Bank")
+	if bank and bank.has_method("life_price"):
+		return bank.life_price(def, place)
+	return float(def.get("cost", 0))
+
+
+func can_pay(amount: float) -> bool:
+	var bank := get_node_or_null("/root/Bank")
+	if bank and bank.has_method("can_afford"):
+		var tier: Dictionary = bank.price_tier(str(place.get("building_id", ""))) if place.get("building_id", "") != "" else {}
+		return bank.can_afford(amount, "cash" if tier.get("cash_only", false) else "auto")
+	return money.can_afford(amount)
+
+
+func pay(amount: float, memo: String, category: String = "") -> bool:
+	var bank := get_node_or_null("/root/Bank")
+	if bank and bank.has_method("life_pay"):
+		return bank.life_pay(amount, memo, category, place)
+	return money.spend(amount, memo)
+
+
 # --- Compatibility aliases (jobs / education threads asked for these) --------
 
 func add_money(amount: float, reason: String = "") -> void:

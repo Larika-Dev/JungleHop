@@ -146,7 +146,7 @@ func _make_button(o: Dictionary) -> Button:
 	var mins: int = o.minutes
 	if mins > 0:
 		extra.append(_dur(mins))
-	var cost := float(o.def.get("cost", 0)) if not o.native else 0.0
+	var cost: float = _life.price_of(o.def) if not o.native else 0.0
 	if cost > 0.0:
 		extra.append(_life.money.fmt(cost))
 	var suffix := ("  (" + ", ".join(extra) + ")") if not extra.is_empty() else ""

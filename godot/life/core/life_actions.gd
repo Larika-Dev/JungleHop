@@ -250,8 +250,8 @@ func check(id: String, target: Variant = null) -> String:
 	var cd_until: float = cooldowns.get(id + "|" + target_key(target), -1.0)
 	if cd_until > life.clock.total_minutes:
 		return "Try again later"
-	var cost := float(def.get("cost", 0))
-	if cost > 0.0 and not life.money.can_afford(cost):
+	var cost: float = life.price_of(def)
+	if cost > 0.0 and not life.can_pay(cost):
 		return "Costs %s" % life.money.fmt(cost)
 	if req.has("cash") and not life.money.can_afford(float(req.cash)):
 		return "Need %s" % life.money.fmt(float(req.cash))
@@ -404,8 +404,8 @@ func perform(id: String, target: Variant = null, opts: Dictionary = {}) -> Dicti
 	# apply the life effects when it reports back.
 	if target_kind(target) == "furniture" and _is_native_on(id, target):
 		return _perform_native_furniture(id, target)
-	var cost := float(def.get("cost", 0))
-	if cost > 0.0 and not life.money.spend(cost, str(def.name)):
+	var cost: float = life.price_of(def)
+	if cost > 0.0 and not life.pay(cost, str(def.name), str(def.get("category", ""))):
 		return _fail(id, target, "Can't afford it")
 	if target_kind(target) == "npc":
 		life.relationships.meet(npc_id(target))
