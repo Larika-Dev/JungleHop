@@ -1,0 +1,30 @@
+{"missions": [
+{
+  "id": "job_first_week", "kind": "job", "title": "First Week on the Job",
+  "description": "Show your new boss you're reliable: work three shifts.",
+  "requires": {"employed": true},
+  "stages": [{"id": "shifts", "objectives": [{"type": "shift", "count": 3, "text": "Work three shifts"}]}],
+  "rewards": {"money": 100, "standing": {"reliability": 4}, "outcome": "Your manager noticed. A bonus landed in your account."}
+},
+{
+  "id": "job_climb_ladder", "kind": "job", "title": "Climbing the Ladder",
+  "description": "Earn a promotion at work.",
+  "requires": {"employed": true, "missions": ["job_first_week"]},
+  "stages": [{"id": "promo", "objectives": [{"type": "promoted", "text": "Get promoted (work well, keep your rating up)"}]}],
+  "rewards": {"money": 250, "reputation": 2, "standing": {"confidence": 4}}
+},
+{
+  "id": "job_cover_shift", "kind": "job", "title": "Cover for a Coworker",
+  "description": "A coworker begged you to cover their shift. They'll owe you.",
+  "requires": {"employed": true, "missions": ["job_first_week"]},
+  "repeatable": true, "cooldown_days": 4,
+  "stages": [{"id": "cover", "objectives": [{"type": "shift", "count": 1, "text": "Work an extra shift for your coworker"}]}],
+  "rewards": {"money": 40, "standing": {"reliability": 3, "kindness": 2}}
+},
+{
+  "id": "job_side_hustle", "kind": "job", "title": "Side Hustle: Courier",
+  "description": "Restaurants on Hamilton pay freelancers for fast deliveries. Check the delivery board at any takeout, pizza, taco or deli counter.",
+  "stages": [{"id": "gig", "objectives": [{"type": "action", "ids": ["check_delivery_gigs"], "count": 1, "text": "Check the delivery board at a takeout counter"}]}],
+  "rewards": {"skills": {"athletics": 5}}
+}
+]}

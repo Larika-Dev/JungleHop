@@ -30,6 +30,7 @@ Home="*res://core/home.gd"
 Inventory="*res://inventory/inventory.gd"
 Phone="*res://phone/phone.gd"
 Interactions="*res://interact/interactions.gd"
+Missions="*res://missions/missions.gd"
 
 [display]
 

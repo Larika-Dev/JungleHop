@@ -371,6 +371,27 @@ func make_request(npc_id: String) -> String:
 	return str(d.id)
 
 
+## Story hooks into police investigations (crime/investigations.gd through Law).
+func hook_story_deal_case(r: RefCounted) -> void:
+	if str(r.vars.get("choice", "")) != "deal":
+		return
+	var law := missions.get_node_or_null("/root/Law")
+	if law and law.has_method("open_case"):
+		law.open_case("bribery", {"title": "Missing suspect: Desmond Hale", "detective": "Detective Ana Ruiz",
+			"suspicion": 0.35, "evidence": ["Seen tailing the suspect the night he vanished"], "position": Loc.player_pos()})
+
+
+func hook_story_loose_ends_case(r: RefCounted) -> void:
+	var law := missions.get_node_or_null("/root/Law")
+	if law == null or not law.has_method("open_case"):
+		return
+	if str(r.vars.get("ending", "")) == "caught":
+		law.open_case("bribery", {"title": "Obstruction: the Hale case", "detective": "Detective Ana Ruiz",
+			"suspicion": 0.7, "evidence": ["Lied in a police interview"], "position": Loc.player_pos()})
+	elif law.has_method("close_cases_about"):
+		law.close_cases_about("Missing suspect: Desmond Hale")
+
+
 func hook_owes_favor(r: RefCounted) -> void:
 	var life := missions.get_node_or_null("/root/Life")
 	var nid := str(r.actors.get("friend", {}).get("npc_id", ""))
@@ -394,7 +415,7 @@ func make_courier_gig(from_building := "") -> String:
 	var from_r := Loc.resolve(from, rng)
 	if from_r.pos == Vector3.ZERO:
 		return ""
-	var food := {"takeout": "lo mein", "pizza": "pizza", "tacos": "taco platter", "deli": "sandwich order"}.get(Loc.business_type(from_r.building), "food order")
+	var food: String = {"takeout": "lo mein", "pizza": "pizza", "tacos": "taco platter", "deli": "sandwich order"}.get(Loc.business_type(from_r.building), "food order")
 	var to_r := Loc.resolve({"typology": "house", "near": "player", "min": 120, "max": 480}, rng)
 	if to_r.pos == Vector3.ZERO:
 		return ""

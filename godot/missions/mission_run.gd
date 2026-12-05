@@ -62,7 +62,7 @@ func _cast_actors() -> void:
 		if actors.has(key):
 			continue
 		var spec: Dictionary = def.actors[key]
-		var rec := _missions.cast_actor(spec, rng, actors)
+		var rec: Dictionary = _missions.cast_actor(spec, rng, actors)
 		var at := Loc.resolve(spec.get("at", {"near_player": [12, 25]}), rng, actors)
 		var pos: Vector3 = at.pos if at.pos != Vector3.ZERO else Loc.player_pos() + Vector3(4, 0, 4)
 		actors[key] = {"npc_id": str(rec.get("npc_id", "")), "name": str(rec.get("display_name", key)),
@@ -289,6 +289,9 @@ func on_event(kind: String, data: Dictionary) -> void:
 					var ids: Array = o.get("ids", [o.get("id", "")])
 					if str(data.id) in ids and bool(data.get("success", true)):
 						if o.has("place") and not _place_ok(o.place):
+							continue
+						if o.has("hours") and not _hours_ok(o):
+							UI.notify("Not now. " + str(o.get("text", "")))
 							continue
 						ob.progress = int(ob.progress) + 1
 						if ob.progress >= int(o.get("count", 1)):

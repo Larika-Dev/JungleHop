@@ -85,6 +85,21 @@ func _hook_up() -> void:
 			js.promoted.connect(func(jid, _r, _t): event("promoted", {"job_id": jid}))
 	if GameClock.has_signal("minute_passed"):
 		GameClock.minute_passed.connect(_on_minute)
+	if life and life.get("actions"):
+		_register_life_actions(life)
+
+
+func _register_life_actions(life: Node) -> void:
+	life.actions.register({"id": "check_delivery_gigs", "name": "Check delivery gigs", "category": "work", "target": "place",
+		"place": ["takeout", "pizza", "tacos", "deli"], "minutes": 0, "message": "You check the delivery board."})
+	life.actions.set_handler("check_delivery_gigs", func(_def, _t, result):
+		var bid := str(life.place.get("building_id", ""))
+		procedural.make_courier_gig.call_deferred(bid)
+		return result)
+	life.actions.register({"id": "mission_journal", "name": "Mission journal", "category": "self", "target": "self", "minutes": 0})
+	life.actions.set_handler("mission_journal", func(_def, _t, result):
+		open_journal.call_deferred()
+		return result)
 
 
 func _on_game_started() -> void:
@@ -427,6 +442,8 @@ func _on_run_finished(id: String, passed: bool, reason: String) -> void:
 		entry.outcome = str(rw.get("outcome", ""))
 		completed[id] = int(completed.get(id, 0)) + 1
 		history.push_front(entry)
+		if d.has("on_pass_hook") and r:
+			call_hook(str(d.on_pass_hook), r)
 		mission_completed.emit(id, rw)
 		if _hud:
 			_hud.show_result(true, str(d.get("title", id)), rw, "", id)
@@ -440,6 +457,8 @@ func _on_run_finished(id: String, passed: bool, reason: String) -> void:
 			if d.get("procedural", false):
 				defs.erase(id)
 		else:
+			if float(d.get("on_fail_money", 0)) != 0.0:
+				give_money(float(d.on_fail_money), str(d.get("title", id)))
 			mission_failed.emit(id, reason)
 			var can_retry: bool = not d.get("no_retry", false) and r != null
 			if can_retry:
