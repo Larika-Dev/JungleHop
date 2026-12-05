@@ -28,6 +28,7 @@ func _ready() -> void:
 	for n in ["My homes", "Listings"]:
 		var sc := ScrollContainer.new()
 		sc.name = n
+		sc.custom_minimum_size = Vector2(0, 470)
 		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		var v := VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -151,12 +151,14 @@ func _make_unit(pid: String, b: Dictionary, rooms: Array, kind: String, bedrooms
 	var district := str(b.get("district", ""))
 	if kind == "house" and (area >= 330.0 or (district == "cameron_heights" and area >= 270.0)):
 		kind = "luxury"
-	var bname := str(b.get("name", ""))
+	var bname := str(b.get("name")) if b.get("name") is String else ""
+	if bname == "":
+		bname = street_address(str(b.id), district)
 	var label := ""
 	if kind in ["apartment", "condo"]:
-		label = "%s, Unit %d" % [bname if bname != "" else str(b.id), int(rooms[0].floor) * 100 + 1]
+		label = "%s, Unit %d" % [bname, int(rooms[0].floor) * 100 + 1]
 	else:
-		label = bname if bname != "" else "House %s" % str(b.id)
+		label = bname
 	var floors := {}
 	for r in rooms:
 		floors[int(r.floor)] = true
@@ -177,6 +179,22 @@ func _make_unit(pid: String, b: Dictionary, rooms: Array, kind: String, bedrooms
 	if not _building_units.has(u.building_id):
 		_building_units[u.building_id] = []
 	_building_units[u.building_id].append(pid)
+
+
+const STREETS := {
+	"residential_north": ["Rosemary St", "Pinecrest Ln", "Bolinwood Dr", "Hillcrest Ave", "North Columbia St", "Henderson St"],
+	"cameron_heights": ["Cameron Ave", "Laurel Hill Rd", "Ridgecrest Ct", "Gracewood Pl", "Old Mill Ridge"],
+	"carrburg": ["Miller's Run Rd", "Weaver St", "Mill Village Ln", "Loom Row", "Depot St"],
+	"toadstool": ["Ghoulgrave Ln", "Toadstool Way", "Hollyknoll Rd"],
+	"hamilton_strip": ["Hamilton St"], "rosemary_row": ["Rosemary St"],
+}
+
+
+## A believable street address for a building without a name.
+static func street_address(bid: String, district: String) -> String:
+	var list: Array = STREETS.get(district, ["Founders Rd", "Raleigh Pike", "Manor Dr"])
+	var h := absi(hash(bid + "addr"))
+	return "%d %s" % [100 + (h % 860), list[(h / 860) % list.size()]]
 
 
 func get_unit(pid: String) -> Dictionary:
@@ -895,7 +913,7 @@ func _on_home_changed(room_id: String) -> void:
 		var b: Dictionary = CityData.building(str(r.get("buildingId", "")))
 		var unit_pid := unit_of_room(room_id)
 		var rooms: Array = get_unit(unit_pid).get("rooms", [room_id]) if unit_pid != "" else [room_id]
-		catalog[rs] = {"id": rs, "name": "Room at %s" % str(b.get("name", "a shared flat")), "kind": "roomshare",
+		catalog[rs] = {"id": rs, "name": "Room at %s" % (str(b.get("name")) if b.get("name") is String and str(b.get("name")) != "" else street_address(str(r.get("buildingId", "")), str(b.get("district", "")))), "kind": "roomshare",
 			"kind_name": KIND_NAMES.roomshare, "building_id": str(r.get("buildingId", "")), "district": str(b.get("district", "")),
 			"bedrooms": 1, "baths": 1, "area_m2": float(r.get("areaM2", 12.0)), "floors": 1, "rooms": rooms,
 			"bed_room": room_id, "base_price": 0.0, "garage_capacity": 0, "hoa_weekly": 0.0}

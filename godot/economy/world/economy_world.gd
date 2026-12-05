@@ -146,7 +146,7 @@ func _make_atm(bid: String, x_local: float, operator: String, in_network: bool) 
 	root.name = "ATM_%s" % bid
 	add_child(root)
 	# Against the facade, screen toward the street (local -z).
-	root.global_transform = xf * Transform3D(Basis(Vector3.UP, PI), Vector3(x_local, 0.0, -0.32))
+	root.global_transform = xf * Transform3D(Basis.IDENTITY, Vector3(x_local, 0.0, -0.32))
 	var body := _body(root, Vector3(0.75, 1.65, 0.6), Vector3(0, 0.825, 0), 1)
 	var col := Color("#1C4E80") if in_network else (Color("#5B2333") if operator.begins_with("Piedmont") else Color("#2E5E3A"))
 	_box(body, Vector3(0.75, 1.65, 0.6), Vector3(0, 0.825, 0), _mat("atm_body", Color("#55595E"), 0.0, 0.6))

@@ -15,7 +15,11 @@ static func label(parent: Node, text: String, size: int = 0, color: Color = Colo
 		l.add_theme_font_size_override("font_size", size)
 	if color.a > 0.0:
 		l.add_theme_color_override("font_color", color)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Wrapping labels inside containers report a tiny width and grow very tall, so only long
+	# text wraps, at a fixed width that fits every economy panel.
+	if text.length() > 60:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 560
 	parent.add_child(l)
 	return l
 

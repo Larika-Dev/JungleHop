@@ -58,7 +58,7 @@ func _ready() -> void:
 	var hb: String = house.building_id
 	var front: Vector3 = prop.front_of(hb, 9.0)
 	await look_at_from(front + Vector3(0, 0.1, 0), prop.front_of(hb, 1.0) + Vector3(0, 1.5, 0))
-	await frames(150)
+	await frames(30)
 	await shot("04-listing-sign")
 	# 5. Homes panel, listing detail.
 	prop.open_properties(str(house.id))
@@ -69,14 +69,16 @@ func _ready() -> void:
 	var apt: String = str(prop.listings({"kind": "apartment"})[0].id)
 	print("lease: ", prop.sign_lease(apt))
 	await frames(5)
-	p.teleport(prop.entry_position(apt), 0.0)
-	await frames(120)
+	var ep: Vector3 = prop.entry_position(apt)
+	var rc: Vector3 = CityData.room_world_center(CityData.room_at(ep + Vector3(0, 0.3, 0)).get("roomId", ""))
+	await look_at_from(ep, Vector3(rc.x, ep.y, rc.z))
+	await frames(20)
 	prop.holdings[apt].storage.append(1)
 	prop.holdings[apt].storage.append(4)
 	var dm: Node = GameState.world.get_node("DecorManager")
 	dm.start(apt)
 	await frames(10)
-	p._pitch = deg_to_rad(-35)
+	p._pitch = -0.75
 	await frames(10)
 	await shot("06-decorate")
 	dm._place()
@@ -99,11 +101,9 @@ func frames(n: int) -> void:
 func look_at_from(from: Vector3, target: Vector3) -> void:
 	var d := target - from
 	p.teleport(from, atan2(-d.x, -d.z))
-	await frames(60)
-	var eye: Vector3 = p.camera.global_position
-	var dd := target - eye
-	p._pitch = atan2(dd.y, Vector2(dd.x, dd.z).length())
-	await frames(20)
+	p.appearance.visible = false
+	p._pitch = -0.12
+	await frames(12)
 
 
 func shot(name: String) -> void:
