@@ -193,7 +193,14 @@ func _stubs(v: VBoxContainer) -> void:
 		if s.has("hours"):
 			K.kv(c, "Hours", "%.1f" % float(s.hours))
 		K.kv(c, "Gross", bank.fmt(float(s.gross)))
-		K.kv(c, "Taxes withheld", bank.fmt(float(s.tax)), K.RED)
+		if s.has("title"):
+			K.kv(c, "Position", str(s.title))
+		if float(s.get("commission", 0.0)) > 0.0:
+			K.kv(c, "Commission", bank.fmt(float(s.commission)))
+		for pair in [["federal", "Federal income tax"], ["fica", "Social Security + Medicare"], ["state", "State income tax"]]:
+			if s.has(pair[0]):
+				K.kv(c, pair[1], bank.fmt(float(s[pair[0]])), K.RED)
+		K.kv(c, "Taxes withheld (total)", bank.fmt(float(s.tax)), K.RED)
 		K.kv(c, "Net (deposited)", bank.fmt(float(s.net)), K.GREEN)
 
 

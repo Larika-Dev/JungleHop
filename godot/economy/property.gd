@@ -982,7 +982,8 @@ func _register_life_actions() -> void:
 		"description": "Your home is where you save."})
 	A.set_check("econ_save_home", at_home)
 	A.set_handler("econ_save_home", func(_d, _t, res):
-		res.message = "Game saved." if GameState.save_game(1) else "Save failed."
+		var slot: int = maxi(1, GameState.latest_slot()) if GameState.has_method("latest_slot") else 1
+		res.message = ("Game saved (slot %d)." % slot) if GameState.save_game(slot) else "Save failed."
 		return res)
 	A.register({"id": "econ_properties", "name": "Browse homes for rent and sale", "category": "money", "target": "self", "minutes": 0,
 		"description": "Listings, your homes, garages. (H)"})
@@ -994,12 +995,6 @@ func _register_life_actions() -> void:
 	A.set_handler("econ_finances", func(_d, _t, res):
 		get_node("/root/Bank").open_finances.call_deferred()
 		return res)
-	# Sleeping at home autosaves.
-	if A.has_signal("action_finished"):
-		A.action_finished.connect(func(id, _t, result):
-			if id in ["sleep", "sleep_until_morning", "sleep_in"] and result.get("ok", true) and player_holding() != "":
-				if GameState.save_game(1):
-					UI.notify("Slept at home. Game saved."))
 
 
 func _open(c: Control) -> void:
