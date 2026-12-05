@@ -109,10 +109,14 @@ func _load_map() -> void:
 		var mat: Material = null
 		if nm.begins_with("terrain"):
 			mat = terrain_mat
+			# The ground only receives shadows: the gentle terrain casting onto itself at a low sun
+			# produced shadow-acne ripple bands across every road, lawn and sidewalk.
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if nm.begins_with("terrain_core"):
 				_terrain_meshes.append(m)
 		elif nm.begins_with("roads"):
 			mat = road_mat
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_road_mesh = m
 		elif nm.begins_with("buildings"):
 			# replaced by the modeled exteriors (BuildingStreamer)

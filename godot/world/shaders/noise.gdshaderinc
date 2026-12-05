@@ -61,8 +61,16 @@ vec3 cm_bump(vec3 vpos, vec3 n, float h) {
 	vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
 	vec3 r = abs(det) * n - grad;
 	float l = length(r);
-	return (l > 1e-12 && !isnan(l)) ? r / l : n;
+	if (!(l > 1e-12) || isnan(l) || isinf(l)) {
+		return n;
+	}
+	vec3 res = r / l;
+	// A height step across one 2x2 pixel quad (a joint, a paver edge) can tip the normal past
+	// the horizon: lit black speckle. Keep perturbed normals within ~70 degrees of the surface.
+	float c = dot(res, n);
+	return c > 0.35 ? res : normalize(mix(n, res, max(c, 0.0) / 0.35 * 0.5 + 0.0001));
 }
 // Detail fade for a pattern of frequency f (cycles per meter) given the pixel footprint fw (m):
 // 1 while the pattern is resolved, 0 once it would alias.
-float cm_aa(float f, float fw) { return 1.0 - smoothstep(0.12, 0.45, f * fw); }
+// Value noise carries energy well above its nominal frequency, so fade from ~6 px per cycle.
+float cm_aa(float f, float fw) { return 1.0 - smoothstep(0.06, 0.22, f * fw); }

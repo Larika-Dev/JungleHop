@@ -117,7 +117,9 @@ void fragment() {
 		// concrete: broom finish, slab joints every 1.5 m, stains
 		vec2 g = fract(p / 1.524);
 		vec2 e = min(g, 1.0 - g) * 1.524;
-		float joint = (1.0 - smoothstep(0.004, 0.01 + fw, min(e.x, e.y))) * cm_aa(3.0, fw);
+		// 8 mm saw cut, filtered: a sub-pixel joint widens to the pixel but fades to its true coverage
+		float jw = 0.008;
+		float joint = (1.0 - smoothstep(jw * 0.5, jw * 0.5 + fw * 1.5, min(e.x, e.y))) * min(1.0, jw / fw) * cm_aa(1.0, fw);
 		float broom = mix(0.5, cm_noise(vec2(p.x * 2.0, p.y * 140.0)), cm_aa(140.0, fw));
 		col = base * (0.88 + 0.2 * macro + 0.08 * (broom - 0.5));
 		col = mix(col, base * 0.55, smoothstep(0.68, 0.85, cm_fbm(p * 0.5 + 5.0, 4)) * 0.5);   // stains
