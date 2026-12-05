@@ -1,0 +1,18 @@
+{
+ "_doc": "Home cooking. Needs a kitchen at home. Ingredients are used up; the result goes into your bag (extra servings into home storage). skill = cooking level needed; higher skill = better meal and less chance of burning it.",
+ "recipes": [
+  {"id": "scrambled_eggs", "name": "Scrambled eggs on toast", "ingredients": {"eggs": 1, "bread": 1}, "minutes": 10, "skill": 0, "servings": 1, "hunger": 35, "fun": 2, "xp": 5},
+  {"id": "oatmeal", "name": "Oatmeal", "ingredients": {"oats": 1, "milk": 1}, "minutes": 8, "skill": 0, "servings": 2, "hunger": 30, "energy": 4, "xp": 4, "tags": ["healthy"]},
+  {"id": "grilled_cheese", "name": "Grilled cheese", "ingredients": {"bread": 1, "cheese": 1, "butter": 1}, "minutes": 10, "skill": 0, "servings": 2, "hunger": 32, "fun": 5, "xp": 5},
+  {"id": "pasta_marinara", "name": "Pasta marinara", "ingredients": {"pasta": 1, "pasta_sauce": 1}, "minutes": 20, "skill": 0, "servings": 3, "hunger": 50, "fun": 3, "xp": 8},
+  {"id": "bean_burritos", "name": "Bean and cheese burritos", "ingredients": {"tortillas": 1, "beans": 1, "cheese": 1}, "minutes": 15, "skill": 1, "servings": 3, "hunger": 45, "fun": 4, "xp": 8},
+  {"id": "fried_rice", "name": "Vegetable fried rice", "ingredients": {"rice": 1, "eggs": 1, "vegetables": 1}, "minutes": 25, "skill": 2, "servings": 3, "hunger": 50, "fun": 5, "xp": 12, "tags": ["healthy"]},
+  {"id": "tofu_stir_fry", "name": "Tofu stir-fry", "ingredients": {"tofu": 1, "vegetables": 1, "rice": 1}, "minutes": 25, "skill": 2, "servings": 2, "hunger": 52, "energy": 4, "xp": 12, "tags": ["healthy"]},
+  {"id": "chicken_rice", "name": "Chicken and rice", "ingredients": {"chicken": 1, "rice": 1, "vegetables": 1}, "minutes": 35, "skill": 2, "servings": 3, "hunger": 60, "energy": 4, "xp": 14, "tags": ["healthy"]},
+  {"id": "tacos_home", "name": "Beef tacos", "ingredients": {"ground_beef": 1, "tortillas": 1, "cheese": 1, "lettuce": 1}, "minutes": 25, "skill": 2, "servings": 3, "hunger": 55, "fun": 6, "xp": 14},
+  {"id": "spaghetti_bolognese", "name": "Spaghetti bolognese", "ingredients": {"pasta": 1, "pasta_sauce": 1, "ground_beef": 1}, "minutes": 40, "skill": 3, "servings": 4, "hunger": 65, "fun": 6, "xp": 18},
+  {"id": "roast_potatoes_chicken", "name": "Roast chicken and potatoes", "ingredients": {"chicken": 1, "potatoes": 1, "butter": 1}, "minutes": 60, "skill": 4, "servings": 4, "hunger": 70, "fun": 8, "xp": 22},
+  {"id": "salmon_dinner", "name": "Pan-seared salmon", "ingredients": {"salmon": 1, "potatoes": 1, "lettuce": 1}, "minutes": 35, "skill": 5, "servings": 2, "hunger": 65, "fun": 10, "energy": 5, "xp": 26, "tags": ["healthy"]},
+  {"id": "home_coffee", "name": "Pot of coffee", "ingredients": {"coffee_beans": 1}, "minutes": 6, "skill": 0, "servings": 6, "drink": true, "energy": 12, "xp": 1, "keeps_ingredients_chance": 0.85}
+ ]
+}

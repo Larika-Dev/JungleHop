@@ -1,0 +1,27 @@
+{
+ "_doc": "Store profiles. A building's business type (and name keywords for 'retail' and 'clothing') picks a profile. price_mult scales catalog prices; each store also gets a steady +-8% from its building id.",
+ "profiles": {
+  "grocery":       {"label": "Grocery store",     "stock": ["grocery"], "price_mult": 1.00, "open": [7, 22], "category": "groceries"},
+  "convenience":   {"label": "Convenience store", "stock": ["convenience"], "price_mult": 1.28, "open": [0, 24], "category": "groceries"},
+  "general":       {"label": "General store",     "stock": ["general"], "price_mult": 1.05, "open": [9, 20], "category": "shopping"},
+  "onsu":          {"label": "ONSU spirit shop",  "stock": ["onsu"], "price_mult": 1.10, "open": [9, 21], "category": "clothing"},
+  "clothing_budget": {"label": "Thrift and budget clothes", "stock": ["clothing_budget"], "price_mult": 0.80, "open": [10, 20], "category": "clothing", "fitting_room": true},
+  "clothing_mid":  {"label": "Clothing store",    "stock": ["clothing_mid"], "price_mult": 1.00, "open": [10, 21], "category": "clothing", "fitting_room": true},
+  "clothing_lux":  {"label": "Designer boutique", "stock": ["clothing_lux"], "price_mult": 1.35, "open": [11, 19], "category": "clothing", "fitting_room": true},
+  "bakery":        {"label": "Bakery",            "stock": ["bakery"], "price_mult": 1.00, "open": [6, 16], "category": "food"},
+  "cafe":          {"label": "Cafe",              "stock": ["cafe"], "price_mult": 1.00, "open": [6, 20], "category": "food"},
+  "deli":          {"label": "Deli",              "stock": ["deli"], "price_mult": 1.00, "open": [8, 20], "category": "food"},
+  "tacos":         {"label": "Taqueria",          "stock": ["tacos"], "price_mult": 1.00, "open": [11, 23], "category": "food"},
+  "pizza":         {"label": "Pizza shop",        "stock": ["pizza"], "price_mult": 1.00, "open": [11, 26], "category": "food"},
+  "takeout":       {"label": "Takeout",           "stock": ["takeout"], "price_mult": 1.00, "open": [11, 27], "category": "food"},
+  "florist":       {"label": "Florist",           "stock": ["florist"], "price_mult": 1.00, "open": [9, 18], "category": "shopping"},
+  "bookstore":     {"label": "Bookstore",         "stock": ["bookstore"], "price_mult": 1.00, "open": [9, 21], "category": "shopping"},
+  "online":        {"label": "Online store (delivered to your home)", "stock": ["grocery", "general", "clothing_mid", "bookstore"], "price_mult": 1.08, "open": [0, 24], "category": "shopping", "delivery_minutes": 120}
+ },
+ "by_business_type": {
+  "bakery": "bakery", "cafe": "cafe", "deli": "deli", "tacos": "tacos", "pizza": "pizza", "takeout": "takeout",
+  "florist": "florist", "bookstore": "bookstore", "hardware": "general", "diner": "convenience"
+ },
+ "retail_keywords": [["Outfitters", "onsu"], ["Mercantile", "grocery"], ["Goods", "convenience"], ["Supply", "general"]],
+ "clothing_keywords": [["Haberdashery", "clothing_lux"], ["Linen & Lamb", "clothing_lux"], ["Threads", "clothing_budget"], ["Outfitters", "clothing_mid"]]
+}
