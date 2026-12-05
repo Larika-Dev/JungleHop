@@ -1,0 +1,309 @@
+{"missions": [
+{
+  "id": "story_01_new_in_town", "kind": "main", "title": "New in Town", "order": 1,
+  "description": "Your neighbor wants to show you around Cathedral Mount.",
+  "giver": "neighbor", "giver_hours": [8, 21],
+  "actors": {
+    "neighbor": {"pick": {"resident_near": "home", "min_age": 22, "max_age": 60}, "at": {"home": true, "offset": [2.5, -1.5]}}
+  },
+  "dialogue": {
+    "brief": {"speaker": "neighbor", "text": ["Hey! You must be the new tenant. I'm {neighbor}, I live just down the way.", "First week? Let me buy you a coffee and show you the Student Union. Best people-watching in town."],
+      "options": [
+        {"text": "I'd love that.", "accept": true, "rel": 4},
+        {"text": "Sure, if you're paying.", "accept": true},
+        {"text": "Maybe later.", "decline": true}
+      ]},
+    "union": {"speaker": "neighbor", "text": ["This is the heart of campus. Everyone ends up here eventually.", "Hamilton Street is where the shops and bars are. The Summit is the corner where Hamilton meets Columbia.", "Grab us two coffees at any café? I'll find a table."],
+      "options": [{"text": "On it.", "end": true}, {"text": "What's good around here?", "next": "tips"}]},
+    "tips": {"speaker": "neighbor", "text": "Waffles at the Hutch, records at Hamilton Records, and never, ever park on Rosemary after ten. Now, coffee!",
+      "options": [{"text": "Coffee. Got it.", "end": true}]},
+    "coffee": {"speaker": "neighbor", "text": ["Perfect, thank you. So... fair warning.", "Someone's been breaking into shops on Hamilton. Three in two weeks. Keep your door locked, okay?"],
+      "options": [
+        {"text": "Do the police know who it is?", "next": "police"},
+        {"text": "Thanks for the heads-up.", "end": true}
+      ]},
+    "police": {"speaker": "neighbor", "text": "If they do, they're not saying. Anyway, welcome to the Mount. Come knock if you need anything.",
+      "options": [{"text": "Will do.", "end": true}]}
+  },
+  "stages": [
+    {"id": "walk", "checkpoint": true,
+      "on_start": [{"remember_actor": ["neighbor", "story_neighbor"]}, {"move_actor": ["neighbor", {"landmark": "Student Union", "offset": [3, 2]}]}],
+      "objectives": [{"type": "goto", "at": {"landmark": "Student Union"}, "radius": 8, "text": "Meet {neighbor} at the Student Union"}]},
+    {"id": "union", "objectives": [{"type": "talk", "actor": "neighbor", "node": "union", "text": "Talk to {neighbor}"}]},
+    {"id": "coffee", "objectives": [{"type": "action", "ids": ["buy_coffee", "buy_smoothie"], "count": 1, "text": "Buy coffee at any café"}],
+      "on_complete": [{"give_item": "coffee"}]},
+    {"id": "back", "objectives": [{"type": "deliver", "item": "coffee", "item_name": "Coffee", "to": {"actor": "neighbor"}, "node": "coffee", "text": "Bring the coffee to {neighbor}"}]}
+  ],
+  "rewards": {"money": 100, "reputation": 1, "rel": {"neighbor": 15}, "needs": {"social": 15}, "unlock": ["story_02_pound_the_pavement"]}
+},
+{
+  "id": "story_02_pound_the_pavement", "kind": "main", "title": "Pound the Pavement", "order": 2,
+  "description": "Rent doesn't pay itself. Land a job and work your first shift.",
+  "requires": {"missions": ["story_01_new_in_town"]},
+  "stages": [
+    {"id": "hire", "checkpoint": true, "objectives": [{"type": "employed", "text": "Get hired anywhere (look for Help Wanted at businesses, or job listings on your phone)"}]},
+    {"id": "shift", "objectives": [{"type": "shift", "count": 1, "text": "Work your first full shift"}],
+      "on_complete": [{"notify": "Payday feels good. On your way home you pass a smashed shop window on Hamilton Street..."}]}
+  ],
+  "rewards": {"money": 150, "reputation": 1, "standing": {"reliability": 3}, "unlock": ["story_03_moving_day"]}
+},
+{
+  "id": "story_03_moving_day", "kind": "main", "title": "Moving Day", "order": 3,
+  "description": "{neighbor}'s friend is moving out after a break-in. They need hands, fast.",
+  "requires": {"missions": ["story_02_pound_the_pavement"]},
+  "giver": "neighbor", "giver_hours": [9, 19],
+  "actors": {
+    "neighbor": {"pick": {"flag_npc": "story_neighbor", "resident_near": "home"}, "at": {"home": true, "offset": [2.5, -1.5]}},
+    "friend": {"pick": {"min_age": 21, "max_age": 40}, "at": {"typology": "house", "near": "home", "min": 140, "max": 320}, "idle_line": "Just stack them by the door!"}
+  },
+  "dialogue": {
+    "brief": {"speaker": "neighbor", "text": ["Hey, can you do me a huge favor? My friend {friend} got broken into last night.", "They're moving out today and the truck guys bailed. Three boxes at my place need to get to their new house before the landlord locks up."],
+      "options": [{"text": "Let's go.", "accept": true}, {"text": "Broken into? Same guy as the shops?", "next": "same"}, {"text": "Not today.", "decline": true}]},
+    "same": {"speaker": "neighbor", "text": "Maybe. Whoever it is took electronics and left everything else. Please, the boxes?",
+      "options": [{"text": "Okay, I'm on it.", "accept": true}, {"text": "Can't, sorry.", "decline": true}]},
+    "drop": {"speaker": "friend", "text": ["Oh thank god. That's all of it.", "The police took a statement, but the detective said the guy's been careful. Gloves, no cameras.", "If you ever see a skinny guy in a green jacket hanging around Hamilton at night... that's who my neighbor saw."],
+      "options": [{"text": "I'll keep an eye out.", "end": true, "effects": [{"clue": "Suspect: skinny, green jacket, around Hamilton St at night."}]}]}
+  },
+  "stages": [
+    {"id": "boxes", "checkpoint": true,
+      "objectives": [{"type": "pickup", "item": "moving_box", "item_name": "Moving box", "shape": "box",
+        "at_list": [{"home": true, "offset": [1.5, -0.8]}, {"home": true, "offset": [2.2, -1.2]}, {"home": true, "offset": [0.8, -1.4]}],
+        "text": "Grab the moving boxes outside your building"}]},
+    {"id": "carry", "objectives": [{"type": "deliver", "item": "moving_box", "item_name": "Boxes", "to": {"actor": "friend"}, "node": "drop",
+        "time_limit": 420, "text": "Get the boxes to {friend}'s new place", "fail_text": "The landlord locked up before you arrived."}]}
+  ],
+  "rewards": {"money": 120, "rel": {"neighbor": 10, "friend": 15}, "skills": {"fitness": 15}, "unlock": ["story_04_broken_glass"]}
+},
+{
+  "id": "story_04_broken_glass", "kind": "main", "title": "Broken Glass", "order": 4,
+  "description": "Hamilton Records was hit last night. The owner wants answers the police aren't giving.",
+  "requires": {"missions": ["story_03_moving_day"]},
+  "giver": "owner", "giver_hours": [9, 20],
+  "actors": {
+    "owner": {"pick": {"worker_at": "records", "min_age": 28}, "at": {"business": "records", "near": "player", "offset": [1.5, -1]}},
+    "barista": {"pick": {"worker_at": "cafe", "min_age": 19}, "at": {"business": "cafe", "near": "player", "offset": [1.2, -0.6]}},
+    "ruiz": {"pick": {"custom": {"id": "ruiz", "name": "Detective Ana Ruiz", "sex": "female", "age": 41, "height_cm": 168, "hair_style": 2,
+      "wardrobe": {"top": "oxford_blue", "bottom": "slacks", "shoes": "oxford", "outer": "blazer"}, "wardrobe_tint": {"top": "#D8DDE6", "bottom": "#2A2D33", "outer": "#3B3F47"}}},
+      "at": {"station": true, "offset": [1.5, -0.5]}}
+  },
+  "dialogue": {
+    "brief": {"speaker": "owner", "text": ["Look at this. Third shop on the street. They took the register and a turntable worth more than my car.", "The cops dusted for prints and left. Nobody's looked out back. You look like you've got time. Want to help?"],
+      "options": [{"text": "I'll look around.", "accept": true, "rel": 3}, {"text": "What do I get?", "next": "pay"}, {"text": "Not my business.", "decline": true}]},
+    "pay": {"speaker": "owner", "text": "Eighty bucks and free records for life. Well, for a month.",
+      "options": [{"text": "Deal.", "accept": true}, {"text": "Pass.", "decline": true}]},
+    "barista": {"speaker": "barista", "text": "Last night? I was closing up around eleven. Why?",
+      "options": [
+        {"text": "Someone broke into the record shop. Did you see anything?", "check": {"skill": "charm", "dc": 1}, "next_success": "barista_yes", "next_fail": "barista_hm"},
+        {"text": "I'm helping the owner. Anything at all helps.", "next": "barista_yes", "when": {"var": "got_receipt", "eq": "true"}},
+        {"text": "Never mind.", "next": "barista_hm"}
+      ]},
+    "barista_hm": {"speaker": "barista", "text": "I mind my own business, sorry. Well... there was a guy out back smoking. Green jacket. That's all.",
+      "options": [{"text": "Thanks.", "end": true, "effects": [{"clue": "A man in a green jacket was smoking behind the shops around 11 PM."}]}]},
+    "barista_yes": {"speaker": "barista", "text": ["Actually, yeah. A guy in a green jacket, smoking behind the shops around eleven.", "He's a regular at Top of the Mount, the brewpub. Calls himself Dez. Tips terribly."],
+      "options": [{"text": "Dez. Thank you.", "end": true, "set": {"name_known": true}, "effects": [{"clue": "The man in the green jacket is called Dez. Regular at the brewpub on Hamilton."}]}]},
+    "ruiz": {"speaker": "ruiz", "text": ["You're the one poking around Hamilton Records. Owner called me.", "What have you got?"],
+      "options": [
+        {"text": "A receipt, a footprint, a lighter, and a name: Dez.", "when": {"var": "name_known", "eq": "true"}, "set": {"shared": "all"}, "next": "ruiz_good"},
+        {"text": "Some evidence from the alley. A guy in a green jacket.", "set": {"shared": "some"}, "next": "ruiz_ok"},
+        {"text": "Nothing. Just curious.", "set": {"shared": "none"}, "next": "ruiz_meh"}
+      ]},
+    "ruiz_good": {"speaker": "ruiz", "text": ["That's more than my whole squad got in two weeks.", "I can't put a detective on a bar stool every night. You, on the other hand, are a civilian who likes beer. Interested?"],
+      "options": [{"text": "I'm in.", "end": true, "effects": [{"remember_actor": ["ruiz", "story_ruiz"]}]}]},
+    "ruiz_ok": {"speaker": "ruiz", "text": "Green jacket, huh. It fits. If you hear a name, you come to me first. Got it?",
+      "options": [{"text": "Got it.", "end": true}]},
+    "ruiz_meh": {"speaker": "ruiz", "text": "Then stop wasting my time. And stay out of that alley.",
+      "options": [{"text": "...", "end": true}]}
+  },
+  "stages": [
+    {"id": "alley", "checkpoint": true,
+      "objectives": [{"type": "collect", "item": "evidence", "item_name": "Evidence", "shape": "letter", "color": "#E8E1C9", "verb": "Examine",
+        "at_list": [{"business": "records", "near": "player", "offset": [4, 30]}, {"business": "records", "near": "player", "offset": [-3, 31]}, {"business": "records", "near": "player", "offset": [7, 28]}],
+        "clue_each": ["A torn pawn ticket from a shop in Carrburg.", "A muddy sneaker print, men's size 10.", "A cheap lighter with a brewpub logo."],
+        "text": "Search behind the shops for evidence"}],
+      "on_complete": [{"set": {"got_receipt": "true"}}]},
+    {"id": "witness", "objectives": [{"type": "talk", "actor": "barista", "node": "barista", "text": "Ask {barista} at the café if they saw anything"}]},
+    {"id": "report", "checkpoint": true, "objectives": [{"type": "talk", "actor": "ruiz", "node": "ruiz", "text": "Take what you found to the police station"}]}
+  ],
+  "rewards": {"money": 80, "rel": {"owner": 15}, "skills": {"knowledge": 10}, "unlock": ["story_05_stakeout"]},
+  "rewards_by": {"var": "shared", "cases": {"all": {"reputation": 1, "rel": {"ruiz": 20}}, "none": {"rel": {"ruiz": -10}}}}
+},
+{
+  "id": "story_05_stakeout", "kind": "main", "title": "Stakeout", "order": 5,
+  "description": "Find Dez at the brewpub, follow him without being seen, and find out what he's up to.",
+  "requires": {"missions": ["story_04_broken_glass"]},
+  "giver": "ruiz", "giver_hours": [17, 23],
+  "fail_if": ["wanted>=2", "in_jail"],
+  "actors": {
+    "ruiz": {"pick": {"flag_npc": "story_ruiz", "custom": {"id": "ruiz", "name": "Detective Ana Ruiz", "sex": "female", "age": 41, "height_cm": 168, "hair_style": 2,
+      "wardrobe": {"top": "oxford_blue", "bottom": "slacks", "shoes": "oxford", "outer": "blazer"}, "wardrobe_tint": {"top": "#D8DDE6", "bottom": "#2A2D33", "outer": "#3B3F47"}}},
+      "at": {"station": true, "offset": [1.5, -0.5]}},
+    "dez": {"pick": {"custom": {"id": "dez", "name": "Dez", "sex": "male", "age": 27, "height_cm": 178, "build": 0.25, "hair_style": 3,
+      "wardrobe": {"top": "tee", "bottom": "jeans", "shoes": "sneaker", "outer": "bomber"}, "wardrobe_tint": {"outer": "#3E5B2E", "bottom": "#2C3442"}}},
+      "at": {"business": "brewpub", "near": "player", "offset": [2, -1.5]}, "spawn_stage": "tail"}
+  },
+  "dialogue": {
+    "brief": {"speaker": "ruiz", "text": ["Here's the deal. Dez drinks at Top of the Mount most nights after nine.", "Watch him. If he leaves, follow. Stay back, he's jumpy. If he spots you, it's over.", "Don't be a hero. And don't break any laws. I can't cover for you."],
+      "options": [{"text": "Understood.", "accept": true}, {"text": "What if he runs?", "next": "runs"}, {"text": "Not tonight.", "decline": true}]},
+    "runs": {"speaker": "ruiz", "text": "Then you'd better be fast. But you didn't hear that from me.",
+      "options": [{"text": "Let's do it.", "accept": true}]},
+    "caught": {"speaker": "dez", "text": ["Get OFF me! Who are you, a cop?", "...You're not a cop. Okay. Listen. Listen. Nobody got hurt, right? It's just stuff."],
+      "options": [
+        {"text": "You're coming with me to the station.", "next": "turnin_check"},
+        {"text": "Why'd you do it?", "next": "why"},
+        {"text": "What's in it for me if I let you go?", "next": "offer"}
+      ]},
+    "why": {"speaker": "dez", "text": ["Why? Rent went up four hundred. I got laid off from the warehouse in Carrburg.", "I pawn the stuff, pay rent, and I was gonna stop. I swear I was gonna stop."],
+      "options": [
+        {"text": "You're still coming with me.", "next": "turnin_check"},
+        {"text": "Return what you can, and get out of here. Last chance.", "set": {"choice": "mercy"}, "next": "mercy"},
+        {"text": "What's in it for me?", "next": "offer"}
+      ]},
+    "offer": {"speaker": "dez", "text": "Five hundred. Cash. Right now. And you never saw me.",
+      "options": [
+        {"text": "Deal.", "pay": 500, "set": {"choice": "deal"}, "next": "deal"},
+        {"text": "Nice try. Station. Now.", "next": "turnin_check"}
+      ]},
+    "turnin_check": {"speaker": "dez", "text": "And if I don't wanna?",
+      "options": [
+        {"text": "Then I call Ruiz and you get a felony for running. Your choice.", "check": {"skill": "charm", "dc": 3}, "next_success": "turnin", "next_fail": "bolt"},
+        {"text": "(Grab his arm)", "check": {"skill": "fitness", "dc": 3}, "next_success": "turnin", "next_fail": "bolt"}
+      ]},
+    "turnin": {"speaker": "dez", "text": "...Fine. Fine. Let's go.", "set": {"choice": "turn_in"}, "options": [{"text": "Walk.", "end": true}]},
+    "bolt": {"speaker": "dez", "text": "Not happening!", "set": {"choice": "bolted"}, "options": [{"text": "Hey!", "end": true}]},
+    "mercy": {"speaker": "dez", "text": "...Thanks. I mean it. You won't regret it.", "options": [{"text": "Don't make me.", "end": true}]},
+    "deal": {"speaker": "dez", "text": "Pleasure doing business. You never saw me.", "options": [{"text": "Saw who?", "end": true}]},
+    "ruiz_end": {"speaker": "ruiz", "text": ["Well, well. Desmond Hale, in person.", "You did good. Better than good. The shop owners are going to want to thank you, trust me."],
+      "options": [{"text": "Just glad it's over.", "end": true}]}
+  },
+  "stages": [
+    {"id": "bar", "checkpoint": true,
+      "objectives": [{"type": "wait_at", "at": {"business": "brewpub", "near": "player"}, "radius": 12, "hours": [20, 2], "text": "Wait near Top of the Mount (after 8 PM)"}]},
+    {"id": "tail", "checkpoint": true,
+      "on_start": [{"notify": "There he is. Green jacket. He's leaving..."}],
+      "objectives": [{"type": "tail", "actor": "dez", "text": "Follow Dez. Keep your distance.",
+        "route": [{"road": "Hamilton St", "t": 0.36, "side": 6}, {"road": "Hamilton St", "t": 0.31, "side": 6}, {"road": "Rosemary St", "t": 0.45, "side": -6}, {"road": "Tanner's Alley", "t": 0.5, "side": 0}],
+        "on_fail_goto": "chase", "on_fail": [{"say": ["dez", "Are you following me?!"]}, {"set": {"spotted": true}}]}],
+      "on_complete": [{"say": ["dez", "...Who's there?!"]}]},
+    {"id": "chase", "checkpoint": true,
+      "objectives": [{"type": "chase", "actor": "dez", "time_limit": 120, "speed": 1.06, "text": "Dez is running. Catch him!", "fail_text": "Dez got away."}]},
+    {"id": "confront", "objectives": [{"type": "talk", "actor": "dez", "node": "caught", "text": "Deal with Dez"}],
+      "next": {"var": "choice", "cases": {"turn_in": "escort", "bolted": "rechase", "mercy": "end", "deal": "end"}, "default": "end"}},
+    {"id": "rechase", "objectives": [{"type": "chase", "actor": "dez", "time_limit": 90, "speed": 1.0, "text": "He broke free! Catch him again!", "fail_text": "Dez got away."}],
+      "on_complete": [{"set": {"choice": "turn_in"}}, {"say": ["dez", "Okay! Okay. I'm done."]}]},
+    {"id": "escort", "objectives": [{"type": "follow", "actor": "dez", "at": {"station": true}, "radius": 6, "text": "Walk Dez to the police station"}]},
+    {"id": "handover", "objectives": [{"type": "talk", "actor": "ruiz", "node": "ruiz_end", "text": "Hand Dez over to Detective Ruiz"}], "end": true}
+  ],
+  "rewards": {"skills": {"stealth": 20, "athletics": 10}},
+  "rewards_by": {"var": "choice", "cases": {
+    "turn_in": {"money": 300, "reputation": 2, "rel": {"ruiz": 25}, "standing": {"trust": 5, "confidence": 4}, "flags": {"story_choice": "hero"}, "unlock": ["story_06_key_to_the_mount"], "outcome": "Desmond Hale was charged with five burglaries."},
+    "mercy": {"standing": {"kindness": 5}, "flags": {"story_choice": "mercy"}, "unlock": ["story_06_second_chances"], "outcome": "You let Dez go on a promise."},
+    "deal": {"standing": {"notoriety": 6, "trust": -4}, "flags": {"story_choice": "deal"}, "unlock": ["story_06_loose_ends"], "outcome": "You took Dez's money. Ruiz won't like this if she finds out."}
+  }},
+  "on_pass_hook": "story_deal_case"
+},
+{
+  "id": "story_06_key_to_the_mount", "kind": "main", "title": "Key to the Mount", "order": 6,
+  "description": "The Hamilton Street merchants are throwing a thank-you at Founders' Hall. You're the guest of honor.",
+  "requires": {"missions": ["story_05_stakeout"], "flags": {"story_choice": "hero"}},
+  "actors": {
+    "mayor": {"pick": {"custom": {"id": "mayor", "name": "Mayor June Ellison", "sex": "female", "age": 58, "height_cm": 163, "hair_style": 1, "hair_color": 4,
+      "wardrobe": {"top": "blouse", "bottom": "slacks", "shoes": "oxford", "outer": "blazer"}, "wardrobe_tint": {"outer": "#5A1E2A"}}},
+      "at": {"landmark": "Founders' Hall", "offset": [2, -1]}},
+    "owner": {"pick": {"worker_at": "records", "min_age": 28}, "at": {"landmark": "Founders' Hall", "offset": [-2, -1.5]}, "idle_line": "Free records for a year. I mean it this time!"}
+  },
+  "dialogue": {
+    "speech": {"speaker": "mayor", "text": ["Ladies and gentlemen, the person who did what two weeks of police work couldn't.", "On behalf of Cathedral Mount: thank you. Would you like to say a few words?"],
+      "options": [
+        {"text": "I just did what any neighbor would.", "set": {"speech": "humble"}, "next": "end"},
+        {"text": "Honestly? The police should've caught him first.", "set": {"speech": "bold"}, "next": "end"},
+        {"text": "Free drinks at the brewpub on me!", "cost": 150, "set": {"speech": "party"}, "next": "end"}
+      ]},
+    "end": {"speaker": "mayor", "text": "Well said. Enjoy the evening, and welcome home.", "options": [{"text": "Thank you.", "end": true}]}
+  },
+  "stages": [
+    {"id": "arrive", "objectives": [{"type": "wait_at", "at": {"landmark": "Founders' Hall"}, "radius": 10, "hours": [17, 22], "text": "Go to Founders' Hall for the ceremony (5 PM - 10 PM)"}]},
+    {"id": "speech", "objectives": [{"type": "talk", "actor": "mayor", "node": "speech", "text": "Accept the award from the Mayor"}]}
+  ],
+  "rewards": {"money": 500, "reputation": 3, "needs": {"fun": 25, "social": 30}, "flags": {"story_done": true}},
+  "rewards_by": {"var": "speech", "cases": {"humble": {"standing": {"kindness": 3}}, "bold": {"standing": {"confidence": 5, "coolness": 3}}, "party": {"reputation": 2, "standing": {"coolness": 6}}}}
+},
+{
+  "id": "story_06_second_chances", "kind": "main", "title": "Second Chances", "order": 6,
+  "description": "Dez kept his word. Now he needs a reference to get a real job.",
+  "requires": {"missions": ["story_05_stakeout"], "flags": {"story_choice": "mercy"}},
+  "giver": "dez", "giver_hours": [10, 20],
+  "actors": {
+    "dez": {"pick": {"custom": {"id": "dez", "name": "Dez", "sex": "male", "age": 27, "height_cm": 178, "build": 0.25, "hair_style": 3,
+      "wardrobe": {"top": "tee", "bottom": "jeans", "shoes": "sneaker", "outer": "bomber"}, "wardrobe_tint": {"outer": "#3E5B2E", "bottom": "#2C3442"}}},
+      "at": {"road": "Hamilton St", "t": 0.38, "side": -6}},
+    "owner": {"pick": {"worker_at": "records", "min_age": 28}, "at": {"business": "records", "near": "player", "offset": [1.5, -1]}}
+  },
+  "dialogue": {
+    "brief": {"speaker": "dez", "text": ["Hey. I returned everything I still had. Left it on the shop steps with a note.", "Hamilton Records is hiring. The owner will never hire me... unless someone vouches. You?"],
+      "options": [{"text": "I'll talk to them.", "accept": true}, {"text": "You're pushing your luck.", "decline": true}]},
+    "owner": {"speaker": "owner", "text": "You want me to hire WHO? The guy who robbed me?",
+      "options": [
+        {"text": "He returned your stuff. People can change.", "check": {"skill": "charm", "dc": 4}, "next_success": "yes", "next_fail": "no"},
+        {"text": "I'll cover anything he breaks. Here's $200 as a guarantee.", "cost": 200, "next": "yes"},
+        {"text": "Forget I asked.", "next": "no"}
+      ]},
+    "yes": {"speaker": "owner", "text": "...One trial week. One. If anything goes missing, it's on you.", "set": {"hired": true}, "options": [{"text": "Deal.", "end": true}]},
+    "no": {"speaker": "owner", "text": "Absolutely not. Get out of my shop.", "options": [{"text": "Fair enough.", "end": true}]},
+    "tell": {"speaker": "dez", "text": "Well?", "options": [
+      {"text": "You start Monday. Don't blow it.", "when": {"var": "hired", "eq": "true"}, "end": true},
+      {"text": "Sorry, they said no.", "end": true}]}
+  },
+  "stages": [
+    {"id": "ask", "objectives": [{"type": "talk", "actor": "owner", "node": "owner", "text": "Vouch for Dez at Hamilton Records"}]},
+    {"id": "tell", "objectives": [{"type": "talk", "actor": "dez", "node": "tell", "text": "Tell Dez what happened"}]}
+  ],
+  "rewards": {"reputation": 1, "flags": {"story_done": true}, "standing": {"kindness": 4}},
+  "rewards_by": {"var": "hired", "cases": {"true": {"reputation": 2, "rel": {"dez": 40}, "outcome": "Dez got the job. A month later, he's the shop's best employee."}}}
+},
+{
+  "id": "story_06_loose_ends", "kind": "main", "title": "Loose Ends", "order": 6,
+  "description": "Ruiz has questions about the night Dez disappeared. Get your story straight.",
+  "requires": {"missions": ["story_05_stakeout"], "flags": {"story_choice": "deal"}, "min_day": 2},
+  "giver": "ruiz", "giver_hours": [9, 18],
+  "allow_wanted": false,
+  "actors": {
+    "ruiz": {"pick": {"flag_npc": "story_ruiz", "custom": {"id": "ruiz", "name": "Detective Ana Ruiz", "sex": "female", "age": 41, "height_cm": 168, "hair_style": 2,
+      "wardrobe": {"top": "oxford_blue", "bottom": "slacks", "shoes": "oxford", "outer": "blazer"}, "wardrobe_tint": {"top": "#D8DDE6", "bottom": "#2A2D33", "outer": "#3B3F47"}}},
+      "at": {"station": true, "offset": [1.5, -0.5]}},
+    "neighbor": {"pick": {"flag_npc": "story_neighbor", "resident_near": "home"}, "at": {"home": true, "offset": [2.5, -1.5]}}
+  },
+  "dialogue": {
+    "brief": {"speaker": "ruiz", "text": ["Funny thing. Dez vanished the same night you were supposed to be watching him.", "Come by the station later. We'll talk. Bring a good story."],
+      "options": [{"text": "Sure. I've got nothing to hide.", "accept": true}]},
+    "alibi": {"speaker": "neighbor", "text": "Ruiz is asking about you? What do you need?",
+      "options": [
+        {"text": "Tell her I was with you that night.", "when": {"var": "x", "ne": "y"}, "check": {"skill": "charm", "dc": 3}, "next_success": "alibi_yes", "next_fail": "alibi_no"},
+        {"text": "Nothing. Forget it.", "end": true}
+      ]},
+    "alibi_yes": {"speaker": "neighbor", "text": "...I don't love this. But fine. We watched a movie. Don't make me regret it.", "set": {"alibi": true}, "options": [{"text": "Thank you.", "end": true}]},
+    "alibi_no": {"speaker": "neighbor", "text": "I'm not lying to a detective for you. Sorry.", "effects": [{"rel": ["neighbor", -10]}], "options": [{"text": "Right.", "end": true}]},
+    "interview": {"speaker": "ruiz", "text": ["So. Walk me through it. You followed him, and then?"],
+      "options": [
+        {"text": "I lost him in the alley. Then I went home.", "check": {"skill": "charm", "dc": 4}, "next_success": "lie_ok", "next_fail": "lie_bad"},
+        {"text": "I was with my neighbor. Ask them.", "when": {"var": "alibi", "eq": "true"}, "next": "lie_ok"},
+        {"text": "...He paid me. I'm sorry. Here's the money.", "cost": 500, "set": {"ending": "confess"}, "next": "confess"}
+      ]},
+    "lie_ok": {"speaker": "ruiz", "text": "Hm. Fine. If your story changes, I'll know.", "set": {"ending": "lied"}, "options": [{"text": "It won't.", "end": true}]},
+    "lie_bad": {"speaker": "ruiz", "text": "You're a terrible liar. I'm opening a file. Don't leave town.", "set": {"ending": "caught"}, "options": [{"text": "...", "end": true}]},
+    "confess": {"speaker": "ruiz", "text": ["Thank you for being honest. Late, but honest.", "I'll log this as recovered evidence. Help me find Dez and we'll call it even."], "options": [{"text": "Deal.", "end": true}]}
+  },
+  "stages": [
+    {"id": "prep", "any": true, "objectives": [
+      {"type": "talk", "actor": "neighbor", "node": "alibi", "text": "(Optional) Ask {neighbor} for an alibi"},
+      {"type": "goto", "at": {"station": true}, "radius": 5, "text": "Go to the police station"}]},
+    {"id": "interview", "objectives": [{"type": "talk", "actor": "ruiz", "node": "interview", "text": "Talk to Detective Ruiz"}]}
+  ],
+  "rewards": {"flags": {"story_done": true}},
+  "rewards_by": {"var": "ending", "cases": {
+    "confess": {"reputation": 1, "rel": {"ruiz": 10}, "standing": {"trust": 6}, "outcome": "Ruiz respected the confession. Your record stays clean."},
+    "lied": {"standing": {"notoriety": 2}, "outcome": "Ruiz let it go. For now."},
+    "caught": {"standing": {"notoriety": 4, "trust": -5}, "flags": {"ruiz_suspicious": true}, "outcome": "Ruiz opened an investigation into you."}
+  }},
+  "on_pass_hook": "story_loose_ends_case"
+}
+]}
