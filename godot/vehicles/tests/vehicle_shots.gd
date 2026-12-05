@@ -56,6 +56,15 @@ func _ready() -> void:
 	var car: Car = Vehicles.nodes.get(res.id)
 	if car == null:
 		car = Vehicles.spawn(res.id)
+	# Start out on the road in front of the dealership, in the right-hand lane.
+	var road: Dictionary = Vehicles.nearest_road(car.global_position)
+	if not road.is_empty():
+		var dir: Vector3 = road.dir
+		var lane: Vector3 = road.point + Vector3(-dir.z, 0, dir.x) * 1.8 - dir * 12.0
+		lane.y = GameState.world.ground_height(Vector3(lane.x, 50.0, lane.z)) + 0.4
+		car = Vehicles.place(res.id, lane, atan2(dir.x, dir.z))
+		for i in 10:
+			await get_tree().physics_frame
 	p.teleport(car.global_position + Vector3(3, 0, 0), 0.0)
 	Vehicles.enter_car(car, p)
 	GameClock.paused = false

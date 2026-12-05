@@ -210,8 +210,18 @@ func _build_site(s: Dictionary) -> void:
 	var gap := 6.0
 	if not road.is_empty():
 		gap = clampf(float(road.dist) - float(road.half) + 0.5, 1.0, 14.0)
-	var road_y := _ground(root.transform * Vector3(0, 50.0 - top, d * 0.5 + gap))
-	var drop := top - road_y
+	# The road edge is often a raised terrain bank: take the lowest of several samples just past
+	# the apron's end, so the apron lands flush on the asphalt with no lip to hit.
+	var road_y := INF
+	for sx in [-3.0, 0.0, 3.0]:
+		for sz in [0.4, 1.2]:
+			var gy := _ground(root.transform * Vector3(sx, 50.0 - top, d * 0.5 + gap + sz))
+			if gy > -INF and gy < top + 1.0:
+				road_y = minf(road_y, gy)
+	if road_y == INF:
+		road_y = top - 0.15
+	gap += 0.6
+	var drop := top - road_y + 0.02
 	var hyp := sqrt(gap * gap + drop * drop)
 	var ang := atan2(drop, gap)
 	box(root, Vector3(9.0, 0.3, hyp + 0.4), Vector3(0, -drop * 0.5 - 0.15, d * 0.5 + gap * 0.5), _mat("CONCRETE_AGED", Color("#A6A29A"), 0.9), true, Vector3(ang, 0, 0))

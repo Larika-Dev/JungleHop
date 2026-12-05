@@ -55,6 +55,7 @@ var _prev_v := Vector3.ZERO
 var _seat_z := 0.0
 var _belt := 1.0
 var _last_hit_t := -10.0
+var _pending_hit := {}
 var _horn: AudioStreamPlayer3D
 var _engine_snd: AudioStreamPlayer3D
 var _engine_pb: AudioStreamGeneratorPlayback
@@ -130,11 +131,25 @@ func _add_collision() -> void:
 	var L := float(model.len)
 	var W := float(model.wid)
 	var clear := float(_body.get_meta("sill")) + 0.04
+	# Lower body as a hull whose underside is chamfered up at the bumpers, so the car rides up
+	# over curbs and driveway lips like a real car instead of stopping dead against them.
 	var lower := CollisionShape3D.new()
-	var b := BoxShape3D.new()
-	b.size = Vector3(W - 0.04, _belt - clear, L - 0.04)
-	lower.shape = b
-	lower.position = Vector3(0, (clear + _belt) * 0.5, 0)
+	var hx := (W - 0.04) * 0.5
+	var hz := (L - 0.04) * 0.5
+	var bot := clear + 0.04
+	var nose := minf(_belt - 0.05, maxf(bot + 0.18, 0.38))
+	var inset := minf(0.75, hz * 0.4)
+	var pts := PackedVector3Array()
+	for sx in [-hx, hx]:
+		pts.append(Vector3(sx, _belt, -hz))
+		pts.append(Vector3(sx, _belt, hz))
+		pts.append(Vector3(sx, nose, -hz))
+		pts.append(Vector3(sx, nose, hz))
+		pts.append(Vector3(sx, bot, -hz + inset))
+		pts.append(Vector3(sx, bot, hz - inset))
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = pts
+	lower.shape = hull
 	add_child(lower)
 	var roof := float(_body.get_meta("roof"))
 	var cab: Vector2 = _body.get_meta("cabin")
@@ -309,7 +324,6 @@ func exit_car() -> bool:
 		q.shape = cap
 		q.transform = Transform3D(Basis.IDENTITY, wp + Vector3.UP * 0.95)
 		q.collision_mask = 1 | 8
-		q.exclude = [get_rid()]
 		if space.intersect_shape(q, 1).is_empty():
 			out = wp
 			break
@@ -542,22 +556,49 @@ func _feed_engine_audio() -> void:
 
 # ------------------------------------------------------------------------------------------ damage
 func _on_body_entered(other: Node) -> void:
-	var t := Time.get_ticks_msec() / 1000.0
-	var rel := _prev_v
+	# Judge the hit a couple of frames later by how much horizontal speed it actually took away,
+	# so rolling onto a pad, an apron or a curb at speed is not mistaken for a crash.
+	if _pending_hit.is_empty():
+		_pending_hit = {"other": other, "v": _prev_v, "frames": 2}
+
+
+func _resolve_pending_hit() -> void:
+	if _pending_hit.is_empty():
+		return
+	_pending_hit.frames -= 1
+	if _pending_hit.frames > 0:
+		return
+	var before: Vector3 = _pending_hit.v
+	var other = _pending_hit.other
+	_pending_hit = {}
+	var dv := before - linear_velocity
+	dv.y = 0.0
+	var impact := dv.length()
 	if other is RigidBody3D:
-		rel = _prev_v - (other as RigidBody3D).linear_velocity
-	var impact := rel.length()
+		# Rammed by another body while slow: judge by the closing speed instead.
+		var rel: Vector3 = before - (other as RigidBody3D).linear_velocity
+		rel.y = 0.0
+		impact = minf(impact, rel.length())
+	elif Vector3(before.x, 0, before.z).length() - Vector3(linear_velocity.x, 0, linear_velocity.z).length() < impact * 0.5:
+		return
+	var t := Time.get_ticks_msec() / 1000.0
 	if impact < 3.0 or t - _last_hit_t < 0.4:
 		return
 	_last_hit_t = t
-	_crash(other, impact)
+	_crash(other if is_instance_valid(other) else null, impact)
 
 
 ## Hard decelerations against static geometry (walls, poles) don't always report a new contact.
 func _check_impacts() -> void:
-	var dv := (linear_velocity - _prev_v).length()
+	_resolve_pending_hit()
+	var dvv := linear_velocity - _prev_v
+	dvv.y = 0.0
+	var dv := dvv.length()
 	var t := Time.get_ticks_msec() / 1000.0
-	if dv > 7.0 and t - _last_hit_t > 0.4 and get_contact_count() > 0:
+	var ph := Vector3(_prev_v.x, 0, _prev_v.z).length()
+	var nh := Vector3(linear_velocity.x, 0, linear_velocity.z).length()
+	# Only a real stop counts: physics depenetration can kick a resting car, which is not a crash.
+	if dv > 7.0 and ph - nh > dv * 0.5 and t - _last_hit_t > 0.4 and get_contact_count() > 0:
 		_last_hit_t = t
 		_crash(null, dv)
 

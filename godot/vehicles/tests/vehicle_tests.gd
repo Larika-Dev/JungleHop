@@ -85,12 +85,13 @@ func _ready() -> void:
 	var start := car.global_position
 	var fuel0 := float(car.rec.fuel)
 	Input.action_press("move_forward")
-	await frames(240)
+	await frames(170)
 	var v := car.speed_mps()
 	Input.action_release("move_forward")
-	check(v > 6.0, "accelerates on real physics: %.1f m/s after 4 s" % v)
+	check(v > 6.0, "accelerates on real physics: %.1f m/s after 3 s" % v)
 	check(car.global_position.distance_to(start) > 12.0, "drove %.1f m off the lot" % car.global_position.distance_to(start))
 	check(float(car.rec.fuel) < fuel0 and float(car.rec.miles) > 0.0, "burns fuel and logs miles")
+	check(float(car.rec.body) > 95.0 and float(car.rec.engine) > 95.0, "rolling off the pad onto the road does no damage (body %.0f, engine %.0f)" % [float(car.rec.body), float(car.rec.engine)])
 	Input.action_press("move_back")
 	var bf := 0
 	while car.forward_speed() > 0.8 and bf < 240:
@@ -98,6 +99,30 @@ func _ready() -> void:
 		bf += 1
 	Input.action_release("move_back")
 	check(car.speed_mps() < 1.5 and bf < 120, "brakes to a stop in %.1f s (S held again reverses)" % (bf / 60.0))
+	await frames(30)
+	# A real wall 14 m ahead: hitting it at speed must register as a crash.
+	var wall := StaticBody3D.new()
+	var wcs := CollisionShape3D.new()
+	var wbox := BoxShape3D.new()
+	wbox.size = Vector3(8, 3, 1)
+	wcs.shape = wbox
+	wall.add_child(wcs)
+	get_tree().current_scene.add_child(wall)
+	var fwd := car.global_transform.basis.z
+	fwd.y = 0.0
+	wall.global_transform = Transform3D(Basis.looking_at(fwd.normalized()), car.global_position + fwd.normalized() * 14.0 + Vector3(0, 1.2, 0))
+	var wb0 := float(car.rec.body)
+	Input.action_press("move_forward")
+	var wf := 0
+	while float(car.rec.body) >= wb0 and wf < 300:
+		await frames(1)
+		wf += 1
+	Input.action_release("move_forward")
+	check(float(car.rec.body) < wb0, "driving into a wall damages the car (body %.0f -> %.0f)" % [wb0, float(car.rec.body)])
+	wall.queue_free()
+	Input.action_press("move_back")
+	await frames(20)
+	Input.action_release("move_back")
 	await frames(30)
 	Vehicles.player_exit_request(car)
 	await frames(3)
