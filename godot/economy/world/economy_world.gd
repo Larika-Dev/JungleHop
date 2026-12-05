@@ -336,8 +336,10 @@ class SignInteractable extends Interactable:
 func _refresh_garages() -> void:
 	var prop := get_node("/root/Property")
 	var want := {}
-	for g in prop.garages():
-		want[str(g.id)] = g
+	# The Vehicles system builds the garage zones (park, store, retrieve) when it exists.
+	if get_node_or_null("/root/Vehicles") == null:
+		for g in prop.garages():
+			want[str(g.id)] = g
 	for id in _garages.keys():
 		if not want.has(id):
 			_garages[id].queue_free()
@@ -391,6 +393,7 @@ func get_map_markers() -> Array:
 		if pid == prop.home_pid:
 			continue   # the map already draws "Home"
 		out.append({"pos": prop.entry_position(pid), "label": str(prop.get_unit(pid).name), "color": Color("#4F9A5A"), "shape": "circle"})
-	for g in prop.garages():
-		out.append({"pos": g.position, "label": "Garage" if str(g.kind) == "house" else "Parking", "color": Color("#9BD08A"), "shape": "square", "min_zoom": 0.7})
+	if get_node_or_null("/root/Vehicles") == null:   # Vehicles draws garages itself
+		for g in prop.garages():
+			out.append({"pos": g.position, "label": "Garage" if str(g.kind) == "house" else "Parking", "color": Color("#9BD08A"), "shape": "square", "min_zoom": 0.7})
 	return out
