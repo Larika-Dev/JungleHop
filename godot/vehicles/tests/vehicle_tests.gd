@@ -50,6 +50,10 @@ func _ready() -> void:
 	var gh: float = city.ground_height(dxf * Vector3(0, 0, 10))
 	check(absf(gh - dxf.origin.y) < 0.2, "dealer lot is walkable at pad height (%.2f vs %.2f)" % [gh, dxf.origin.y])
 
+	for sid in sites.xf:
+		var t: Transform3D = sites.xf[sid]
+		var ground: float = city.ground_height(t * Vector3(0, 0, float(sites.site_by_id[sid].d) * 0.5 + 6.0) + Vector3.UP * 40.0)
+		check(t.origin.y - ground < 2.5, "%s pad sits close to the ground (%.1f m above the road side)" % [sid, t.origin.y - ground])
 	# Walk in, browse, buy.
 	p.teleport(dxf * Vector3(0, 0.1, 8), dxf.basis.get_euler().y + PI)
 	await frames(10)

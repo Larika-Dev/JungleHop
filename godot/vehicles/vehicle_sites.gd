@@ -181,14 +181,21 @@ func _build_site(s: Dictionary) -> void:
 	var c := Vector3(s.x, 0, s.z)
 	var w := float(s.w)
 	var d := float(s.d)
-	var hi := -INF
-	var lo := INF
+	var hs: Array[float] = []
 	for ix in 5:
 		for iz in 5:
 			var p := c + basis * Vector3((ix / 4.0 - 0.5) * w, 0, (iz / 4.0 - 0.5) * d)
-			var h := _ground(Vector3(p.x, 50.0, p.z))
+			hs.append(_ground(Vector3(p.x, 50.0, p.z)))
+	# Rays can land on a tree, lamp or roof edge: drop samples far above the median.
+	var sorted := hs.duplicate()
+	sorted.sort()
+	var med: float = sorted[sorted.size() / 2]
+	var hi := -INF
+	var lo := INF
+	for h in hs:
+		if h < med + 1.5:
 			hi = maxf(hi, h)
-			lo = minf(lo, h)
+		lo = minf(lo, h)
 	var top := hi + 0.15
 	var root := Node3D.new()
 	root.name = "Site_" + str(s.id)
@@ -349,7 +356,7 @@ func _display_car(root: Node3D, model_id: String, color: String, pos: Vector3, y
 	c.position = pos
 	c.rotation.y = yaw
 	var m := VehicleCatalog.get_model(model_id)
-	var tag := label(root, "%s\n%s" % [m.name, VPanel.money(float(m.price))], pos + Vector3(0, float(m.hgt) + 0.5, 0), 0.006, Color.WHITE, yaw + PI)
+	var tag := label(root, "%s\n%s" % [m.name, VPanel.money(float(m.price))], pos + Vector3(0, float(m.hgt) + 0.35, 0), 0.0035, Color.WHITE, yaw + PI, 6)
 	tag.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_display.append(c)
 	return c
@@ -599,7 +606,7 @@ func _spawn_used() -> void:
 		var tag := Label3D.new()
 		tag.text = "%s\n%s mi\n%s" % [m.name, Vehicles._commas(float(rec.miles)), VPanel.money(float(rec.ask))]
 		tag.font_size = 64
-		tag.pixel_size = 0.006
+		tag.pixel_size = 0.0035
 		tag.outline_size = 8
 		tag.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		tag.position = Vector3(0, float(m.hgt) + 0.6, 0)
