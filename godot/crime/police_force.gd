@@ -42,6 +42,7 @@ var stop: Dictionary = {}
 var _last_ticket_t := -999.0
 var _red_watch := {}               # intersection index -> previous distance (for crossing detection)
 var _stolen_flagged := {}
+var _prev_car_pos := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -356,9 +357,14 @@ func _traffic(pp: Vector3, dt: float) -> void:
 		var prev: float = _red_watch.get(k, 999.0)
 		_red_watch[k] = d
 		if d < 3.5 and prev >= 3.5 and spd > 3.0:
-			var n := roads.nearest(cp)
-			var ri := int(n.get("index", -1))
-			if ri == int(roads.intersections[k].a) or ri == int(roads.intersections[k].b):
+			# Which of the two crossing roads is the car traveling along?
+			var mv := Vector2(cp.x - _prev_car_pos.x, cp.z - _prev_car_pos.z)
+			var ra := int(roads.intersections[k].a)
+			var rb := int(roads.intersections[k].b)
+			var ri := ra
+			if mv.length() > 0.01 and absf(roads.dir_on(rb, cp).dot(mv.normalized())) > absf(roads.dir_on(ra, cp).dot(mv.normalized())):
+				ri = rb
+			if true:
 				if roads.signal_for(k, ri, GameClock.total_minutes) == "red":
 					var cam: bool = roads.intersections[k].camera
 					var w := witnessed_by(cp, cam)
@@ -369,6 +375,7 @@ func _traffic(pp: Vector3, dt: float) -> void:
 						violations.append("red_light")
 	else:
 		_red_watch.clear()
+	_prev_car_pos = cp
 	# Drunk driving: blood alcohol from drinks (Law tracks it).
 	if float(law.get("bac")) >= 0.08 and spd > 2.0:
 		for o in officers:
