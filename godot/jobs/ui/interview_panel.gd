@@ -58,7 +58,7 @@ func _show() -> void:
 		return
 	prompt.text = "[b]%s[/b]  (question %d of %d)\n\"%s\"" % [_manager(), qi + 1, qs.size(), qs[qi].q]
 	for k in qs[qi].a.size():
-		var idx := k
+		var idx: int = k
 		_button("%d.  %s" % [k + 1, qs[qi].a[k][0]], func():
 			choices.append(idx)
 			qi += 1

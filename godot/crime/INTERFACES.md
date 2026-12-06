@@ -144,3 +144,12 @@ Law.commit("hit_and_run", {"position": pos, "victim_id": npc.npc_id})
 
 Registered with `Life.register_save_provider("crime", Law)` (`to_save` / `from_save`), or
 `GameState.register_saveable("crime", Law)` when there is no Life.
+
+## Police force, traffic and investigations (expansion)
+- `crime/police_force.gd` is added to the world by Law. Officers (`crime/officer.gd`, group `police`) patrol beats from `crime/road_net.gd` (more downtown and at night) and answer dispatch. An officer who sees the player calls `Law.police_saw_player`; losing sight calls `police_lost_player`; touching calls `police_contact`.
+- Bystanders who see a crime call `Law.civilian_report(crime_id, pos)`; signal `civilian_reported`.
+- Traffic: speeding (limits per road kind), red lights (camera intersections mail a ticket), DUI (`Law.bac`, raised by drinks, falls per hour), stolen cars. A stop runs `start_stop` and then `resolve_stop(pay|sign|talk|bribe|flee)` through the ticket panel. Drivers call `Law.vehicle_collision(...)`: leaving within 12 s is hit-and-run.
+- Investigations (`crime/investigations.gd`): unseen crimes open cases (`Law.open_case`, `cases()`, `open_cases()`, `close_cases_about`). Each hour witnesses may come forward and cases are solved (warrant, detective interview mission) or go cold. Signals `case_opened`, `case_solved`.
+- Release from jail places the player at the station (`Law.station_position()`, building CHU_0955).
+- Actions: `crime_hush_witness`, `crime_check_record` (record panel).
+- Tests: `godot --headless --path godot res://crime/tests/police_tests.tscn < /dev/null`.
