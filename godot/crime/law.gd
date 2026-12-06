@@ -15,6 +15,13 @@ const Record = preload("criminal_record.gd")
 const Police = preload("police_response.gd")
 const Witnesses = preload("witnesses.gd")
 const HudScript = preload("ui/wanted_hud.gd")
+const Investigations = preload("investigations.gd")
+
+## Cathedral Mount Police Department (shared with the jobs thread's police career).
+const STATION_BUILDING := "CHU_0955"
+## Drinks that raise blood alcohol (Life action ids) and how much each adds.
+const DRINKS := {"buy_drink": 0.03, "buy_cocktail": 0.04, "buy_craft_beer": 0.03, "trivia_night": 0.02, "karaoke": 0.02, "tailgate": 0.03}
+const BAC_DECAY_PER_HOUR := 0.015
 
 ## Longest sentence, in in-game hours (90 in-game days = 36 real hours of game time, skipped).
 const MAX_JAIL_HOURS := 2160
@@ -62,6 +69,15 @@ var booking_timer := 0
 var in_jail := false
 var hiding := false
 var stats := {"committed": 0, "reported": 0, "arrests": 0, "jail_hours": 0, "loot": 0.0}
+var investigations := Investigations.new()
+## Blood alcohol content (0.08 = legally drunk). Drinks raise it, it wears off by the hour.
+var bac := 0.0
+var force: Node   # crime/police_force.gd in the current world
+
+signal case_opened(c: Dictionary)
+signal case_solved(c: Dictionary)
+## A bystander phoned in the wanted player's position.
+signal civilian_reported(pos: Vector3, npc_id: String)
 
 var _clock_source := ""   # "life" | "gameclock" | "self"
 var _self_clock_acc := 0.0
@@ -96,13 +112,19 @@ func _hook_up() -> void:
 	if DisplayServer.get_name() != "headless":
 		_hud = HudScript.new()
 		add_child(_hud)
-	# Visible officers in the city (crime/police_units.gd) whenever a world is loaded.
+	# Police on the street (crime/police_force.gd): patrols, responders, traffic stops.
 	var gs := _node("GameState")
 	if gs and gs.has_signal("world_ready"):
 		gs.world_ready.connect(func(world: Node):
-			var pu: Node = load("res://crime/police_units.gd").new()
-			pu.name = "PoliceUnits"
-			world.add_child(pu))
+			force = load("res://crime/police_force.gd").new()
+			force.name = "PoliceForce"
+			world.add_child(force))
+	investigations.case_opened.connect(func(c): case_opened.emit(c))
+	investigations.case_updated.connect(func(c):
+		if c.has("news"):
+			_toast(str(c.news))
+			c.erase("news"))
+	_register_missions_hooks.call_deferred()
 	_publish()
 
 
@@ -184,6 +206,7 @@ func commit(crime_id: String, ctx: Dictionary = {}) -> Dictionary:
 		parts.append("Someone saw, but kept quiet.")
 	out.stars = police.stars
 	out.message = " ".join(parts)
+	_maybe_open_case(crime, seen, out, pos, ctx)
 	_toast(out.message)
 	_publish()
 	crime_committed.emit(crime_id, out)
@@ -192,6 +215,207 @@ func commit(crime_id: String, ctx: Dictionary = {}) -> Dictionary:
 
 func wanted() -> int:
 	return police.stars
+
+
+# --------------------------------------------------------------------------------------------
+# Stations, reports, investigations, driving (expansion API)
+# --------------------------------------------------------------------------------------------
+
+func station_building() -> String:
+	return STATION_BUILDING
+
+
+## Street door of the police station.
+func station_position() -> Vector3:
+	var cd := _node("CityData")
+	if cd == null or cd.building(STATION_BUILDING).is_empty():
+		return Vector3(-115, 0, 160)
+	var fp: Array = cd.building(STATION_BUILDING).get("footprintCm", [0, 0])
+	return cd.building_transform(STATION_BUILDING) * Vector3(float(fp[0]) / 200.0, 0.2, -1.5)
+
+
+## A bystander saw the wanted player and called it in: police get a fresh last-known position.
+func civilian_report(pos: Vector3, npc_id := "") -> void:
+	if police.stars <= 0:
+		return
+	police.last_known = pos
+	police.minutes_unseen = 0
+	if police.state == "searching" or police.state == "responding":
+		_dispatch()
+	civilian_reported.emit(pos, npc_id)
+	_toast("A bystander called in your location.")
+
+
+## A disturbance the player did not cause (a street fight): officers come to look.
+func report_disturbance(pos: Vector3, kind := "fight") -> void:
+	police_event.emit("disturbance_" + kind)
+	police_dispatched.emit(0, 2, "patrol", pos, 3)
+
+
+## Called by the vehicles system on a hard hit. other: what was hit (an NPC body, a car, a wall).
+func vehicle_collision(car: Node, other: Node, impact_mps: float) -> void:
+	if car == null or not car.has_method("is_player_driving") or not car.is_player_driving():
+		return
+	var pos: Vector3 = (car as Node3D).global_position if car is Node3D else _player_pos()
+	if other and (other.is_in_group("npc") or other.get_parent() and other.get_parent().is_in_group("npc")):
+		var npc: Node = other if other.is_in_group("npc") else other.get_parent()
+		var vid := str(npc.get("npc_id")) if npc.get("npc_id") != null else ""
+		if impact_mps > 5.0 and vid != "":
+			npc_harmed.emit(vid, "hurt" if impact_mps < 14.0 else "killed", "hit_and_run")
+			var npcs := _node("NPCs")
+			if npcs and npcs.has_method("set_npc_status"):
+				npcs.set_npc_status(vid, "hurt" if impact_mps < 14.0 else "killed")
+		# Leaving the scene makes it a hit and run; stopping makes it reckless driving.
+		_watch_hit_and_run(car, pos, vid)
+	elif impact_mps > 9.0:
+		commit("reckless_driving", {"position": pos})
+
+
+func _watch_hit_and_run(car: Node, pos: Vector3, vid: String) -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	tree.create_timer(12.0).timeout.connect(func():
+		if not is_instance_valid(car):
+			return
+		var gone := (car as Node3D).global_position.distance_to(pos) > 30.0
+		commit("hit_and_run" if gone else "reckless_driving", {"position": pos, "victim_id": vid}))
+
+
+## Open a police case by hand (missions, story). See investigations.gd for opts.
+func open_case(crime_id: String, opts: Dictionary = {}) -> Dictionary:
+	var c := investigations.open(crime_id, _now(), opts)
+	_toast("Police opened an investigation: %s." % str(c.title))
+	return c
+
+
+func cases() -> Array:
+	return investigations.cases.duplicate()
+
+
+func open_cases() -> Array:
+	return investigations.open_cases()
+
+
+func close_cases_about(title: String) -> void:
+	investigations.close_about(title)
+
+
+func _maybe_open_case(crime: Dictionary, seen: Dictionary, out: Dictionary, pos: Vector3, ctx: Dictionary) -> void:
+	if int(crime.stars) == 0 or not bool(out.success):
+		return
+	if bool(out.reported) and bool(out.identified):
+		return   # already charged on the spot (or a warrant follows)
+	var cams := 0
+	var tree := get_tree()
+	if tree:
+		for n in tree.get_nodes_in_group("security_camera"):
+			if n is Node3D and (n as Node3D).global_position.distance_to(pos) < 25.0:
+				cams += 1
+	var gloves := bool(_life().get_flag("crime.gloves", false)) if _life() else false
+	var ev := investigations.evidence_for(crime, seen, float(out.loot), cams, gloves)
+	var base := 0.05 if not bool(out.reported) else 0.15
+	var c := investigations.open(String(crime.id), _now(), {"position": pos, "suspicion": base + float(ev.suspicion),
+		"evidence": ev.evidence, "witnesses": ev.witnesses, "public": bool(out.reported) or int(crime.stars) >= 3,
+		"title": "%s near %s" % [String(crime.name), _place_name(pos)]})
+	if bool(c.public):
+		parts_toast_later("Police are investigating the %s." % String(c.title).to_lower())
+
+
+func parts_toast_later(t: String) -> void:
+	var tree := get_tree()
+	if tree:
+		tree.create_timer(4.0).timeout.connect(func(): _toast(t))
+
+
+func _place_name(pos: Vector3) -> String:
+	var cd := _node("CityData")
+	if cd == null:
+		return "town"
+	var best := "town"
+	var bd := 1e9
+	for d in cd.labels.get("districts", []):
+		var dd := Vector2(float(d.x) - pos.x, float(d.z) - pos.z).length()
+		if dd < bd:
+			bd = dd
+			best = str(d.name)
+	return best
+
+
+func _on_case_hour() -> void:
+	var lie_low := hiding or _player_indoors()
+	for c in investigations.tick_hour(_now(), lie_low):
+		identified = true
+		if not warrant.has(String(c.crime_id)):
+			warrant.append(String(c.crime_id))
+		warrant_issued.emit(warrant.duplicate())
+		case_solved.emit(c)
+		_toast("%s has identified you as the suspect: %s. A warrant is out." % [str(c.detective), str(c.title)])
+		_publish()
+	# A detective comes to ask questions once a case gets warm.
+	var cand := investigations.interview_candidate()
+	if not cand.is_empty() and police.stars == 0 and rng.randf() < 0.12:
+		_start_interview(cand)
+
+
+func _start_interview(c: Dictionary) -> void:
+	var m := _node("Missions")
+	if m == null or not m.has_method("register") or m.runs.size() >= m.MAX_ACTIVE:
+		return
+	c.interviewed = true
+	var cid := int(c.id)
+	var d := {
+		"id": "case_interview_%d" % cid, "kind": "encounter", "procedural": true, "no_retry": true,
+		"title": "Questioned by Police",
+		"description": "%s wants a word about the %s." % [str(c.detective), str(c.title).to_lower()],
+		"vars": {"case": cid},
+		"actors": {"det": {"pick": {"custom": {"id": "det%d" % cid, "name": str(c.detective), "age": 44, "muscle": 5,
+			"wardrobe": {"top": "oxford_blue", "bottom": "slacks", "shoes": "oxford", "outer": "blazer"},
+			"wardrobe_tint": {"top": "#D8DDE6", "bottom": "#2A2D33", "outer": "#3B3F47"}}}, "at": {"near_player": [8, 14]}}},
+		"stages": [{"id": "talk", "on_start": [{"say": ["det", "Excuse me. Got a minute? Police."]}],
+			"objectives": [{"type": "talk", "actor": "det", "node": "q", "time_limit": 150, "text": "Talk to the detective",
+				"fail_text": "You avoided the detective. That looks suspicious.", "on_fail": [{"call": "case_dodged"}]}]}],
+		"dialogue": {
+			"q": {"speaker": "det", "text": ["%s. I'm looking into the %s." % [str(c.detective), str(c.title).to_lower()],
+				"Where were you that night?"],
+				"options": [
+					{"text": "Home. Asleep. Alone.", "check": {"skill": "charm", "dc": 3}, "next_success": "ok", "next_fail": "doubt"},
+					{"text": "Out with a friend. They'll vouch for me.", "check": {"skill": "charm", "dc": 1}, "next_success": "alibi", "next_fail": "doubt"},
+					{"text": "I'm not answering without a lawyer.", "cost": 300, "next": "lawyer"},
+					{"text": "...It was me.", "next": "confess"}]},
+			"ok": {"speaker": "det", "text": "Alright. Thanks for your time.", "effects": [{"call": "case_cleared_some"}], "options": [{"text": "Anytime.", "end": true}]},
+			"alibi": {"speaker": "det", "text": "I'll check that. If it holds up, you're in the clear.", "effects": [{"call": "case_alibi"}], "options": [{"text": "It will.", "end": true}]},
+			"doubt": {"speaker": "det", "text": "Uh huh. Don't leave town.", "effects": [{"call": "case_suspicious"}], "options": [{"text": "...", "end": true}]},
+			"lawyer": {"speaker": "det", "text": "Suit yourself. Here's my card.", "effects": [{"call": "case_lawyer"}], "options": [{"text": "Goodbye, detective.", "end": true}]},
+			"confess": {"speaker": "det", "text": "I appreciate the honesty. You'll need to come with me.", "effects": [{"call": "case_confess"}], "options": [{"text": "(Go quietly)", "end": true}]}},
+		"rewards": {}}
+	m.register(d)
+	if m.accept(d.id):
+		_toast("A plainclothes detective is heading your way.")
+
+
+func _register_missions_hooks() -> void:
+	var m := _node("Missions")
+	if m == null or not m.has_method("add_hook"):
+		return
+	var case_of := func(r: RefCounted) -> int: return int(r.vars.get("case", 0))
+	m.add_hook("case_cleared_some", func(r): investigations.adjust(case_of.call(r), -0.2, "Questioned; story checked out"))
+	m.add_hook("case_alibi", func(r): investigations.adjust(case_of.call(r), -0.35, "Has an alibi"))
+	m.add_hook("case_suspicious", func(r): investigations.adjust(case_of.call(r), 0.2, "Evasive in questioning"))
+	m.add_hook("case_lawyer", func(r): investigations.adjust(case_of.call(r), -0.1, "Lawyered up"))
+	m.add_hook("case_dodged", func(r): investigations.adjust(case_of.call(r), 0.15, "Avoided a detective"))
+	m.add_hook("case_confess", func(r):
+		var c := investigations.find(case_of.call(r))
+		if not c.is_empty():
+			c.status = "solved"
+			charges.append(String(c.crime_id))
+			surrender_now.call_deferred())
+
+
+func surrender_now() -> void:
+	if not charges.is_empty() and police.stars == 0:
+		police.raise(1, _player_pos(), false)
+	surrender()
 
 
 func is_wanted() -> bool:
@@ -311,6 +535,9 @@ func _on_minute(_total) -> void:
 	if in_jail:
 		return
 	var day := int(floor(_now() / 1440.0))
+	if int(_now()) % 60 == 0:
+		_on_case_hour()
+		bac = maxf(0.0, bac - BAC_DECAY_PER_HOUR)
 	if day != _last_day:
 		_last_day = day
 		var gone := record.expunge(_now())
@@ -427,6 +654,10 @@ func _arrest(surrendered: bool) -> void:
 
 
 func _release(reason: String) -> void:
+	# Released at the station door.
+	var p := _player()
+	if p and p.has_method("teleport") and (in_jail or reason != "Fined and released"):
+		p.teleport(station_position(), 0.0)
 	in_jail = false
 	booking = {}
 	_set_flag("crime.in_jail", false)
@@ -606,6 +837,25 @@ func _register_life_actions(life: Node) -> void:
 		"minutes": 5, "description": "Clear unpaid tickets before they become jail time."})
 	acts.set_check("crime_pay_fines", func(_d, _t): return "" if unpaid_fines > 0.0 else "No unpaid tickets")
 	acts.set_handler("crime_pay_fines", func(_d, _t, result): pay_fines(); return result)
+	# Ask someone who saw you commit a crime to keep it to themselves.
+	acts.register({"id": "crime_hush_witness", "name": "Ask them to keep quiet", "category": "crime", "target": "npc",
+		"minutes": 5, "cost": 100, "chance": 0.55, "chance_skill": "charm",
+		"requires": {"rel_flags": ["witnessed_crime"]},
+		"description": "$100 and a quiet word. They drop out of any police case.",
+		"fail": {"rel": {"friendship": -8}}, "message": "{npc} pockets the money and nods."})
+	acts.set_handler("crime_hush_witness", func(_d, target, result):
+		if bool(result.get("success", false)):
+			var nid := str(target.get("npc_id")) if target is Node and target.get("npc_id") != null else str(target)
+			var n := investigations.hush(nid)
+			if life.relationships.has_method("remove_flag"):
+				life.relationships.remove_flag(nid, "witnessed_crime")
+			if n > 0:
+				_toast("One less witness in %d case(s)." % n)
+		return result)
+	acts.register({"id": "crime_check_record", "name": "Check your police record", "category": "crime", "target": "self", "minutes": 0})
+	acts.set_handler("crime_check_record", func(_d, _t, result):
+		_open_record_panel.call_deferred()
+		return result)
 
 
 func _life_check(crime_id: String, target) -> String:
@@ -646,6 +896,10 @@ func _on_life_action_started(id, _target) -> void:
 func _on_life_action_finished(id, _target, _result) -> void:
 	if String(id) == "crime_hide":
 		hiding = false
+	if DRINKS.has(String(id)):
+		bac += float(DRINKS[String(id)])
+		if bac >= 0.08 and bac - float(DRINKS[String(id)]) < 0.08:
+			_toast("You're feeling it. Don't drive.")
 
 
 func _is_police(target) -> bool:
@@ -841,7 +1095,8 @@ func _node(n: String) -> Node:
 
 func to_save() -> Dictionary:
 	return {"record": record.to_save(), "police": police.to_save(), "charges": charges.duplicate(),
-		"warrant": warrant.duplicate(), "identified": identified, "unpaid_fines": unpaid_fines, "stats": stats.duplicate()}
+		"warrant": warrant.duplicate(), "identified": identified, "unpaid_fines": unpaid_fines, "stats": stats.duplicate(),
+		"investigations": investigations.to_save(), "bac": bac}
 
 
 func from_save(d: Dictionary) -> void:
@@ -856,6 +1111,8 @@ func from_save(d: Dictionary) -> void:
 	identified = bool(d.get("identified", false))
 	unpaid_fines = float(d.get("unpaid_fines", 0.0))
 	stats.merge(d.get("stats", {}), true)
+	investigations.from_save(d.get("investigations", {}))
+	bac = float(d.get("bac", 0.0))
 	booking = {}
 	in_jail = false
 	_publish()
@@ -867,3 +1124,9 @@ func save_data() -> Dictionary:
 
 func load_data(d: Dictionary) -> void:
 	from_save(d)
+
+
+func _open_record_panel() -> void:
+	var ui := _node("UI")
+	if ui and ui.has_method("open_panel") and not ui.is_panel_open():
+		ui.open_panel(load("res://crime/ui/record_panel.gd").new())
