@@ -153,6 +153,21 @@ func _draw() -> void:
 			if txt != "":
 				draw_string_outline(_font, s + Vector2(9, 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color.BLACK)
 				draw_string(_font, s + Vector2(9, 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col.lightened(0.35))
+	# Other systems' map points (missions, events, police): nodes in group "map_overlay" with
+	# map_points() -> [{pos: Vector3, color: Color, label: String}].
+	for ov in get_tree().get_nodes_in_group("map_overlay"):
+		if not ov.has_method("map_points"):
+			continue
+		for mp in ov.map_points():
+			var mpos: Vector3 = mp.get("pos", Vector3.ZERO)
+			var ms := _to_screen(Vector2(mpos.x, mpos.z))
+			var mc: Color = mp.get("color", Color.WHITE)
+			draw_circle(ms, 8.0, Color.BLACK)
+			draw_circle(ms, 6.0, mc)
+			var ml := str(mp.get("label", ""))
+			if ml != "":
+				draw_string_outline(_font, ms + Vector2(11, 5), ml, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
+				draw_string(_font, ms + Vector2(11, 5), ml, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, mc)
 	# Other systems' markers (Vehicles: your cars, dealerships, gas, garages, impound).
 	for sys in ["Vehicles"]:
 		var node := get_node_or_null("/root/" + sys)

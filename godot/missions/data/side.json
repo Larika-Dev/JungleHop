@@ -1,0 +1,184 @@
+{"missions": [
+{
+  "id": "side_campus_tour", "kind": "side", "title": "Campus Tour Guide",
+  "description": "The admissions office is short a tour guide. Walk a nervous prospective student around ONSU.",
+  "giver": "coordinator", "giver_hours": [9, 17], "repeatable": true, "cooldown_days": 3,
+  "actors": {
+    "coordinator": {"pick": {"min_age": 25, "max_age": 55}, "at": {"landmark": "Student Union", "offset": [-3, -2]}},
+    "prospie": {"pick": {"custom": {"id": "prospie", "name": "Jordan (prospective student)", "age": 18, "height_cm": 170, "hair_style": 4,
+      "wardrobe": {"top": "hoodie", "bottom": "jeans", "shoes": "sneaker", "outer": ""}, "wardrobe_tint": {"top": "#80B4D9"}}},
+      "at": {"landmark": "Student Union", "offset": [-1, -3]}, "idle_line": "Where to next?"}
+  },
+  "dialogue": {
+    "brief": {"speaker": "coordinator", "text": ["You know your way around campus, right? Our guide called in sick.", "Show Jordan the library, Founders' Hall and the Old Cistern. Make it good. $60 for an hour of walking."],
+      "options": [{"text": "Easy money. Let's go.", "accept": true}, {"text": "Not today.", "decline": true}]},
+    "lib": {"speaker": "prospie", "text": "Whoa. Is it true students rub the columns for luck before exams?",
+      "options": [
+        {"text": "Only if you want to pass.", "set": {"fun": "+"}, "rel": 4, "end": true},
+        {"text": "It's built in the classical style, with six Ionic columns.", "set": {"facts": "+"}, "end": true}
+      ]},
+    "hall": {"speaker": "prospie", "text": "So this is where the president works? Do people actually see them?",
+      "options": [
+        {"text": "Every graduation. Free cake, too.", "rel": 3, "end": true},
+        {"text": "Mostly when tuition goes up.", "rel": 5, "end": true}
+      ]},
+    "cistern": {"speaker": "prospie", "text": ["This is it? The famous Old Cistern?", "I think I'm going to apply. Thanks, really. You made it feel like home."],
+      "options": [
+        {"text": "Drink from it on your first day. Tradition.", "set": {"great": true}, "end": true},
+        {"text": "Good luck, Jordan.", "end": true}
+      ]}
+  },
+  "stages": [
+    {"id": "meet", "objectives": [{"type": "follow", "actor": "prospie", "at": {"landmark": "Wilberforce Library"}, "radius": 10, "text": "Lead Jordan to Wilberforce Library"}]},
+    {"id": "lib", "objectives": [{"type": "talk", "actor": "prospie", "node": "lib", "text": "Tell Jordan about the library"}]},
+    {"id": "walk2", "objectives": [{"type": "follow", "actor": "prospie", "at": {"landmark": "Founders' Hall"}, "radius": 10, "text": "Lead Jordan to Founders' Hall"}]},
+    {"id": "hall", "objectives": [{"type": "talk", "actor": "prospie", "node": "hall", "text": "Talk about Founders' Hall"}]},
+    {"id": "walk3", "objectives": [{"type": "follow", "actor": "prospie", "at": {"landmark": "The Old Cistern"}, "radius": 9, "text": "Finish at the Old Cistern"}]},
+    {"id": "cistern", "objectives": [{"type": "talk", "actor": "prospie", "node": "cistern", "text": "Wrap up the tour"}]}
+  ],
+  "rewards": {"money": 60, "skills": {"charm": 15, "knowledge": 8}, "standing": {"confidence": 2}},
+  "rewards_by": {"var": "great", "cases": {"true": {"money": 15, "outcome": "Admissions got a glowing review. Bonus!"}}}
+},
+{
+  "id": "side_noon_bells", "kind": "side", "title": "Noon Bells",
+  "description": "The bell ringers need a volunteer to ring the noon peal at the Carillon Spire.",
+  "giver": "ringer", "giver_hours": [8, 12], "repeatable": true, "cooldown_days": 7,
+  "actors": {"ringer": {"pick": {"min_age": 45}, "at": {"landmark": "The Carillon Spire", "offset": [3, -3]}}},
+  "dialogue": {"brief": {"speaker": "ringer", "text": ["My knees won't do those stairs today. Could you climb up and ring the noon peal?", "Between eleven and one. The whole town sets its watches by it."],
+    "options": [{"text": "I'll ring them.", "accept": true}, {"text": "I'm scared of heights.", "decline": true}]}},
+  "stages": [
+    {"id": "climb", "objectives": [{"type": "goto", "at": {"landmark": "The Carillon Spire"}, "radius": 6, "inside": true, "text": "Go into the Carillon Spire"}]},
+    {"id": "ring", "objectives": [{"type": "action", "ids": ["ring_bells"], "count": 1, "hours": [11, 13], "text": "Ring the bells (between 11 AM and 1 PM)"}]}
+  ],
+  "fail_if": ["after_hour:14"],
+  "rewards": {"money": 40, "reputation": 1, "skills": {"music": 15, "fitness": 5}}
+},
+{
+  "id": "side_lost_phone", "kind": "side", "title": "Lost and Found",
+  "description": "Someone lost their phone somewhere around the Grove Amphitheatre after a show.",
+  "giver": "owner", "giver_hours": [8, 20],
+  "actors": {"owner": {"pick": {"min_age": 19, "max_age": 35}, "at": {"landmark": "Grove Amphitheatre", "offset": [4, 2]}}},
+  "dialogue": {
+    "brief": {"speaker": "owner", "text": ["I lost my phone at the show last night. It's got my whole life on it.", "I've looked everywhere, but I'm blind without my glasses. Help me look?"],
+      "options": [{"text": "I'll find it.", "accept": true}, {"text": "Try calling it?", "next": "call"}, {"text": "Good luck.", "decline": true}]},
+    "call": {"speaker": "owner", "text": "It's dead. That's the problem. Please?", "options": [{"text": "Okay, okay.", "accept": true}, {"text": "Sorry.", "decline": true}]},
+    "found": {"speaker": "owner", "text": "My phone! You absolute legend. Here, take this.", "options": [{"text": "Glad I found it.", "end": true}]}
+  },
+  "stages": [
+    {"id": "search", "objectives": [{"type": "collect", "item": "spot", "item_name": "Searched spot", "shape": "phone", "color": "#202226", "verb": "Search",
+      "at_list": [{"landmark": "Grove Amphitheatre", "offset": [-9, 6]}, {"landmark": "Grove Amphitheatre", "offset": [8, 10]}, {"landmark": "Grove Amphitheatre", "offset": [1, 15]}],
+      "need": 3, "clue_each": ["Just a candy wrapper.", "A guitar pick. No phone.", "There it is, face down in the grass!"], "text": "Search around the amphitheater"}],
+      "on_complete": [{"give_item": "phone"}]},
+    {"id": "return", "objectives": [{"type": "deliver", "item": "phone", "item_name": "Phone", "to": {"actor": "owner"}, "node": "found", "text": "Give the phone back"}]}
+  ],
+  "rewards": {"money": 50, "reputation": 1, "rel": {"owner": 15}}
+},
+{
+  "id": "side_paper_the_town", "kind": "side", "title": "Paper the Town",
+  "description": "Hamilton Records is throwing a vinyl swap. Put up flyers around Hamilton Street.",
+  "giver": "owner", "giver_hours": [10, 19], "repeatable": true, "cooldown_days": 5,
+  "actors": {"owner": {"pick": {"worker_at": "records", "min_age": 25}, "at": {"business": "records", "near": "player", "offset": [1.5, -1]}}},
+  "dialogue": {"brief": {"speaker": "owner", "text": ["Vinyl swap this Saturday! I need these flyers up before the weekend.", "Five spots along Hamilton. Lamp posts and boards, not shop windows, the merchants' association will kill me."],
+    "options": [{"text": "Hand them over.", "accept": true}, {"text": "Do I get paid in records?", "next": "pay"}, {"text": "Busy.", "decline": true}]},
+    "pay": {"speaker": "owner", "text": "Forty-five bucks. And one record. A bad one.", "options": [{"text": "Fine.", "accept": true}, {"text": "No thanks.", "decline": true}]}},
+  "stages": [
+    {"id": "post", "objectives": [{"type": "collect", "item": "flyer", "item_name": "Flyer posted", "shape": "flyer", "color": "#FF4FA3", "verb": "Post flyer",
+      "at_list": [{"road": "Hamilton St", "t": 0.30, "side": 7}, {"road": "Hamilton St", "t": 0.36, "side": -7}, {"road": "Hamilton St", "t": 0.40, "side": 7}, {"road": "Hamilton St", "t": 0.44, "side": -7}, {"road": "Columbia St", "t": 0.55, "side": 7}],
+      "time_limit": 600, "text": "Post flyers along Hamilton Street", "fail_text": "The shops closed before you finished."}]}
+  ],
+  "rewards": {"money": 45, "skills": {"creativity": 8}, "rel": {"owner": 8}, "standing": {"reliability": 2}}
+},
+{
+  "id": "side_food_drive", "kind": "side", "title": "Food Drive",
+  "description": "The First Pamlico Chapel's pantry is empty before the weekend.",
+  "giver": "pastor", "giver_hours": [9, 18], "repeatable": true, "cooldown_days": 7,
+  "actors": {"pastor": {"pick": {"custom": {"id": "pastor", "name": "Reverend Okafor", "sex": "male", "age": 62, "height_cm": 176, "hair_style": 1, "hair_color": 4,
+    "wardrobe": {"top": "oxford_blue", "bottom": "slacks", "shoes": "oxford", "outer": "cardigan"}, "wardrobe_tint": {"top": "#1E1F1F", "outer": "#4F3524"}}},
+    "at": {"building": "CHU_0952", "offset": [0, -1]}}},
+  "dialogue": {
+    "brief": {"speaker": "pastor", "text": ["The pantry is bare and twenty families come by on Saturday.", "Could you pick up groceries? Whatever you can carry. The Lord, and I, will be grateful."],
+      "options": [{"text": "I'll bring some.", "accept": true}, {"text": "Money's tight right now.", "decline": true}]},
+    "thanks": {"speaker": "pastor", "text": "Bless you. This will feed a family for a week.", "options": [{"text": "Happy to help.", "end": true}]}
+  },
+  "stages": [
+    {"id": "buy", "objectives": [{"type": "action", "ids": ["buy_groceries"], "count": 2, "text": "Buy groceries"}], "on_complete": [{"give_item": "groceries"}]},
+    {"id": "bring", "objectives": [{"type": "deliver", "item": "groceries", "item_name": "Groceries", "to": {"actor": "pastor"}, "node": "thanks", "text": "Bring the groceries to Reverend Okafor"}]}
+  ],
+  "rewards": {"reputation": 2, "standing": {"kindness": 4, "trust": 2}, "needs": {"fun": 10}}
+},
+{
+  "id": "side_cram_session", "kind": "side", "title": "Cram Session",
+  "description": "A student needs a study partner before a brutal exam.",
+  "giver": "student", "giver_hours": [10, 22],
+  "actors": {"student": {"pick": {"role": "student", "max_age": 24}, "at": {"landmark": "Davies Stacks", "offset": [3, -2]}}},
+  "dialogue": {
+    "brief": {"speaker": "student", "text": ["Organic chem tomorrow at eight. I'm going to fail. Quiz me? Please?"],
+      "options": [{"text": "Let's hit the books.", "accept": true}, {"text": "You've got this. Go to bed.", "decline": true}]},
+    "after": {"speaker": "student", "text": "Okay. Okay! I think I actually get it now. Coffee's on me after the exam.",
+      "options": [{"text": "Text me how it goes.", "end": true}]}
+  },
+  "stages": [
+    {"id": "study", "objectives": [{"type": "action", "ids": ["quiet_study", "research_library", "borrow_library_book"], "count": 1, "text": "Study together in the library"}]},
+    {"id": "wrap", "objectives": [{"type": "talk", "actor": "student", "node": "after", "text": "Check in with {student}"}]}
+  ],
+  "rewards": {"skills": {"logic": 15, "knowledge": 10}, "rel": {"student": 18}, "needs": {"social": 15}}
+},
+{
+  "id": "side_flower_emergency", "kind": "side", "title": "Flower Emergency",
+  "description": "Someone forgot their anniversary. Their date is waiting outside the cinema.",
+  "giver": "forgetful", "giver_hours": [14, 19],
+  "fail_if": ["after_hour:20"],
+  "actors": {
+    "forgetful": {"pick": {"min_age": 22, "max_age": 45}, "at": {"business": "cinema", "near": "player", "offset": [3, -2]}},
+    "date": {"pick": {"min_age": 22, "max_age": 45}, "at": {"business": "cinema", "near": "player", "offset": [-2.5, -2]}, "idle_line": "Do you know where my partner went?"}
+  },
+  "dialogue": {
+    "brief": {"speaker": "forgetful", "text": ["It's our anniversary. I forgot. They're RIGHT there.", "Run to a florist, get flowers, and hand them over like I planned it all along. Before eight. Please."],
+      "options": [{"text": "On it.", "accept": true}, {"text": "You're on your own.", "decline": true}]},
+    "give": {"speaker": "date", "text": "For me? From... oh, they sent you? That's actually really sweet.",
+      "options": [
+        {"text": "They planned it all week.", "check": {"skill": "charm", "dc": 2}, "next_success": "sold", "next_fail": "suspicious"},
+        {"text": "Happy anniversary!", "next": "sold"}
+      ]},
+    "sold": {"speaker": "date", "text": "Tell them they're forgiven for being late.", "options": [{"text": "Will do.", "end": true}]},
+    "suspicious": {"speaker": "date", "text": "...They forgot, didn't they. Well. At least they tried.", "set": {"meh": true}, "options": [{"text": "Ha. Enjoy the movie.", "end": true}]}
+  },
+  "stages": [
+    {"id": "buy", "objectives": [{"type": "action", "ids": ["buy_flowers"], "count": 1, "text": "Buy flowers at a florist"}], "on_complete": [{"give_item": "flowers"}]},
+    {"id": "give", "objectives": [{"type": "deliver", "item": "flowers", "item_name": "Flowers", "to": {"actor": "date"}, "node": "give", "text": "Give the flowers to {date}"}]}
+  ],
+  "rewards": {"money": 35, "rel": {"forgetful": 15, "date": 8}, "standing": {"romance_rep": 2}},
+  "rewards_by": {"var": "meh", "cases": {"true": {"money": -10}}}
+},
+{
+  "id": "side_game_day", "kind": "side", "title": "Game Day",
+  "description": "It's game day. Tailgate with the crowd, then cheer the Pitch Soles on.",
+  "requires": {"weekdays": [5, 6]},
+  "stages": [
+    {"id": "tailgate", "objectives": [{"type": "action", "ids": ["tailgate"], "count": 1, "text": "Tailgate at a parking deck"}]},
+    {"id": "game", "objectives": [{"type": "action", "ids": ["watch_game", "cheer_at_game"], "count": 1, "text": "Watch the game at the stadium or arena"}]}
+  ],
+  "repeatable": true, "cooldown_days": 6,
+  "rewards": {"reputation": 1, "needs": {"fun": 30, "social": 25}, "standing": {"coolness": 2}}
+},
+{
+  "id": "side_darts_hustle", "kind": "side", "title": "Dart Shark",
+  "description": "A regular at The Grinding Stone says nobody in town can beat him at darts.",
+  "giver": "shark", "giver_hours": [18, 2],
+  "actors": {"shark": {"pick": {"custom": {"id": "shark", "name": "Big Lou", "sex": "male", "age": 50, "height_cm": 183, "build": 0.75, "hair_style": 0,
+    "wardrobe": {"top": "flannel", "bottom": "jeans", "shoes": "work_boot", "outer": ""}, "wardrobe_tint": {"top": "#7A2E2E"}}},
+    "at": {"business": "bar", "near": "player", "offset": [2, -1.5]}}},
+  "dialogue": {
+    "brief": {"speaker": "shark", "text": ["You throw darts, kid? Fifty bucks says you can't take a game off me.", "Board's inside. Best of one, 301."],
+      "options": [{"text": "You're on.", "accept": true, "requires_cash": 50}, {"text": "I'm not a gambler.", "decline": true}]},
+    "win": {"speaker": "shark", "text": "Huh. Beginner's luck. Here's your fifty. Don't come back.", "options": [{"text": "See you next week.", "end": true}]}
+  },
+  "stages": [
+    {"id": "play", "objectives": [{"type": "activity", "id": "darts", "min_score": 1, "must_win": true, "text": "Beat Big Lou at darts (use any dartboard in a bar)", "fail_text": "Big Lou took your fifty bucks."}],
+      "on_complete": []},
+    {"id": "collect", "objectives": [{"type": "talk", "actor": "shark", "node": "win", "text": "Collect your winnings from Big Lou"}]}
+  ],
+  "rewards": {"money": 50, "reputation": 1, "skills": {"gaming": 15}, "standing": {"coolness": 3}},
+  "on_fail_money": -50
+}
+]}

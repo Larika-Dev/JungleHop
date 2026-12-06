@@ -33,6 +33,8 @@ Phone="*res://phone/phone.gd"
 Interactions="*res://interact/interactions.gd"
 Bank="*res://economy/bank.gd"
 Property="*res://economy/property.gd"
+Missions="*res://missions/missions.gd"
+Activities="*res://activities/activities.gd"
 Vehicles="*res://vehicles/vehicles.gd"
 
 [display]

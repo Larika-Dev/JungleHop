@@ -321,7 +321,7 @@ func test_life_actions() -> void:
 	for id in acts.defs:
 		if String(id).begins_with("crime_") and acts.defs[id].category == "crime":
 			n += 1
-	check(n == Catalog.menu_crimes().size() + 2, "every menu crime + hide + surrender registered (got %d)" % n)
+	check(n == Catalog.menu_crimes().size() + 4, "every menu crime + hide + surrender + hush witness + record registered (got %d)" % n)
 	check(acts.defs.has("crime_pay_fines"), "pay fines action")
 	check(acts.defs["crime_shoplifting"].place.has("shop"), "shoplifting needs a shop place")
 	check(acts.defs["crime_embezzlement"].requires.flags == ["job.on_shift"], "embezzlement needs a shift")
