@@ -121,7 +121,7 @@ func _ready() -> void:
 	sun.directional_shadow_split_3 = 0.45
 	sun.directional_shadow_blend_splits = true
 	sun.directional_shadow_fade_start = 0.85
-	sun.shadow_bias = 0.08
+	sun.shadow_bias = 0.1
 	sun.shadow_normal_bias = 2.0
 	sun.shadow_blur = 1.0
 	sun.light_angular_distance = 0.53   # real sun size: soft contact-hardening penumbras

@@ -14,6 +14,13 @@ float leaf_shape(vec2 f, float rot, float len) {
 	return step(abs(r.x), max(w, 0.0)) * step(abs(r.y), 0.48);
 }
 
+// Fraction of small features (leaves, needles, gum) to keep for a pattern of `cells` cells per
+// uv unit: alpha-cut shapes under ~3 pixels alias into black speckle, so thin them out smoothly.
+float decal_keep(vec2 uv, float cells) {
+	float fp = length(fwidth(uv * cells));   // cells per pixel
+	return 1.0 - smoothstep(0.1, 0.3, fp);
+}
+
 void decal_pattern(int kind, vec2 uv, float seed, int variant, vec2 world, out vec3 col, out float a, out float rough, out float metal) {
 	vec2 q = uv * 2.0 - 1.0;
 	float r = length(q);
@@ -30,7 +37,7 @@ void decal_pattern(int kind, vec2 uv, float seed, int variant, vec2 world, out v
 			vec2 g = uv * sc + vec2(seed * 31.0 + float(l) * 7.1);
 			vec2 cell = floor(g);
 			vec2 h = cm_hash2(cell);
-			if (cm_hash(cell + 3.7) > dens) { continue; }
+			if (cm_hash(cell + 3.7) > dens * decal_keep(uv, sc)) { continue; }
 			vec2 f = fract(g) - 0.5 - (h - 0.5) * 0.4;
 			float m = leaf_shape(f, h.x * 6.28, 0.8 + h.y * 0.5);
 			if (m > 0.5) {
@@ -47,7 +54,7 @@ void decal_pattern(int kind, vec2 uv, float seed, int variant, vec2 world, out v
 		for (int l = 0; l < 2; l++) {
 			vec2 g = uv * (14.0 + float(l) * 6.0) + seed * 17.0 + float(l) * 3.3;
 			vec2 cell = floor(g);
-			if (cm_hash(cell) > dens) { continue; }
+			if (cm_hash(cell) > dens * decal_keep(uv, 14.0 + float(l) * 6.0) * decal_keep(uv, 60.0)) { continue; }
 			float ang = cm_hash(cell + 2.0) * 3.14159;
 			vec2 f = fract(g) - 0.5;
 			vec2 d = vec2(cos(ang), sin(ang));
@@ -62,7 +69,7 @@ void decal_pattern(int kind, vec2 uv, float seed, int variant, vec2 world, out v
 	} else if (kind == 2) {
 		// pavement cracks: a broken branching line, thin, fading in and out along its length
 		vec2 vc = cm_voronoi(uv * 2.5 + seed * 9.0);
-		float mask = (1.0 - smoothstep(0.3, 0.9, r + (n - 0.5) * 0.5)) * step(0.45, cm_noise(uv * 6.0 + seed * 3.0));
+		float mask = (1.0 - smoothstep(0.3, 0.9, r + (n - 0.5) * 0.5)) * step(0.45, cm_noise(uv * 6.0 + seed * 3.0)) * step(0.5, decal_keep(uv, 40.0));
 		float line = 1.0 - smoothstep(0.0, 0.018 + 0.012 * n, vc.x);
 		if (line * mask > 0.5) { col = vec3(0.03, 0.03, 0.028); a = 1.0; rough = 0.95; }
 	} else if (kind == 3) {
@@ -85,7 +92,7 @@ void decal_pattern(int kind, vec2 uv, float seed, int variant, vec2 world, out v
 		vec2 g = uv * 9.0 + seed * 11.0;
 		vec2 cell = floor(g);
 		vec2 f = fract(g) - 0.5 - (cm_hash2(cell) - 0.5) * 0.5;
-		if (cm_hash(cell + 4.0) < 0.3 * (1.0 - r * 0.7) && length(f) < 0.12 + 0.08 * cm_hash(cell + 1.0)) {
+		if (cm_hash(cell + 4.0) < 0.3 * (1.0 - r * 0.7) * decal_keep(uv, 30.0) && length(f) < 0.12 + 0.08 * cm_hash(cell + 1.0)) {
 			col = vec3(0.05, 0.048, 0.045) * (0.6 + cm_hash(cell + 8.0));
 			a = 1.0;
 			rough = 0.5;

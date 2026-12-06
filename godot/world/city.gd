@@ -11,6 +11,7 @@ const HUD_SCENE := "res://ui/hud.tscn"
 ## InteriorStreamer builds their walls (with door openings) near the player.
 const COLLIDE_PREFIXES := ["terrain", "roads"]
 const TREE_CHUNK := 200.0
+const TREE_VARIANTS := 3
 const TREE_NEAR := 260.0   # trees within this distance (of the chunk) use the detailed mesh
 const SPAWN := Vector3(-6.0, 0.0, 6.0)   # sidewalk at The Summit, Hamilton x Columbia
 const SPAWN_YAW := PI * 0.5               # facing west down Hamilton St
@@ -109,10 +110,14 @@ func _load_map() -> void:
 		var mat: Material = null
 		if nm.begins_with("terrain"):
 			mat = terrain_mat
+			# The ground only receives shadows: the gentle terrain casting onto itself at a low sun
+			# produced shadow-acne ripple bands across every road, lawn and sidewalk.
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if nm.begins_with("terrain_core"):
 				_terrain_meshes.append(m)
 		elif nm.begins_with("roads"):
 			mat = road_mat
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_road_mesh = m
 		elif nm.begins_with("buildings"):
 			# replaced by the modeled exteriors (BuildingStreamer)
@@ -192,17 +197,25 @@ func _load_trees() -> void:
 	for key in leaf:
 		var pine: bool = key == "loblolly"
 		var bark := CityData.color("PINE_BARK" if pine else "OAK_BARK", Color(0.36, 0.34, 0.32))
-		near[key] = TreeKit.make(pine, leaf[key], bark, i, [0, 18, 30, 44][clampi(Settings.quality, 0, 3)])
+		# a few different trees per species so neighbours are not clones
+		for v in TREE_VARIANTS:
+			if pine:
+				near["%s#%d" % [key, v]] = TreeKit.make(pine, leaf[key], bark, i * 31 + v, [0, 18, 30, 44][clampi(Settings.quality, 0, 3)])
+			elif Settings.quality <= 0:
+				near["%s#%d" % [key, v]] = TreeKit.make_solid(pine, leaf[key], bark, i * 31 + v)
+			else:
+				near["%s#%d" % [key, v]] = TreeKit.make_broadleaf(key, leaf[key], bark, v, [0, 28, 40, 56][clampi(Settings.quality, 0, 3)])
 		far[key] = TreeKit.make_far(pine, leaf[key], bark)
 		i += 1
 	# Bucket instances into 200 m chunks so near/far meshes can switch per chunk.
 	var chunks := {}   # "species|cx|cz" -> Array of transforms
 	for species in data:
-		if not near.has(species):
+		if not far.has(species):
 			continue
 		for e in data[species]:
 			var b := Basis(Vector3.UP, e[3]).scaled(Vector3(e[4], e[5], e[4]))
-			var key := "%s|%d|%d" % [species, floori(e[0] / TREE_CHUNK), floori(e[2] / TREE_CHUNK)]
+			var v := absi(hash(Vector2i(roundi(e[0] * 10.0), roundi(e[2] * 10.0)))) % TREE_VARIANTS
+			var key := "%s#%d|%d|%d" % [species, v, floori(e[0] / TREE_CHUNK), floori(e[2] / TREE_CHUNK)]
 			if not chunks.has(key):
 				chunks[key] = []
 			chunks[key].append(Transform3D(b, Vector3(e[0], e[1], e[2])))
@@ -215,7 +228,7 @@ func _load_trees() -> void:
 		for lod in 2:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = near[parts[0]] if lod == 0 else far[parts[0]]
+			mm.mesh = near[parts[0]] if lod == 0 else far[parts[0].get_slice("#", 0)]
 			mm.instance_count = xs.size()
 			for j in xs.size():
 				mm.set_instance_transform(j, xs[j])

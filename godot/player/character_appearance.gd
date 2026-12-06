@@ -17,6 +17,7 @@ var _pose := "stand"
 var _first_person := true
 var _height := 1.75
 var _body: Node3D   # detailed NPC body (godot/npc) when available
+var _fp_check := 0
 
 
 ## Uses the detailed NPC body (MakeHuman base, separate clothes) when the NPC
@@ -70,6 +71,7 @@ func _sync_life_body() -> void:
 	var life := get_node_or_null("/root/Life")
 	if life and life.get("body") and life.body.has_method("visual_params") and GameState.in_game:
 		_body.apply_life_body(life.body.visual_params())
+		set_first_person(_first_person)
 
 
 func build(p: Dictionary) -> void:
@@ -210,6 +212,13 @@ func set_pose(pose: String) -> void:
 func animate(speed: float, delta: float) -> void:
 	if _body:
 		_body.animate(delta, 0.0 if _pose == "sit" else speed)
+		# The body rebuilds garments and LOD meshes when Life or the outfit changes; new meshes
+		# start visible and filled the first-person camera with the inside of the head.
+		_fp_check += 1
+		if _first_person and _fp_check % 20 == 0:
+			for mi in _body.find_children("*", "MeshInstance3D", true, false):
+				if (mi as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+					(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		return
 	if _parts.is_empty() or _pose == "sit":
 		return
