@@ -11,20 +11,123 @@ static func spawn_all(jobs: Node, world: Node3D) -> Node3D:
 	world.add_child(root)
 	var city := jobs.get_tree().root.get_node_or_null("CityData")
 	for b in jobs.employer_buildings():
-		var pos = site_position(city, b)
+		var pos = site_position(city, b, floor_for(jobs, b))
 		if pos == null:
 			continue
 		root.add_child(make_terminal(jobs, b, pos))
+	if city:
+		for cid in jobs.company_order:
+			var c: Dictionary = jobs.companies[cid]
+			for b in c.get("signs", {}):
+				root.add_child(make_sign(city, b, String(c.signs[b])))
+			if c.get("fuel", false):
+				for b in c.buildings:
+					root.add_child(make_pumps(city, b, String(c.get("branch_names", {}).get(b, c.name))))
+	return root
+
+
+## Floor the staff terminal stands on (upper-floor offices say so in companies.json).
+static func floor_for(jobs: Node, building_id: String) -> int:
+	for cid in jobs.company_order:
+		var c: Dictionary = jobs.companies[cid]
+		if c.buildings.has(building_id) and c.get("site_floor", {}).has(building_id):
+			return int(c.site_floor[building_id])
+	return 0
+
+
+## Point in front of the building, `out` metres out from the facade, `up` metres high.
+static func front_point(city: Node, building_id: String, out: float, up: float, along := 0.5) -> Vector3:
+	var b: Dictionary = city.building(building_id)
+	var w := float(b.get("footprintCm", [800, 0])[0]) / 100.0
+	return city.building_transform(building_id) * Vector3(w * along, up, -out)
+
+
+## A company sign by the entrance, for offices upstairs and services that took over a building.
+static func make_sign(city: Node, building_id: String, text: String) -> Node3D:
+	var n := Node3D.new()
+	n.name = "JobSign_" + building_id
+	n.position = front_point(city, building_id, 0.35, 3.1)
+	var board := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(2.4, 0.5, 0.06)
+	board.mesh = bm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.08, 0.17, 0.31)  # ONSU_NAVY / SIGN_CAMPUS_NAVY
+	board.material_override = m
+	n.add_child(board)
+	n.basis = city.building_transform(building_id).basis
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 64
+	l.pixel_size = 0.004
+	l.position = Vector3(0, 0, -0.04)
+	l.rotation_degrees.y = 180
+	l.modulate = Color(0.93, 0.93, 0.9)  # MARKING_WHITE
+	n.add_child(l)
+	return n
+
+
+## Two fuel pumps and a price sign on the forecourt of a gas-station storefront.
+static func make_pumps(city: Node, building_id: String, name: String) -> Node3D:
+	var root := Node3D.new()
+	root.name = "FuelPumps_" + building_id
+	var t: Transform3D = city.building_transform(building_id)
+	for k in 2:
+		var p := front_point(city, building_id, 2.6, 0.0, 0.3 + 0.4 * k)
+		var body := StaticBody3D.new()
+		body.position = p
+		body.basis = t.basis
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(0.9, 1.7, 0.5)
+		cs.shape = bs
+		cs.position.y = 0.85
+		body.add_child(cs)
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.9, 1.7, 0.5)
+		mi.mesh = bm
+		mi.position.y = 0.85
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.93, 0.93, 0.9)
+		mi.material_override = m
+		body.add_child(mi)
+		var band := MeshInstance3D.new()
+		var bb := BoxMesh.new()
+		bb.size = Vector3(0.92, 0.18, 0.52)
+		band.mesh = bb
+		band.position.y = 1.5
+		var bmat := StandardMaterial3D.new()
+		bmat.albedo_color = Color(0.66, 0.2, 0.16)  # CURB_PAINT_RED
+		band.material_override = bmat
+		body.add_child(band)
+		var l := Label3D.new()
+		l.text = "PUMP %d\nRegular  Plus  Premium  Diesel" % (k + 1)
+		l.font_size = 32
+		l.pixel_size = 0.003
+		l.position = Vector3(0, 1.15, -0.27)
+		l.rotation_degrees.y = 180
+		l.modulate = Color(0.1, 0.1, 0.1)
+		body.add_child(l)
+		root.add_child(body)
+	var sign := Label3D.new()
+	sign.text = "%s\nFUEL  ·  OPEN 24 HOURS" % name
+	sign.font_size = 72
+	sign.pixel_size = 0.005
+	sign.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	sign.position = front_point(city, building_id, 2.6, 3.0)
+	sign.modulate = Color(0.91, 0.73, 0.14)  # MARKING_YELLOW
+	root.add_child(sign)
 	return root
 
 
 ## World position for the terminal, or null when the building is unknown.
-static func site_position(city: Node, building_id: String):
+static func site_position(city: Node, building_id: String, floor := 0):
 	if city == null:
 		return null
 	var best := {}
 	for r in city.rooms_for_building(building_id):
-		if int(r.floor) != 0 or SKIP.has(String(r.roomType)):
+		if int(r.floor) != floor or SKIP.has(String(r.roomType)):
 			continue
 		if best.is_empty() or float(r.areaM2) > float(best.areaM2):
 			best = r

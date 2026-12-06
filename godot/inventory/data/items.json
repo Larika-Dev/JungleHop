@@ -1,0 +1,2798 @@
+{
+ "items": [
+  {
+   "id": "granola_bar",
+   "name": "Granola bar",
+   "cat": "food",
+   "price": 1.79,
+   "kg": 0.05,
+   "stack": 10,
+   "exp_days": null,
+   "use": {
+    "minutes": 2,
+    "needs": {
+     "hunger": 10,
+     "energy": 2
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience",
+    "cafe"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "chips",
+   "name": "Bag of chips",
+   "cat": "food",
+   "price": 2.49,
+   "kg": 0.2,
+   "stack": 10,
+   "exp_days": null,
+   "use": {
+    "minutes": 4,
+    "needs": {
+     "hunger": 12,
+     "fun": 3
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "candy_bar",
+   "name": "Candy bar",
+   "cat": "food",
+   "price": 1.59,
+   "kg": 0.06,
+   "stack": 10,
+   "exp_days": null,
+   "use": {
+    "minutes": 2,
+    "needs": {
+     "hunger": 8,
+     "fun": 4,
+     "energy": 3
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 2
+  },
+  {
+   "id": "apple",
+   "name": "Apple",
+   "cat": "food",
+   "price": 0.89,
+   "kg": 0.2,
+   "stack": 10,
+   "exp_days": 10,
+   "use": {
+    "minutes": 3,
+    "needs": {
+     "hunger": 7
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "banana",
+   "name": "Banana",
+   "cat": "food",
+   "price": 0.35,
+   "kg": 0.15,
+   "stack": 10,
+   "exp_days": 5,
+   "use": {
+    "minutes": 3,
+    "needs": {
+     "hunger": 8,
+     "energy": 2
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience",
+    "cafe"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "yogurt",
+   "name": "Yogurt cup",
+   "cat": "food",
+   "price": 1.29,
+   "kg": 0.2,
+   "stack": 10,
+   "exp_days": 10,
+   "use": {
+    "minutes": 4,
+    "needs": {
+     "hunger": 10
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "instant_noodles",
+   "name": "Instant noodles",
+   "cat": "food",
+   "price": 0.99,
+   "kg": 0.1,
+   "stack": 10,
+   "exp_days": null,
+   "use": {
+    "minutes": 8,
+    "needs": {
+     "hunger": 25
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0,
+   "needs_hot_water": true
+  },
+  {
+   "id": "frozen_pizza",
+   "name": "Frozen pizza",
+   "cat": "food",
+   "price": 5.49,
+   "kg": 0.5,
+   "stack": 10,
+   "exp_days": 30,
+   "use": {
+    "minutes": 20,
+    "needs": {
+     "hunger": 55,
+     "fun": 3
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0,
+   "needs_kitchen": true
+  },
+  {
+   "id": "microwave_burrito",
+   "name": "Microwave burrito",
+   "cat": "food",
+   "price": 2.99,
+   "kg": 0.25,
+   "stack": 10,
+   "exp_days": 20,
+   "use": {
+    "minutes": 6,
+    "needs": {
+     "hunger": 35
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "croissant",
+   "name": "Croissant",
+   "cat": "food",
+   "price": 3.25,
+   "kg": 0.1,
+   "stack": 10,
+   "exp_days": 2,
+   "use": {
+    "minutes": 4,
+    "needs": {
+     "hunger": 15,
+     "fun": 3
+    }
+   },
+   "stores": [
+    "bakery",
+    "cafe"
+   ],
+   "tags": [],
+   "gift": 3
+  },
+  {
+   "id": "muffin",
+   "name": "Blueberry muffin",
+   "cat": "food",
+   "price": 3.5,
+   "kg": 0.15,
+   "stack": 10,
+   "exp_days": 3,
+   "use": {
+    "minutes": 4,
+    "needs": {
+     "hunger": 18,
+     "fun": 2
+    }
+   },
+   "stores": [
+    "bakery",
+    "cafe"
+   ],
+   "tags": [],
+   "gift": 3
+  },
+  {
+   "id": "cookie_box",
+   "name": "Box of cookies",
+   "cat": "food",
+   "price": 8.0,
+   "kg": 0.4,
+   "stack": 10,
+   "exp_days": 5,
+   "use": {
+    "minutes": 6,
+    "needs": {
+     "hunger": 20,
+     "fun": 8
+    }
+   },
+   "stores": [
+    "bakery"
+   ],
+   "tags": [
+    "sweet"
+   ],
+   "gift": 8
+  },
+  {
+   "id": "cake_slice",
+   "name": "Slice of cake",
+   "cat": "food",
+   "price": 5.5,
+   "kg": 0.2,
+   "stack": 10,
+   "exp_days": 3,
+   "use": {
+    "minutes": 6,
+    "needs": {
+     "hunger": 18,
+     "fun": 8
+    }
+   },
+   "stores": [
+    "bakery",
+    "cafe"
+   ],
+   "tags": [
+    "sweet"
+   ],
+   "gift": 5
+  },
+  {
+   "id": "sourdough",
+   "name": "Sourdough loaf",
+   "cat": "food",
+   "price": 7.0,
+   "kg": 0.7,
+   "stack": 10,
+   "exp_days": 4,
+   "use": {
+    "minutes": 0,
+    "needs": {
+     "hunger": 0
+    }
+   },
+   "stores": [
+    "bakery",
+    "grocery"
+   ],
+   "tags": [],
+   "gift": 0,
+   "ingredient": true
+  },
+  {
+   "id": "sandwich_togo",
+   "name": "Deli sandwich (to go)",
+   "cat": "food",
+   "price": 9.5,
+   "kg": 0.4,
+   "stack": 10,
+   "exp_days": 2,
+   "use": {
+    "minutes": 12,
+    "needs": {
+     "hunger": 40
+    }
+   },
+   "stores": [
+    "deli",
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "sub_footlong",
+   "name": "Footlong sub (to go)",
+   "cat": "food",
+   "price": 12.5,
+   "kg": 0.6,
+   "stack": 10,
+   "exp_days": 2,
+   "use": {
+    "minutes": 15,
+    "needs": {
+     "hunger": 60
+    }
+   },
+   "stores": [
+    "deli"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "salad_togo",
+   "name": "Garden salad (to go)",
+   "cat": "food",
+   "price": 8.75,
+   "kg": 0.35,
+   "stack": 10,
+   "exp_days": 2,
+   "use": {
+    "minutes": 10,
+    "needs": {
+     "hunger": 28,
+     "energy": 2
+    }
+   },
+   "stores": [
+    "deli",
+    "grocery",
+    "cafe"
+   ],
+   "tags": [
+    "healthy"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "burrito_togo",
+   "name": "Burrito (to go)",
+   "cat": "food",
+   "price": 10.5,
+   "kg": 0.5,
+   "stack": 10,
+   "exp_days": 2,
+   "use": {
+    "minutes": 14,
+    "needs": {
+     "hunger": 50
+    }
+   },
+   "stores": [
+    "tacos"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "tacos_togo",
+   "name": "Taco box (to go)",
+   "cat": "food",
+   "price": 9.0,
+   "kg": 0.4,
+   "stack": 10,
+   "exp_days": 2,
+   "use": {
+    "minutes": 12,
+    "needs": {
+     "hunger": 40
+    }
+   },
+   "stores": [
+    "tacos"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "pizza_slice_togo",
+   "name": "Pizza slice (to go)",
+   "cat": "food",
+   "price": 4.0,
+   "kg": 0.25,
+   "stack": 10,
+   "exp_days": 2,
+   "use": {
+    "minutes": 6,
+    "needs": {
+     "hunger": 25
+    }
+   },
+   "stores": [
+    "pizza"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "pizza_box",
+   "name": "Whole pizza (8 slices)",
+   "cat": "food",
+   "price": 18.0,
+   "kg": 1.2,
+   "stack": 10,
+   "exp_days": 3,
+   "use": {
+    "minutes": 6,
+    "needs": {
+     "hunger": 25
+    }
+   },
+   "stores": [
+    "pizza"
+   ],
+   "tags": [],
+   "gift": 0,
+   "servings": 8
+  },
+  {
+   "id": "lo_mein_togo",
+   "name": "Lo mein carton",
+   "cat": "food",
+   "price": 10.0,
+   "kg": 0.5,
+   "stack": 10,
+   "exp_days": 2,
+   "use": {
+    "minutes": 12,
+    "needs": {
+     "hunger": 45
+    }
+   },
+   "stores": [
+    "takeout"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "dumplings_togo",
+   "name": "Dumplings (to go)",
+   "cat": "food",
+   "price": 8.5,
+   "kg": 0.3,
+   "stack": 10,
+   "exp_days": 2,
+   "use": {
+    "minutes": 10,
+    "needs": {
+     "hunger": 30
+    }
+   },
+   "stores": [
+    "takeout"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "hot_dog",
+   "name": "Gas station hot dog",
+   "cat": "food",
+   "price": 2.29,
+   "kg": 0.2,
+   "stack": 10,
+   "exp_days": 1,
+   "use": {
+    "minutes": 4,
+    "needs": {
+     "hunger": 20,
+     "fun": 1
+    }
+   },
+   "stores": [
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "eggs",
+   "name": "Eggs (6)",
+   "cat": "ingredient",
+   "price": 2.89,
+   "kg": 0.5,
+   "stack": 20,
+   "exp_days": 14,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "milk",
+   "name": "Milk (half gallon)",
+   "cat": "ingredient",
+   "price": 2.79,
+   "kg": 1.0,
+   "stack": 20,
+   "exp_days": 7,
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "bread",
+   "name": "Sandwich bread",
+   "cat": "ingredient",
+   "price": 2.99,
+   "kg": 0.5,
+   "stack": 20,
+   "exp_days": 6,
+   "stores": [
+    "grocery",
+    "convenience",
+    "bakery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "pasta",
+   "name": "Dry pasta",
+   "cat": "ingredient",
+   "price": 1.49,
+   "kg": 0.5,
+   "stack": 20,
+   "exp_days": null,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "pasta_sauce",
+   "name": "Tomato sauce jar",
+   "cat": "ingredient",
+   "price": 3.29,
+   "kg": 0.7,
+   "stack": 20,
+   "exp_days": null,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "rice",
+   "name": "Bag of rice",
+   "cat": "ingredient",
+   "price": 2.49,
+   "kg": 1.0,
+   "stack": 20,
+   "exp_days": null,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "chicken",
+   "name": "Chicken breast",
+   "cat": "ingredient",
+   "price": 6.99,
+   "kg": 0.6,
+   "stack": 20,
+   "exp_days": 4,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "ground_beef",
+   "name": "Ground beef",
+   "cat": "ingredient",
+   "price": 5.99,
+   "kg": 0.5,
+   "stack": 20,
+   "exp_days": 3,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "tofu",
+   "name": "Tofu block",
+   "cat": "ingredient",
+   "price": 2.49,
+   "kg": 0.4,
+   "stack": 20,
+   "exp_days": 10,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "vegetables",
+   "name": "Mixed vegetables",
+   "cat": "ingredient",
+   "price": 3.49,
+   "kg": 0.5,
+   "stack": 20,
+   "exp_days": 6,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "cheese",
+   "name": "Cheddar cheese",
+   "cat": "ingredient",
+   "price": 3.99,
+   "kg": 0.3,
+   "stack": 20,
+   "exp_days": 20,
+   "stores": [
+    "grocery",
+    "convenience",
+    "deli"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "tortillas",
+   "name": "Tortillas",
+   "cat": "ingredient",
+   "price": 2.79,
+   "kg": 0.4,
+   "stack": 20,
+   "exp_days": 14,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "beans",
+   "name": "Can of black beans",
+   "cat": "ingredient",
+   "price": 1.09,
+   "kg": 0.45,
+   "stack": 20,
+   "exp_days": null,
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "oats",
+   "name": "Rolled oats",
+   "cat": "ingredient",
+   "price": 3.49,
+   "kg": 0.5,
+   "stack": 20,
+   "exp_days": null,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "salmon",
+   "name": "Salmon fillet",
+   "cat": "ingredient",
+   "price": 9.99,
+   "kg": 0.4,
+   "stack": 20,
+   "exp_days": 3,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "potatoes",
+   "name": "Potatoes (bag)",
+   "cat": "ingredient",
+   "price": 3.99,
+   "kg": 2.0,
+   "stack": 20,
+   "exp_days": 21,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "lettuce",
+   "name": "Head of lettuce",
+   "cat": "ingredient",
+   "price": 1.99,
+   "kg": 0.4,
+   "stack": 20,
+   "exp_days": 6,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "butter",
+   "name": "Butter",
+   "cat": "ingredient",
+   "price": 4.29,
+   "kg": 0.25,
+   "stack": 20,
+   "exp_days": 30,
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "coffee_beans",
+   "name": "Coffee beans",
+   "cat": "ingredient",
+   "price": 11.99,
+   "kg": 0.35,
+   "stack": 20,
+   "exp_days": null,
+   "stores": [
+    "grocery",
+    "cafe"
+   ],
+   "tags": [
+    "ingredient"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "water_bottle",
+   "name": "Bottled water",
+   "cat": "drink",
+   "price": 1.29,
+   "kg": 0.5,
+   "stack": 12,
+   "exp_days": null,
+   "age21": false,
+   "use": {
+    "minutes": 2,
+    "needs": {
+     "hunger": 1,
+     "bladder": -6,
+     "energy": 1
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience",
+    "deli",
+    "cafe"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "soda",
+   "name": "Can of soda",
+   "cat": "drink",
+   "price": 1.49,
+   "kg": 0.35,
+   "stack": 12,
+   "exp_days": null,
+   "age21": false,
+   "use": {
+    "minutes": 2,
+    "needs": {
+     "hunger": 3,
+     "energy": 3,
+     "bladder": -6,
+     "fun": 1
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience",
+    "deli",
+    "pizza",
+    "tacos",
+    "takeout"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "energy_drink",
+   "name": "Energy drink",
+   "cat": "drink",
+   "price": 3.49,
+   "kg": 0.3,
+   "stack": 12,
+   "exp_days": null,
+   "age21": false,
+   "use": {
+    "minutes": 2,
+    "needs": {
+     "energy": 22,
+     "bladder": -8,
+     "fun": 2
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [
+    "caffeine",
+    "crash"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "coffee_togo",
+   "name": "Coffee (to go)",
+   "cat": "drink",
+   "price": 3.75,
+   "kg": 0.4,
+   "stack": 12,
+   "exp_days": 1,
+   "age21": false,
+   "use": {
+    "minutes": 4,
+    "needs": {
+     "energy": 12,
+     "bladder": -6
+    }
+   },
+   "stores": [
+    "cafe",
+    "bakery",
+    "convenience"
+   ],
+   "tags": [
+    "caffeine"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "latte",
+   "name": "Latte (to go)",
+   "cat": "drink",
+   "price": 5.25,
+   "kg": 0.45,
+   "stack": 12,
+   "exp_days": 1,
+   "age21": false,
+   "use": {
+    "minutes": 5,
+    "needs": {
+     "energy": 12,
+     "hunger": 4,
+     "bladder": -6,
+     "fun": 3
+    }
+   },
+   "stores": [
+    "cafe"
+   ],
+   "tags": [
+    "caffeine"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "iced_tea",
+   "name": "Sweet tea",
+   "cat": "drink",
+   "price": 2.25,
+   "kg": 0.5,
+   "stack": 12,
+   "exp_days": null,
+   "age21": false,
+   "use": {
+    "minutes": 3,
+    "needs": {
+     "energy": 4,
+     "bladder": -6,
+     "fun": 2
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience",
+    "deli",
+    "cafe"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "orange_juice",
+   "name": "Orange juice",
+   "cat": "drink",
+   "price": 3.99,
+   "kg": 1.0,
+   "stack": 12,
+   "exp_days": 10,
+   "age21": false,
+   "use": {
+    "minutes": 3,
+    "needs": {
+     "hunger": 6,
+     "energy": 3,
+     "bladder": -5
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "sports_drink",
+   "name": "Sports drink",
+   "cat": "drink",
+   "price": 2.19,
+   "kg": 0.6,
+   "stack": 12,
+   "exp_days": null,
+   "age21": false,
+   "use": {
+    "minutes": 2,
+    "needs": {
+     "energy": 6,
+     "bladder": -6
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "beer_6",
+   "name": "Six-pack of beer",
+   "cat": "drink",
+   "price": 10.99,
+   "kg": 2.2,
+   "stack": 12,
+   "exp_days": null,
+   "age21": true,
+   "use": {
+    "minutes": 10,
+    "needs": {
+     "fun": 10,
+     "social": 3,
+     "bladder": -12,
+     "energy": -3
+    }
+   },
+   "stores": [
+    "grocery",
+    "convenience"
+   ],
+   "tags": [
+    "alcohol"
+   ],
+   "gift": 9
+  },
+  {
+   "id": "wine",
+   "name": "Bottle of wine",
+   "cat": "drink",
+   "price": 14.99,
+   "kg": 1.3,
+   "stack": 12,
+   "exp_days": null,
+   "age21": true,
+   "use": {
+    "minutes": 20,
+    "needs": {
+     "fun": 12,
+     "social": 3,
+     "bladder": -8,
+     "energy": -4
+    }
+   },
+   "stores": [
+    "grocery"
+   ],
+   "tags": [
+    "alcohol"
+   ],
+   "gift": 14
+  },
+  {
+   "id": "smoothie_togo",
+   "name": "Smoothie (to go)",
+   "cat": "drink",
+   "price": 6.75,
+   "kg": 0.5,
+   "stack": 12,
+   "exp_days": 1,
+   "age21": false,
+   "use": {
+    "minutes": 4,
+    "needs": {
+     "hunger": 14,
+     "energy": 4,
+     "bladder": -4
+    }
+   },
+   "stores": [
+    "cafe"
+   ],
+   "tags": [
+    "healthy"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "pain_reliever",
+   "name": "Pain reliever",
+   "cat": "care",
+   "price": 6.49,
+   "kg": 0.1,
+   "stack": 5,
+   "use": {
+    "minutes": 1,
+    "needs": {
+     "energy": 4
+    },
+    "cures": [
+     "food_poisoning",
+     "hangover"
+    ]
+   },
+   "stores": [
+    "grocery",
+    "convenience",
+    "general"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "vitamins",
+   "name": "Multivitamins",
+   "cat": "care",
+   "price": 9.99,
+   "kg": 0.2,
+   "stack": 3,
+   "use": {
+    "minutes": 1,
+    "needs": {
+     "energy": 2
+    },
+    "flag_days": {
+     "body.vitamins": 1
+    }
+   },
+   "stores": [
+    "grocery",
+    "general"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "toiletries",
+   "name": "Toiletries kit",
+   "cat": "care",
+   "price": 12.99,
+   "kg": 0.6,
+   "stack": 3,
+   "use": {
+    "minutes": 15,
+    "needs": {
+     "hygiene": 30
+    },
+    "daily_care": 1.0
+   },
+   "stores": [
+    "grocery",
+    "convenience",
+    "general"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "cologne",
+   "name": "Cologne / perfume",
+   "cat": "care",
+   "price": 49.0,
+   "kg": 0.2,
+   "stack": 1,
+   "use": {
+    "minutes": 1,
+    "needs": {
+     "hygiene": 8
+    },
+    "daily_care": 0.6,
+    "reusable": true
+   },
+   "stores": [
+    "general",
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 25
+  },
+  {
+   "id": "phone",
+   "name": "Smartphone",
+   "cat": "belonging",
+   "price": 699.0,
+   "kg": 0.2,
+   "stack": 1,
+   "stores": [],
+   "tags": [
+    "essential"
+   ],
+   "gift": 0,
+   "no_drop": true
+  },
+  {
+   "id": "wallet",
+   "name": "Wallet",
+   "cat": "belonging",
+   "price": 35.0,
+   "kg": 0.1,
+   "stack": 1,
+   "stores": [
+    "general",
+    "clothing_mid"
+   ],
+   "tags": [
+    "essential"
+   ],
+   "gift": 0,
+   "no_drop": true
+  },
+  {
+   "id": "house_keys",
+   "name": "House keys",
+   "cat": "belonging",
+   "price": 0,
+   "kg": 0.05,
+   "stack": 1,
+   "stores": [],
+   "tags": [
+    "essential"
+   ],
+   "gift": 0,
+   "no_drop": true
+  },
+  {
+   "id": "backpack",
+   "name": "Backpack",
+   "cat": "belonging",
+   "price": 45.0,
+   "kg": 0.8,
+   "stack": 1,
+   "stores": [
+    "general",
+    "onsu"
+   ],
+   "tags": [],
+   "gift": 0,
+   "carry_bonus_kg": 12
+  },
+  {
+   "id": "duffel_bag",
+   "name": "Gym duffel bag",
+   "cat": "belonging",
+   "price": 38.0,
+   "kg": 0.9,
+   "stack": 1,
+   "stores": [
+    "general"
+   ],
+   "tags": [],
+   "gift": 0,
+   "carry_bonus_kg": 8
+  },
+  {
+   "id": "umbrella",
+   "name": "Umbrella",
+   "cat": "belonging",
+   "price": 14.0,
+   "kg": 0.4,
+   "stack": 1,
+   "stores": [
+    "general",
+    "convenience"
+   ],
+   "tags": [
+    "rain"
+   ],
+   "gift": 0
+  },
+  {
+   "id": "water_flask",
+   "name": "Reusable bottle",
+   "cat": "belonging",
+   "price": 19.0,
+   "kg": 0.3,
+   "stack": 1,
+   "stores": [
+    "general",
+    "onsu"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "headphones",
+   "name": "Headphones",
+   "cat": "belonging",
+   "price": 79.0,
+   "kg": 0.3,
+   "stack": 1,
+   "stores": [
+    "general"
+   ],
+   "tags": [],
+   "gift": 40,
+   "use": {
+    "minutes": 20,
+    "needs": {
+     "fun": 9
+    },
+    "reusable": true
+   }
+  },
+  {
+   "id": "book_novel",
+   "name": "Paperback novel",
+   "cat": "belonging",
+   "price": 14.99,
+   "kg": 0.4,
+   "stack": 1,
+   "stores": [
+    "bookstore"
+   ],
+   "tags": [
+    "book"
+   ],
+   "gift": 12,
+   "use": {
+    "minutes": 45,
+    "needs": {
+     "fun": 12
+    },
+    "skills": {
+     "knowledge": 4,
+     "writing": 2
+    },
+    "reusable": true
+   }
+  },
+  {
+   "id": "book_textbook",
+   "name": "Used textbook",
+   "cat": "belonging",
+   "price": 62.0,
+   "kg": 1.5,
+   "stack": 1,
+   "stores": [
+    "bookstore"
+   ],
+   "tags": [
+    "book"
+   ],
+   "gift": 0,
+   "use": {
+    "minutes": 60,
+    "needs": {
+     "fun": -3
+    },
+    "skills": {
+     "knowledge": 12
+    },
+    "reusable": true
+   }
+  },
+  {
+   "id": "cookbook",
+   "name": "Cookbook",
+   "cat": "belonging",
+   "price": 24.0,
+   "kg": 0.9,
+   "stack": 1,
+   "stores": [
+    "bookstore",
+    "general"
+   ],
+   "tags": [
+    "book"
+   ],
+   "gift": 15,
+   "use": {
+    "minutes": 30,
+    "needs": {
+     "fun": 4
+    },
+    "skills": {
+     "cooking": 10
+    },
+    "reusable": true
+   }
+  },
+  {
+   "id": "notebook",
+   "name": "Notebook",
+   "cat": "belonging",
+   "price": 4.5,
+   "kg": 0.2,
+   "stack": 1,
+   "stores": [
+    "bookstore",
+    "general",
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0
+  },
+  {
+   "id": "flowers",
+   "name": "Bouquet of flowers",
+   "cat": "belonging",
+   "price": 28.0,
+   "kg": 0.5,
+   "stack": 1,
+   "stores": [
+    "florist",
+    "grocery"
+   ],
+   "tags": [
+    "romantic"
+   ],
+   "gift": 22,
+   "exp_days": 5
+  },
+  {
+   "id": "roses",
+   "name": "Dozen roses",
+   "cat": "belonging",
+   "price": 55.0,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "florist"
+   ],
+   "tags": [
+    "romantic"
+   ],
+   "gift": 40,
+   "exp_days": 5
+  },
+  {
+   "id": "houseplant",
+   "name": "Potted plant",
+   "cat": "belonging",
+   "price": 18.0,
+   "kg": 2.0,
+   "stack": 1,
+   "stores": [
+    "florist",
+    "general"
+   ],
+   "tags": [],
+   "gift": 12
+  },
+  {
+   "id": "chocolates",
+   "name": "Box of chocolates",
+   "cat": "belonging",
+   "price": 16.0,
+   "kg": 0.4,
+   "stack": 1,
+   "stores": [
+    "grocery",
+    "convenience",
+    "bakery"
+   ],
+   "tags": [
+    "romantic",
+    "sweet"
+   ],
+   "gift": 14,
+   "use": {
+    "minutes": 5,
+    "needs": {
+     "hunger": 10,
+     "fun": 8
+    }
+   }
+  },
+  {
+   "id": "onsu_pennant",
+   "name": "ONSU pennant",
+   "cat": "belonging",
+   "price": 15.0,
+   "kg": 0.2,
+   "stack": 1,
+   "stores": [
+    "onsu"
+   ],
+   "tags": [],
+   "gift": 8
+  },
+  {
+   "id": "toolset",
+   "name": "Toolset",
+   "cat": "belonging",
+   "price": 40.0,
+   "kg": 3.5,
+   "stack": 1,
+   "stores": [
+    "general"
+   ],
+   "tags": [],
+   "gift": 0,
+   "use": {
+    "minutes": 30,
+    "needs": {
+     "fun": 2
+    },
+    "skills": {
+     "mechanics": 6
+    },
+    "reusable": true
+   }
+  },
+  {
+   "id": "board_game",
+   "name": "Board game",
+   "cat": "belonging",
+   "price": 32.0,
+   "kg": 1.2,
+   "stack": 1,
+   "stores": [
+    "general",
+    "bookstore"
+   ],
+   "tags": [],
+   "gift": 20,
+   "use": {
+    "minutes": 60,
+    "needs": {
+     "fun": 18,
+     "social": 6
+    },
+    "skills": {
+     "logic": 3
+    },
+    "reusable": true
+   }
+  },
+  {
+   "id": "gift_card",
+   "name": "Gift card ($25)",
+   "cat": "belonging",
+   "price": 25.0,
+   "kg": 0.01,
+   "stack": 1,
+   "stores": [
+    "grocery",
+    "general",
+    "bookstore"
+   ],
+   "tags": [],
+   "gift": 20
+  },
+  {
+   "id": "lottery_ticket",
+   "name": "Scratch-off ticket",
+   "cat": "belonging",
+   "price": 2.0,
+   "kg": 0.01,
+   "stack": 10,
+   "stores": [
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0,
+   "use": {
+    "minutes": 1,
+    "needs": {
+     "fun": 3
+    },
+    "lottery": true
+   }
+  },
+  {
+   "id": "cigarettes",
+   "name": "Pack of cigarettes",
+   "cat": "belonging",
+   "price": 8.99,
+   "kg": 0.1,
+   "stack": 20,
+   "stores": [
+    "convenience"
+   ],
+   "tags": [],
+   "gift": 0,
+   "age21": true,
+   "use": {
+    "minutes": 5,
+    "needs": {
+     "fun": 4,
+     "hygiene": -4,
+     "energy": 2
+    }
+   }
+  },
+  {
+   "id": "playing_cards",
+   "name": "Deck of cards",
+   "cat": "belonging",
+   "price": 4.0,
+   "kg": 0.1,
+   "stack": 1,
+   "stores": [
+    "convenience",
+    "general"
+   ],
+   "tags": [],
+   "gift": 0,
+   "use": {
+    "minutes": 20,
+    "needs": {
+     "fun": 6
+    },
+    "reusable": true
+   }
+  },
+  {
+   "id": "tee_basic",
+   "name": "Basic tee",
+   "cat": "clothing",
+   "price": 9,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_budget",
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 4,
+   "clothing": {
+    "slot": "top",
+    "quality": 0.25,
+    "formality": 0.1,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "tee_white"
+   }
+  },
+  {
+   "id": "tee_graphic",
+   "name": "Graphic tee",
+   "cat": "clothing",
+   "price": 18,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_budget"
+   ],
+   "tags": [
+    "casual"
+   ],
+   "gift": 9,
+   "clothing": {
+    "slot": "top",
+    "quality": 0.3,
+    "formality": 0.05,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "stripe_tee"
+   }
+  },
+  {
+   "id": "flannel",
+   "name": "Flannel shirt",
+   "cat": "clothing",
+   "price": 32,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_budget",
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 16,
+   "clothing": {
+    "slot": "top",
+    "quality": 0.4,
+    "formality": 0.3,
+    "warmth": 1,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "flannel_red"
+   }
+  },
+  {
+   "id": "polo",
+   "name": "Polo shirt",
+   "cat": "clothing",
+   "price": 38,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 19,
+   "clothing": {
+    "slot": "top",
+    "quality": 0.5,
+    "formality": 0.45,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "polo_green"
+   }
+  },
+  {
+   "id": "oxford",
+   "name": "Oxford button-down",
+   "cat": "clothing",
+   "price": 55,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid",
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 28,
+   "clothing": {
+    "slot": "top",
+    "quality": 0.6,
+    "formality": 0.7,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "oxford_white"
+   }
+  },
+  {
+   "id": "blouse",
+   "name": "Silk blouse",
+   "cat": "clothing",
+   "price": 120,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 60,
+   "clothing": {
+    "slot": "top",
+    "quality": 0.85,
+    "formality": 0.75,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "blouse"
+   }
+  },
+  {
+   "id": "dress_shirt",
+   "name": "Tailored dress shirt",
+   "cat": "clothing",
+   "price": 140,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 70,
+   "clothing": {
+    "slot": "top",
+    "quality": 0.9,
+    "formality": 0.9,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "oxford_white"
+   }
+  },
+  {
+   "id": "sweater",
+   "name": "Wool sweater",
+   "cat": "clothing",
+   "price": 68,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 34,
+   "clothing": {
+    "slot": "top",
+    "quality": 0.6,
+    "formality": 0.5,
+    "warmth": 2,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "sweatshirt"
+   }
+  },
+  {
+   "id": "cashmere",
+   "name": "Cashmere sweater",
+   "cat": "clothing",
+   "price": 260,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 130,
+   "clothing": {
+    "slot": "top",
+    "quality": 1.0,
+    "formality": 0.7,
+    "warmth": 2,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "turtleneck"
+   }
+  },
+  {
+   "id": "tank_athletic",
+   "name": "Athletic tank",
+   "cat": "clothing",
+   "price": 22,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid",
+    "onsu"
+   ],
+   "tags": [
+    "athletic"
+   ],
+   "gift": 11,
+   "clothing": {
+    "slot": "top",
+    "quality": 0.35,
+    "formality": 0.0,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "tank"
+   }
+  },
+  {
+   "id": "onsu_tee",
+   "name": "ONSU tee",
+   "cat": "clothing",
+   "price": 24,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "onsu"
+   ],
+   "tags": [
+    "onsu"
+   ],
+   "gift": 12,
+   "clothing": {
+    "slot": "top",
+    "quality": 0.4,
+    "formality": 0.1,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2
+    ],
+    "mesh": "tee_heaven"
+   }
+  },
+  {
+   "id": "onsu_hoodie",
+   "name": "ONSU hoodie",
+   "cat": "clothing",
+   "price": 55,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "onsu"
+   ],
+   "tags": [
+    "onsu"
+   ],
+   "gift": 28,
+   "clothing": {
+    "slot": "outer",
+    "quality": 0.5,
+    "formality": 0.1,
+    "warmth": 2,
+    "colors": [
+     0,
+     1,
+     5
+    ],
+    "mesh": "hoodie"
+   }
+  },
+  {
+   "id": "jeans",
+   "name": "Jeans",
+   "cat": "clothing",
+   "price": 29,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_budget",
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 14,
+   "clothing": {
+    "slot": "bottom",
+    "quality": 0.35,
+    "formality": 0.3,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "jeans_dark"
+   }
+  },
+  {
+   "id": "jeans_selvedge",
+   "name": "Selvedge denim",
+   "cat": "clothing",
+   "price": 145,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 72,
+   "clothing": {
+    "slot": "bottom",
+    "quality": 0.85,
+    "formality": 0.4,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "jeans_dark"
+   }
+  },
+  {
+   "id": "chinos",
+   "name": "Chinos",
+   "cat": "clothing",
+   "price": 45,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 22,
+   "clothing": {
+    "slot": "bottom",
+    "quality": 0.5,
+    "formality": 0.55,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "chinos_khaki"
+   }
+  },
+  {
+   "id": "slacks",
+   "name": "Wool trousers",
+   "cat": "clothing",
+   "price": 160,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 80,
+   "clothing": {
+    "slot": "bottom",
+    "quality": 0.9,
+    "formality": 0.9,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "slacks"
+   }
+  },
+  {
+   "id": "shorts",
+   "name": "Shorts",
+   "cat": "clothing",
+   "price": 20,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_budget",
+    "clothing_mid"
+   ],
+   "tags": [
+    "casual"
+   ],
+   "gift": 10,
+   "clothing": {
+    "slot": "bottom",
+    "quality": 0.3,
+    "formality": 0.05,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "cargo_shorts"
+   }
+  },
+  {
+   "id": "joggers",
+   "name": "Joggers",
+   "cat": "clothing",
+   "price": 34,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid",
+    "onsu"
+   ],
+   "tags": [
+    "athletic"
+   ],
+   "gift": 17,
+   "clothing": {
+    "slot": "bottom",
+    "quality": 0.35,
+    "formality": 0.0,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "joggers"
+   }
+  },
+  {
+   "id": "skirt",
+   "name": "A-line skirt",
+   "cat": "clothing",
+   "price": 42,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 21,
+   "clothing": {
+    "slot": "bottom",
+    "quality": 0.5,
+    "formality": 0.55,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "skirt_pleated"
+   }
+  },
+  {
+   "id": "pencil_skirt",
+   "name": "Pencil skirt",
+   "cat": "clothing",
+   "price": 130,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 65,
+   "clothing": {
+    "slot": "bottom",
+    "quality": 0.85,
+    "formality": 0.85,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "skirt_midi"
+   }
+  },
+  {
+   "id": "sneakers",
+   "name": "Canvas sneakers",
+   "cat": "clothing",
+   "price": 35,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_budget",
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 18,
+   "clothing": {
+    "slot": "shoes",
+    "quality": 0.35,
+    "formality": 0.15,
+    "warmth": 0,
+    "colors": [
+     2,
+     9,
+     1,
+     4
+    ],
+    "mesh": "sneaker_white"
+   }
+  },
+  {
+   "id": "running_shoes",
+   "name": "Running shoes",
+   "cat": "clothing",
+   "price": 95,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid",
+    "onsu"
+   ],
+   "tags": [
+    "athletic"
+   ],
+   "gift": 48,
+   "clothing": {
+    "slot": "shoes",
+    "quality": 0.55,
+    "formality": 0.0,
+    "warmth": 0,
+    "colors": [
+     2,
+     9,
+     0,
+     8
+    ],
+    "mesh": "runner"
+   }
+  },
+  {
+   "id": "boots",
+   "name": "Leather boots",
+   "cat": "clothing",
+   "price": 150,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid",
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 75,
+   "clothing": {
+    "slot": "shoes",
+    "quality": 0.7,
+    "formality": 0.5,
+    "warmth": 0,
+    "colors": [
+     9,
+     5
+    ],
+    "mesh": "chelsea"
+   }
+  },
+  {
+   "id": "loafers",
+   "name": "Loafers",
+   "cat": "clothing",
+   "price": 120,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid",
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 60,
+   "clothing": {
+    "slot": "shoes",
+    "quality": 0.75,
+    "formality": 0.75,
+    "warmth": 0,
+    "colors": [
+     9,
+     5
+    ],
+    "mesh": "loafer"
+   }
+  },
+  {
+   "id": "oxfords_shoes",
+   "name": "Dress shoes",
+   "cat": "clothing",
+   "price": 240,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 120,
+   "clothing": {
+    "slot": "shoes",
+    "quality": 0.95,
+    "formality": 1.0,
+    "warmth": 0,
+    "colors": [
+     9,
+     5
+    ],
+    "mesh": "oxford_shoe"
+   }
+  },
+  {
+   "id": "flats",
+   "name": "Ballet flats",
+   "cat": "clothing",
+   "price": 48,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 24,
+   "clothing": {
+    "slot": "shoes",
+    "quality": 0.5,
+    "formality": 0.6,
+    "warmth": 0,
+    "colors": [
+     9,
+     4,
+     7,
+     2
+    ],
+    "mesh": "flats"
+   }
+  },
+  {
+   "id": "denim_jacket",
+   "name": "Denim jacket",
+   "cat": "clothing",
+   "price": 65,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_budget",
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 32,
+   "clothing": {
+    "slot": "outer",
+    "quality": 0.5,
+    "formality": 0.2,
+    "warmth": 2,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "denim_jacket"
+   }
+  },
+  {
+   "id": "rain_shell",
+   "name": "Rain shell",
+   "cat": "clothing",
+   "price": 89,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid"
+   ],
+   "tags": [
+    "rain"
+   ],
+   "gift": 44,
+   "clothing": {
+    "slot": "outer",
+    "quality": 0.55,
+    "formality": 0.15,
+    "warmth": 1,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "rain_shell"
+   }
+  },
+  {
+   "id": "blazer",
+   "name": "Blazer",
+   "cat": "clothing",
+   "price": 180,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 90,
+   "clothing": {
+    "slot": "outer",
+    "quality": 0.85,
+    "formality": 0.9,
+    "warmth": 1,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "blazer"
+   }
+  },
+  {
+   "id": "wool_coat",
+   "name": "Wool overcoat",
+   "cat": "clothing",
+   "price": 320,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 160,
+   "clothing": {
+    "slot": "outer",
+    "quality": 1.0,
+    "formality": 0.85,
+    "warmth": 3,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "peacoat"
+   }
+  },
+  {
+   "id": "puffer",
+   "name": "Puffer jacket",
+   "cat": "clothing",
+   "price": 110,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 55,
+   "clothing": {
+    "slot": "outer",
+    "quality": 0.55,
+    "formality": 0.1,
+    "warmth": 4,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "puffer"
+   }
+  },
+  {
+   "id": "suit_jacket",
+   "name": "Suit jacket",
+   "cat": "clothing",
+   "price": 280,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 140,
+   "clothing": {
+    "slot": "outer",
+    "quality": 0.95,
+    "formality": 1.0,
+    "warmth": 1,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "blazer"
+   }
+  },
+  {
+   "id": "cap",
+   "name": "Baseball cap",
+   "cat": "clothing",
+   "price": 22,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_budget",
+    "clothing_mid",
+    "onsu"
+   ],
+   "tags": [],
+   "gift": 11,
+   "clothing": {
+    "slot": "accessory",
+    "quality": 0.3,
+    "formality": 0.0,
+    "warmth": 0,
+    "colors": [
+     0,
+     1,
+     9,
+     4
+    ]
+   }
+  },
+  {
+   "id": "watch",
+   "name": "Wristwatch",
+   "cat": "clothing",
+   "price": 190,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 95,
+   "clothing": {
+    "slot": "accessory",
+    "quality": 0.9,
+    "formality": 0.7,
+    "warmth": 0,
+    "colors": [
+     9,
+     5,
+     6
+    ]
+   }
+  },
+  {
+   "id": "sunglasses",
+   "name": "Sunglasses",
+   "cat": "clothing",
+   "price": 40,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 20,
+   "clothing": {
+    "slot": "accessory",
+    "quality": 0.5,
+    "formality": 0.2,
+    "warmth": 0,
+    "colors": [
+     9,
+     5
+    ]
+   }
+  },
+  {
+   "id": "tie",
+   "name": "Silk tie",
+   "cat": "clothing",
+   "price": 65,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_lux"
+   ],
+   "tags": [],
+   "gift": 32,
+   "clothing": {
+    "slot": "accessory",
+    "quality": 0.8,
+    "formality": 0.9,
+    "warmth": 0,
+    "colors": [
+     1,
+     4,
+     5,
+     0
+    ]
+   }
+  },
+  {
+   "id": "scarf",
+   "name": "Knit scarf",
+   "cat": "clothing",
+   "price": 28,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_budget",
+    "clothing_mid"
+   ],
+   "tags": [],
+   "gift": 14,
+   "clothing": {
+    "slot": "accessory",
+    "quality": 0.45,
+    "formality": 0.4,
+    "warmth": 1,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "id": "thrift_jacket",
+   "name": "Thrifted jacket",
+   "cat": "clothing",
+   "price": 18,
+   "kg": 0.6,
+   "stack": 1,
+   "stores": [
+    "clothing_budget"
+   ],
+   "tags": [],
+   "gift": 9,
+   "clothing": {
+    "slot": "outer",
+    "quality": 0.3,
+    "formality": 0.25,
+    "warmth": 1,
+    "colors": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "mesh": "cardigan"
+   }
+  }
+ ]
+}

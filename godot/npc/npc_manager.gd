@@ -10,6 +10,8 @@ signal population_ready
 signal npc_loaded(index: int, body: NpcBody)
 signal npc_unloaded(index: int)
 signal npc_witnessed_crime(index: int, crime_id, crime_class, position: Vector3)
+## A record's home, job or schedule inputs changed (CityLife rebuilds their days).
+signal record_changed(index: int)
 
 const CUSTOM_PATH := "user://npc/custom_npcs.json"
 
@@ -31,6 +33,10 @@ func _ready() -> void:
 		# Load every class on the main thread before the worker uses them.
 		NpcDemographics.complexion_for("white", RandomNumberGenerator.new())
 		NpcHeights.inverse_normal(0.5)
+		if NpcBody.use_mh:
+			NpcMhMesh.meta("male")
+			NpcMhMesh.meta("female")
+			var _w := NpcWardrobe.FIT_SHAPES.size() + NpcGarmentFit.REGIONS
 		_thread = Thread.new()
 		_thread.start(_generate_in_background)
 	var gs := get_node_or_null("/root/GameState")
@@ -51,6 +57,9 @@ func _generate_in_background() -> Array:
 			if not FileAccess.file_exists(path):
 				var arrays := NpcBodyMesh.new().build_arrays(sex, lod)
 				_finish_mesh.call_deferred(sex, lod, arrays)
+	# Clothing fit tables (body cross-sections) for loose garments.
+	if NpcBody.use_mh:
+		NpcGarmentFit.warm()
 	_finish.call_deferred(pop)
 	return pop
 
@@ -230,7 +239,42 @@ func relocate_home(id, building_id: String) -> bool:
 			if ev.size() >= 3 and str(ev[1]) == "home":
 				ev[2] = bi
 	if sim:
-		sim._key[i] = -1
+		sim.refresh(i)
+	record_changed.emit(i)
+	return true
+
+
+## Gives an NPC a job (or a new one) at a building: their days are rebuilt
+## around it. job = {building, occupation, wage, days: [7 bools, Monday first],
+## start, end} (hours; end may pass 24 for night shifts). Returns false for an
+## unknown NPC or building.
+func set_employment(id, job: Dictionary) -> bool:
+	var i := index_of(id)
+	if i < 0 or i >= population.size():
+		return false
+	var bi := -1
+	for k in buildings.size():
+		if str(buildings[k].id) == str(job.get("building", "")):
+			bi = k
+			break
+	if bi < 0:
+		return false
+	var rec: Dictionary = population[i]
+	rec.role = "worker"
+	rec.workplace = str(buildings[bi].id)
+	rec.work_index = bi
+	if job.has("occupation"): rec.occupation = str(job.occupation)
+	if job.has("wage"): rec.wage_per_hour = float(job.wage)
+	if job.has("days"): rec.work_days = (job.days as Array).duplicate()
+	var start := float(job.get("start", rec.get("_shift_start", 9.0)))
+	var end := float(job.get("end", start + float(rec.get("_shift_len", 8.0))))
+	if end <= start: end += 24.0
+	rec._shift_start = start
+	rec._shift_len = end - start
+	if job.has("company"): rec.employer = str(job.company)
+	if sim:
+		sim.refresh(i)
+	record_changed.emit(i)
 	return true
 
 

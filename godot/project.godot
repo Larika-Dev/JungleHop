@@ -27,6 +27,11 @@ Law="*res://crime/law.gd"
 NPCs="*res://npc/npc_manager.gd"
 Dialogue="*res://dialogue/dialogue.gd"
 Home="*res://core/home.gd"
+CityLife="*res://citylife/city_life.gd"
+Inventory="*res://inventory/inventory.gd"
+Phone="*res://phone/phone.gd"
+Interactions="*res://interact/interactions.gd"
+Vehicles="*res://vehicles/vehicles.gd"
 
 [display]
 
@@ -82,4 +87,8 @@ cm_sun_dir={
 cm_quality={
 "type": "float",
 "value": 2.0
+}
+cm_wet={
+"type": "float",
+"value": 0.0
 }
