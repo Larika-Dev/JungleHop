@@ -52,7 +52,7 @@ func assign(rid: String) -> void:
 	room_id = rid
 	building_id = str(CityData.room(rid).get("buildingId", ""))
 	var life := get_node_or_null("/root/Life")
-	if life and life.get("money"):
+	if life and life.get("money") and get_node_or_null("/root/Property") == null:
 		life.money.add_bill("rent", WEEKLY_RENT, 7, "Rent: %s" % place_name())
 	home_changed.emit(room_id)
 
@@ -214,6 +214,11 @@ func _apply_household(nid: String) -> void:
 
 
 func _update_rent() -> void:
+	# The Property autoload (economy/) runs all rent through Bank bills when it exists.
+	var prop := get_node_or_null("/root/Property")
+	if prop and prop.has_method("update_household_rent"):
+		prop.update_household_rent()
+		return
 	var life := get_node_or_null("/root/Life")
 	if life == null or life.get("money") == null or room_id == "":
 		return

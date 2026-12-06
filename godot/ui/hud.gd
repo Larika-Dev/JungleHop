@@ -91,6 +91,9 @@ func _process(_d: float) -> void:
 		if m is Object and "cash" in m:
 			m = m.cash
 		_money.text = "$%s" % _commas(m) if (m is int or m is float) else str(m)
+		var bank := get_node_or_null("/root/Bank")
+		if bank and m is float:
+			_money.text = "Cash $%s   ·   Bank $%s" % [_commas(m), _commas(bank.checking())]
 	else:
 		_money.text = ""
 	if _player == null:

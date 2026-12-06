@@ -134,6 +134,25 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([s + Vector2(0, -16), s + Vector2(8, -4), s + Vector2(0, 4), s + Vector2(-8, -4)]), Color("#FFD27A"))
 			draw_string_outline(_font, s + Vector2(12, -6), "GPS: " + str(phone.waypoint_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
 			draw_string(_font, s + Vector2(12, -6), "GPS: " + str(phone.waypoint_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#FFD27A"))
+	# Markers from any node in group "map_markers" with get_map_markers() -> [{pos: Vector3, label,
+	# color, shape: circle|square|diamond, min_zoom}] (banks, ATMs, your homes, listings...).
+	for n in get_tree().get_nodes_in_group("map_markers"):
+		if not n.has_method("get_map_markers"):
+			continue
+		for m in n.get_map_markers():
+			if _zoom < float(m.get("min_zoom", 0.0)):
+				continue
+			var mp: Vector3 = m.pos
+			var s := _to_screen(Vector2(mp.x, mp.z))
+			var col: Color = m.get("color", Color.WHITE)
+			match str(m.get("shape", "circle")):
+				"square": draw_rect(Rect2(s - Vector2(5, 5), Vector2(10, 10)), col)
+				"diamond": draw_colored_polygon(PackedVector2Array([s + Vector2(0, -7), s + Vector2(7, 0), s + Vector2(0, 7), s + Vector2(-7, 0)]), col)
+				_: draw_circle(s, 5.0, col)
+			var txt := str(m.get("label", ""))
+			if txt != "":
+				draw_string_outline(_font, s + Vector2(9, 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color.BLACK)
+				draw_string(_font, s + Vector2(9, 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col.lightened(0.35))
 	# Other systems' map points (missions, events, police): nodes in group "map_overlay" with
 	# map_points() -> [{pos: Vector3, color: Color, label: String}].
 	for ov in get_tree().get_nodes_in_group("map_overlay"):

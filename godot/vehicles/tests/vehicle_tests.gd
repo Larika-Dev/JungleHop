@@ -76,7 +76,8 @@ func _ready() -> void:
 	await frames(5)
 	var car: Car = Vehicles.nodes.get(id)
 	check(car != null and car.global_position.distance_to(sites.delivery_spot("mount_motors").origin) < 1.0, "new car waits at the delivery spot")
-	check(Life.money.bills.has("veh_ins_" + id), "full-coverage premium billed weekly")
+	var bank_node := get_node_or_null("/root/Bank")
+	check(Life.money.bills.has("veh_ins_" + id) or (bank_node != null and bank_node.bills.has("veh_ins_" + id)), "full-coverage premium billed weekly")
 	await frames(60)
 
 	# Drive it away.

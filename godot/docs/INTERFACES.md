@@ -135,3 +135,11 @@ or stream independently in world space using CityData.
 - **Interactions** (`res://interact/interactions.gd`): context card on `Life.place_changed` (`context_for(place)`), TV screen (`open_tv`) on `watch_tv`/`watch_news_tv`, computer (`open_computer`) on `use_computer`/`browse_web`.
 - **Saving** (`GameState`): slots 1-5 plus autosave slot 0, `save_game(slot)`, `load_game(slot)`, `save_info(slot)`, `latest_slot()`, `delete_save(slot)`. Writes are atomic (tmp, verify, keep `.bak`), checksummed, versioned (`SAVE_VERSION` 2 with migration), and keep data of systems not loaded in this build. Autosave every 5 min, after sleep, on quit (not while wanted).
 - **Pause menu** (Esc): Map, Stats, Finances, Inventory, Vehicles, Properties, Jobs, Missions, People, Settings, Game. Sibling panels: `Bank.make_finances_panel()`, `Property.make_properties_panel()`, `Vehicles.make_garage_panel()`, `Missions.make_journal_control()`; fallbacks shown until they exist.
+
+## Economy — `Bank` and `Property` (`godot/economy/`)
+Banking (cash/checking/savings, debit card, bills on a 7-day cycle, direct deposit, loans, credit score,
+price tiers) and real estate (rent/buy apartments, condos, houses, luxury homes; garages; decorating).
+Full API: `godot/economy/INTERFACES.md`. Key calls: `Bank.charge(amount, memo, category, method)`,
+`Bank.credit(...)`, `Bank.direct_deposit(amount, payer, memo, stub)`, `Bank.add_recurring(...)`,
+`Property.listings()`, `Property.garages()`. Map markers: put a node in group `map_markers` with
+`get_map_markers()`.
