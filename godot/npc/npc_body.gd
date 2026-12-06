@@ -415,6 +415,8 @@ func animate(delta: float, speed: float) -> void:
 	if lod < 2:
 		_pose_fingers(grip + 0.08 * walk * (0.5 + 0.5 * sin(TAU * _phase)))
 	skeleton.set_bone_pose_rotation(NpcBodyMesh.B_HEAD, Quaternion(Vector3.UP, deg_to_rad(2.0 * sin(TAU * _phase) * walk + 6.0 * sin(_t * 0.31) * (1.0 - walk))))
+	if pose != "" or _pose_w > 0.0:
+		_apply_pose(delta)
 
 
 static func _bump(p: float, c: float, w: float) -> float:
@@ -431,6 +433,74 @@ static func _ankle_curve(p: float) -> float:
 			f = f * f * (3.0 - 2.0 * f)
 			return lerpf(K[i][1], K[i + 1][1], f)
 	return 0.0
+
+
+# --- held poses (CityLife ambient behaviour) ------------------------------------
+## "" (none), "sit", "talk", "wave", "cheer", "phone", "guitar", "listen".
+var pose := ""
+var _pose_w := 0.0
+var _pose_t := 0.0
+const SIT_SEAT_H := 0.47
+
+
+func set_pose(p: String) -> void:
+	if p != pose:
+		pose = p
+		_pose_t = 0.0
+
+
+func _pose_rot(bone: int, q: Quaternion) -> void:
+	var cur := skeleton.get_bone_pose_rotation(bone)
+	skeleton.set_bone_pose_rotation(bone, cur.slerp(q, _pose_w))
+
+
+func _apply_pose(delta: float) -> void:
+	var active := pose != "" and _speed < 0.15
+	_pose_w = move_toward(_pose_w, 1.0 if active else 0.0, delta * 2.5)
+	if _pose_w <= 0.0:
+		return
+	_pose_t += delta
+	var R := Vector3.RIGHT
+	match pose:
+		"sit":
+			for o in [0, 3]:
+				_pose_rot(NpcBodyMesh.B_THIGH_L + o, Quaternion(R, deg_to_rad(84.0 + (3.0 if o == 0 else -2.0))))
+				_pose_rot(NpcBodyMesh.B_SHIN_L + o, Quaternion(R, deg_to_rad(-88.0)))
+				_pose_rot(NpcBodyMesh.B_FOOT_L + o, Quaternion(R, deg_to_rad(4.0)))
+			for side in [0, 1]:
+				var o2 := 0 if side == 0 else 3
+				_pose_rot(NpcBodyMesh.B_UPPERARM_L + o2, Quaternion(R, deg_to_rad(18.0)) * _arm_down[side])
+				_pose_rot(NpcBodyMesh.B_FOREARM_L + o2, Quaternion(_forearm_axis[side], deg_to_rad(55.0)))
+			var rest := skeleton.get_bone_rest(NpcBodyMesh.B_PELVIS).origin
+			var hip_h := skeleton.get_bone_global_rest(NpcBodyMesh.B_PELVIS).origin.y
+			var drop := maxf(0.0, hip_h - SIT_SEAT_H)
+			var cur := skeleton.get_bone_pose_position(NpcBodyMesh.B_PELVIS)
+			skeleton.set_bone_pose_position(NpcBodyMesh.B_PELVIS, cur.lerp(rest + Vector3(0, -drop, 0.06), _pose_w))
+		"talk", "listen":
+			var g := 0.5 + 0.5 * sin(_pose_t * (2.3 if pose == "talk" else 0.6))
+			var amt := 1.0 if pose == "talk" else 0.25
+			_pose_rot(NpcBodyMesh.B_UPPERARM_R, Quaternion(R, deg_to_rad((10.0 + 14.0 * g) * amt)) * _arm_down[1])
+			_pose_rot(NpcBodyMesh.B_FOREARM_R, Quaternion(_forearm_axis[1], deg_to_rad(20.0 + 55.0 * g * amt)))
+			_pose_rot(NpcBodyMesh.B_HEAD, Quaternion(Vector3.UP, deg_to_rad(5.0 * sin(_pose_t * 0.8))) * Quaternion(R, deg_to_rad(-3.0 + 4.0 * sin(_pose_t * 1.7) * amt)))
+		"wave":
+			_pose_rot(NpcBodyMesh.B_UPPERARM_R, Quaternion(Vector3.FORWARD, deg_to_rad(-20.0)) * Quaternion(R, deg_to_rad(155.0)) * _arm_down[1])
+			_pose_rot(NpcBodyMesh.B_FOREARM_R, Quaternion(_forearm_axis[1], deg_to_rad(25.0 + 25.0 * sin(_pose_t * 9.0))))
+		"cheer":
+			var c := 0.5 + 0.5 * sin(_pose_t * 5.0)
+			for side in [0, 1]:
+				var o3 := 0 if side == 0 else 3
+				_pose_rot(NpcBodyMesh.B_UPPERARM_L + o3, Quaternion(R, deg_to_rad(150.0 + 20.0 * c)) * _arm_down[side])
+				_pose_rot(NpcBodyMesh.B_FOREARM_L + o3, Quaternion(_forearm_axis[side], deg_to_rad(15.0)))
+		"phone":
+			_pose_rot(NpcBodyMesh.B_UPPERARM_R, Quaternion(R, deg_to_rad(28.0)) * _arm_down[1])
+			_pose_rot(NpcBodyMesh.B_FOREARM_R, Quaternion(_forearm_axis[1], deg_to_rad(125.0)))
+			_pose_rot(NpcBodyMesh.B_HEAD, Quaternion(R, deg_to_rad(12.0)))
+		"guitar":
+			var strum := sin(_pose_t * 11.0)
+			_pose_rot(NpcBodyMesh.B_UPPERARM_L, Quaternion(R, deg_to_rad(40.0)) * _arm_down[0])
+			_pose_rot(NpcBodyMesh.B_FOREARM_L, Quaternion(_forearm_axis[0], deg_to_rad(95.0)))
+			_pose_rot(NpcBodyMesh.B_UPPERARM_R, Quaternion(R, deg_to_rad(22.0)) * _arm_down[1])
+			_pose_rot(NpcBodyMesh.B_FOREARM_R, Quaternion(_forearm_axis[1], deg_to_rad(70.0 + 12.0 * strum)))
 
 
 ## Called by the crime thread's Law autoload when this NPC witnesses a crime.

@@ -83,7 +83,8 @@ func add_widget(c: Control) -> void:
 
 func _process(_d: float) -> void:
 	_clock.text = GameClock.time_string()
-	_date.text = GameClock.date_string()
+	var cl := get_node_or_null("/root/CityLife")
+	_date.text = GameClock.date_string() + ("   " + cl.weather_string() if cl else "")
 	var life := get_node_or_null("/root/Life")
 	if life and "money" in life:
 		var m = life.money

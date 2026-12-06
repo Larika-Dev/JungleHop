@@ -81,6 +81,8 @@ func build(p: Dictionary) -> void:
 	_body = null
 	_height = clampf(float(p.get("height_cm", 175)) / 100.0, 1.4, 2.1)
 	if _build_detailed(p):
+		# New garment meshes start visible; keep the first-person camera out of the head.
+		set_first_person(_first_person)
 		return
 	var female: bool = p.get("sex", "male") == "female"
 	var bw := lerpf(0.85, 1.3, float(p.get("build", 0.5)))

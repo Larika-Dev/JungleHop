@@ -14,6 +14,7 @@ uniform int bld_count = 0;
 uniform float detail = 1.0;
 uniform float lift = 0.0;   // roads sit on the terrain: lift them a little so they never z-fight
 global uniform float cm_quality;
+global uniform float cm_wet;   // 0 dry .. 1 soaked (CityLife weather)
 
 void vertex() {
 	VERTEX += NORMAL * lift;
@@ -132,6 +133,10 @@ void fragment() {
 	}
 	// bump from the height field (h in meters of relief)
 	NORMAL = cm_bump(VERTEX, NORMAL, h * detail);
+	// Rain: darker, glossier ground; roads and pavers pool more than grass.
+	float wet = cm_wet * (lift > 0.0 ? 1.0 : 0.6);
+	col *= 1.0 - 0.22 * wet;
+	rough = mix(rough, 0.12, wet * 0.75);
 	ALBEDO = col;
 	ROUGHNESS = clamp(rough, 0.05, 1.0);
 	SPECULAR = spec;

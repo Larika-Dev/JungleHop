@@ -45,6 +45,7 @@ var _furn_live := {}      # index -> FurniturePiece
 var _timer := 0.0
 var _quality := -1
 var _box_shapes := {}
+var _hidden := {}         # Vector3i(cm) of hidden instance origins -> model (Vehicles swaps parked cars for real ones)
 
 
 func _ready() -> void:
@@ -99,6 +100,8 @@ func _build() -> void:
 		_place(model, props[model], info, keep, rs)
 	_build_poles(rs)
 	_index_furniture()
+	for k in _hidden.keys():
+		_apply_hidden(str(_hidden[k]), Vector3(k) / 100.0, true)
 
 
 ## Godot only builds LODs on import: run the same simplifier on code-built meshes.
@@ -169,6 +172,7 @@ func _place(model: String, list: Array, info: Dictionary, keep: float, rs: float
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF if _quality >= 2 else GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if info.shadow and (_quality >= 1 or info.range >= 200.0) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.set_meta("tinted", tinted)
+		mmi.set_meta("xfs", arr.map(func(a): return a[0]))   # kept: MultiMesh can't read back on every renderer
 		add_child(mmi)
 		_mmis.append(mmi)
 
@@ -311,12 +315,69 @@ func _stream_colliders(p: Vector3) -> void:
 			for e in _solid[k]:
 				var xf: Transform3D = e[0]
 				var size: Vector3 = e[1]
+				if _hidden.has(_pkey(xf.origin)):
+					continue
 				var shape := CollisionShape3D.new()
 				shape.shape = _box(size)
 				shape.transform = Transform3D(xf.basis.orthonormalized(), xf.origin + Vector3(0, size.y * 0.5, 0))
 				body.add_child(shape)
 			add_child(body)
 			_bodies[k] = body
+
+
+static func _pkey(p: Vector3) -> Vector3i:
+	return Vector3i(roundi(p.x * 100.0), roundi(p.y * 100.0), roundi(p.z * 100.0))
+
+
+## Hide (or show again) one prop instance, found by model and position within 0.3 m, with its
+## collider. Vehicles uses this to swap a parked-car prop for a real, drivable car. Returns found.
+func set_prop_hidden(model: String, pos: Vector3, hidden: bool) -> bool:
+	var exact := _apply_hidden(model, pos, hidden)
+	if exact == Vector3.INF:
+		return false
+	if hidden:
+		_hidden[_pkey(exact)] = model
+	else:
+		_hidden.erase(_pkey(exact))
+	var ck := Vector2i(floori(exact.x / 16.0), floori(exact.z / 16.0))
+	if _bodies.has(ck):
+		_bodies[ck].queue_free()
+		_bodies.erase(ck)
+	_timer = 0.0
+	return true
+
+
+func _apply_hidden(model: String, pos: Vector3, hidden: bool) -> Vector3:
+	var key := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
+	for m in _mmis:
+		if not (m is MultiMeshInstance3D) or String(m.name) != "%s_%d_%d" % [model, key.x, key.y]:
+			continue
+		var mm := (m as MultiMeshInstance3D).multimesh
+		var xfs: Array = m.get_meta("xfs", [])
+		for j in mini(mm.instance_count, xfs.size()):
+			var xf: Transform3D = xfs[j]
+			if Vector2(xf.origin.x - pos.x, xf.origin.z - pos.z).length() < 0.3:
+				if hidden:
+					mm.set_instance_transform(j, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.0001), xf.origin - Vector3.UP * 50.0))
+				else:
+					mm.set_instance_transform(j, xf)
+				return xf.origin
+	return Vector3.INF
+
+
+## Parked car props near a point: [{model, pos: Vector3, yaw, tint: Color}] (hidden ones skipped).
+func parked_cars_near(p: Vector3, radius: float) -> Array:
+	var out := []
+	for model in data.get("props", {}):
+		if not String(model).begins_with("car_"):
+			continue
+		for e in data.props[model]:
+			var q := Vector3(e[0], e[1], e[2])
+			if absf(q.x - p.x) > radius or absf(q.z - p.z) > radius or Vector2(q.x - p.x, q.z - p.z).length() > radius:
+				continue
+			out.append({"model": model, "pos": q, "yaw": float(e[3]), "variant": int(e[4]) if e.size() > 4 else 0,
+				"tint": _tint(model, int(e[4]) if e.size() > 4 else 0, 0.0), "hidden": _hidden.has(_pkey(q))})
+	return out
 
 
 func _box(size: Vector3) -> BoxShape3D:
