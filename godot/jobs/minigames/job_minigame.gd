@@ -27,10 +27,10 @@ var feedback_label: Label
 var body: Control
 var clock_out_button: Button
 
-const C_BG := Color(0.09, 0.1, 0.12, 0.96)
-const C_TEXT := Color(0.93, 0.93, 0.9)
-const C_GOOD := Color(0.45, 0.85, 0.5)
-const C_BAD := Color(0.95, 0.42, 0.35)
+const C_BG := Color(UiStyle.SURFACE, 0.97)
+const C_TEXT := UiStyle.TEXT
+const C_GOOD := UiStyle.GOOD
+const C_BAD := UiStyle.BAD
 
 
 func _ready() -> void:
@@ -85,28 +85,41 @@ func _build_frame() -> void:
 	header = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = C_BG
-	sb.content_margin_left = 16
-	sb.content_margin_right = 16
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
+	sb.content_margin_left = 28
+	sb.content_margin_right = 20
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
+	sb.border_color = UiStyle.GOLD
+	sb.border_width_bottom = 2
 	header.add_theme_stylebox_override("panel", sb)
 	v.add_child(header)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 24)
 	header.add_child(h)
+	var badge := UiStyle.section("On shift")
+	badge.add_theme_color_override("font_color", UiStyle.GOLD)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(badge)
 	title_label = Label.new()
-	title_label.add_theme_font_size_override("font_size", 20)
-	title_label.add_theme_color_override("font_color", C_TEXT)
+	title_label.theme_type_variation = "Strong"
+	title_label.add_theme_font_size_override("font_size", 19)
+	title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(title_label)
 	stats_label = Label.new()
 	stats_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stats_label.add_theme_color_override("font_color", Color(0.75, 0.78, 0.8))
+	stats_label.theme_type_variation = "Muted"
+	stats_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	stats_label.custom_minimum_size.x = 200
+	stats_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(stats_label)
 	feedback_label = Label.new()
+	feedback_label.add_theme_font_override("font", load(UiStyle.F_SEMIBOLD))
 	feedback_label.add_theme_font_size_override("font_size", 18)
+	feedback_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(feedback_label)
 	clock_out_button = Button.new()
-	clock_out_button.text = "Clock out (Esc)"
+	clock_out_button.theme_type_variation = "DangerButton"
+	clock_out_button.text = "Clock out   Esc"
 	clock_out_button.focus_mode = Control.FOCUS_NONE
 	clock_out_button.pressed.connect(clock_out)
 	h.add_child(clock_out_button)

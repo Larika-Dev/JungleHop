@@ -1137,22 +1137,26 @@ func _build_overlay() -> void:
 	_layer.add_child(root)
 	if has_node("/root/UI"):
 		root.theme = UI.theme
+	# Notifications stack bottom-right, newest at the bottom, growing upward.
 	_banner_box = VBoxContainer.new()
-	_banner_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_banner_box.position = Vector2(-430, 300)
-	_banner_box.custom_minimum_size = Vector2(400, 0)
+	UiStyle.anchor(_banner_box, Control.PRESET_BOTTOM_RIGHT, Vector2(-408, -36))
+	_banner_box.offset_right = -28
+	_banner_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_banner_box.alignment = BoxContainer.ALIGNMENT_END
 	_banner_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner_box.add_theme_constant_override("separation", 6)
+	_banner_box.add_theme_constant_override("separation", 8)
 	root.add_child(_banner_box)
 	_gps = Label.new()
-	_gps.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_gps.position = Vector2(-300, 24)
+	UiStyle.anchor(_gps, Control.PRESET_CENTER_TOP, Vector2(-300, 24))
 	_gps.custom_minimum_size = Vector2(600, 0)
 	_gps.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_gps.add_theme_font_size_override("font_size", 22)
-	_gps.add_theme_color_override("font_color", Color("#FFD27A"))
-	_gps.add_theme_color_override("font_outline_color", Color.BLACK)
-	_gps.add_theme_constant_override("outline_size", 6)
+	_gps.add_theme_font_override("font", load(UiStyle.F_SEMIBOLD))
+	_gps.add_theme_font_size_override("font_size", 20)
+	_gps.add_theme_color_override("font_color", UiStyle.GOLD)
+	var gsb := UiStyle.box(Color(UiStyle.BG, 0.72), 18, 8, Color(UiStyle.GOLD, 0.35))
+	gsb.content_margin_left = 18
+	gsb.content_margin_right = 18
+	_gps.add_theme_stylebox_override("normal", gsb)
 	_gps.visible = false
 	root.add_child(_gps)
 
@@ -1160,31 +1164,64 @@ func _build_overlay() -> void:
 func _show_banner(n: Dictionary) -> void:
 	if _banner_box == null or not GameState.in_game:
 		return
+	# The same alert twice in a row (wanted level re-announced, etc.) shows once.
+	var key := "%s|%s|%s" % [str(n.app), str(n.title), str(n.body)]
+	for ch in _banner_box.get_children():
+		if ch.get_meta("key", "") == key and is_instance_valid(ch) and not ch.is_queued_for_deletion():
+			return
+	# A phone-style notification card: app badge + name, title, one or two lines of body.
 	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.1, 0.14, 0.92)
-	sb.set_corner_radius_all(14)
-	sb.set_content_margin_all(12)
-	sb.border_color = PhoneApps.app_color(str(n.app))
-	sb.border_width_left = 5
+	pc.set_meta("key", key)
+	var sb := UiStyle.box(Color(UiStyle.SURFACE, 0.94), 14, 12, UiStyle.LINE_STRONG)
+	sb.content_margin_left = 14
+	sb.shadow_color = Color(0, 0, 0, 0.35)
+	sb.shadow_size = 10
 	pc.add_theme_stylebox_override("panel", sb)
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	pc.add_child(row)
+	var badge := Panel.new()
+	badge.custom_minimum_size = Vector2(30, 30)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	badge.add_theme_stylebox_override("panel", UiStyle.box(PhoneApps.app_color(str(n.app)), 8, 0))
+	row.add_child(badge)
+	for a in PhoneApps.APPS:
+		if str(a[0]) == str(n.app):
+			var gl := Label.new()
+			gl.text = str(a[3])
+			gl.set_anchors_preset(Control.PRESET_FULL_RECT)
+			gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			gl.add_theme_font_size_override("font_size", 16)
+			gl.add_theme_color_override("font_color", Color.WHITE)
+			badge.add_child(gl)
+			break
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 0)
-	pc.add_child(v)
+	v.add_theme_constant_override("separation", 1)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(v)
+	var app := Label.new()
+	app.text = PhoneApps.app_name(str(n.app))
+	app.uppercase = true
+	app.theme_type_variation = "Caption"
+	v.add_child(app)
 	var t := Label.new()
-	t.text = "%s  ·  %s" % [PhoneApps.app_name(str(n.app)).to_upper(), str(n.title)]
-	t.add_theme_font_size_override("font_size", 17)
-	t.add_theme_color_override("font_color", PhoneApps.app_color(str(n.app)).lightened(0.3))
+	t.text = str(n.title)
+	t.theme_type_variation = "Strong"
+	t.add_theme_font_size_override("font_size", 16)
 	v.add_child(t)
 	if str(n.body) != "":
 		var b := Label.new()
 		b.text = str(n.body)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_font_size_override("font_size", 18)
+		b.theme_type_variation = "Muted"
+		b.custom_minimum_size.x = 300
 		v.add_child(b)
 	_banner_box.add_child(pc)
-	while _banner_box.get_child_count() > 4:
+	pc.modulate.a = 0.0
+	pc.create_tween().tween_property(pc, "modulate:a", 1.0, 0.2)
+	while _banner_box.get_child_count() > 3:
 		var old := _banner_box.get_child(0)
 		_banner_box.remove_child(old)
 		old.queue_free()
@@ -1198,21 +1235,23 @@ func _show_incoming(call: Dictionary) -> void:
 	if _banner_box == null:
 		return
 	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.1, 0.28, 0.16, 0.95)
-	sb.set_corner_radius_all(16)
-	sb.set_content_margin_all(14)
+	var sb := UiStyle.box(Color(UiStyle.SURFACE, 0.96), 14, 16, Color(UiStyle.GOOD, 0.6), 2)
 	pc.add_theme_stylebox_override("panel", sb)
 	var v := VBoxContainer.new()
 	pc.add_child(v)
+	var cap := UiStyle.section("Incoming call")
+	cap.add_theme_color_override("font_color", UiStyle.GOOD)
+	v.add_child(cap)
 	var l := Label.new()
-	l.text = "Incoming call\n%s" % str(call.name)
-	l.add_theme_font_size_override("font_size", 22)
+	l.text = str(call.name)
+	l.theme_type_variation = "HeaderMedium"
+	l.add_theme_font_size_override("font_size", 34)
 	v.add_child(l)
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	var a := Button.new()
-	a.text = "Answer (P)"
+	a.text = "Answer  P"
+	a.theme_type_variation = "PrimaryButton"
 	a.pressed.connect(func(): pc.queue_free(); answer_incoming())
 	h.add_child(a)
 	var d := Button.new()

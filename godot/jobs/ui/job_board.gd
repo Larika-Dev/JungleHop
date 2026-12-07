@@ -24,8 +24,8 @@ func with_career() -> Control:
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_CENTER)
 	custom_minimum_size = Vector2(1040, 720)
+	UiStyle.anchor(self, Control.PRESET_CENTER, -custom_minimum_size * 0.5)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	add_child(v)
@@ -64,7 +64,6 @@ func _ready() -> void:
 	close.text = "Close"
 	close.pressed.connect(on_back)
 	v.add_child(close)
-	position = -custom_minimum_size * 0.5
 	refresh()
 	close.grab_focus()
 

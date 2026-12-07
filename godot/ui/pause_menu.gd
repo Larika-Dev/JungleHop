@@ -15,39 +15,81 @@ var _status: Label
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	offset_left = 40
-	offset_top = 30
-	offset_right = -40
-	offset_bottom = -30
-	var v := UiKit.vbox(10)
+	offset_left = 48
+	offset_top = 36
+	offset_right = -48
+	offset_bottom = -36
+	add_theme_stylebox_override("panel", UiStyle.panel_box(28))
+	var v := UiKit.vbox(14)
 	add_child(v)
-	var head := UiKit.hbox(16)
+	# Header: who/when on the left, money and Resume on the right. Every label here is
+	# single-line (no autowrap) so the row can never collapse.
+	var head := UiKit.hbox(18)
 	v.add_child(head)
-	head.add_child(UiKit.header("Paused", "HeaderMedium"))
+	var title := UiKit.header("Paused", "HeaderMedium")
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(title)
+	var vs := VSeparator.new()
+	head.add_child(vs)
 	var who := UiKit.vbox(0)
-	who.add_child(UiKit.label(str(GameState.player_profile.get("name", "")), 22))
-	who.add_child(UiKit.label("%s  ·  %s" % [GameClock.date_string(), GameClock.time_string()], 18, UiKit.MUTED))
+	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var nm := UiStyle.label(str(GameState.player_profile.get("name", "")), 20)
+	nm.theme_type_variation = "Strong"
+	who.add_child(nm)
+	var when := UiStyle.label("%s  ·  %s" % [GameClock.date_string(), GameClock.time_string()])
+	when.theme_type_variation = "Muted"
+	who.add_child(when)
 	head.add_child(who)
 	head.add_child(UiKit.spacer())
 	var life := get_node_or_null("/root/Life")
 	if life:
-		head.add_child(UiKit.label("Cash %s   Bank %s" % [UiKit.money(life.money.cash), UiKit.money(life.money.bank)], 22, UiKit.GREEN))
-	var resume := UiKit.button("Resume (Esc)", func(): UI.close_panel(self))
+		head.add_child(_chip("Cash", UiKit.money(life.money.cash)))
+		var bank := get_node_or_null("/root/Bank")
+		var bal: float = bank.checking() if bank and bank.has_method("checking") else float(life.money.bank)
+		head.add_child(_chip("Bank", UiKit.money(bal)))
+	var resume := UiKit.button("Resume   Esc", func(): UI.close_panel(self))
+	resume.theme_type_variation = "PrimaryButton"
+	resume.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(resume)
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tabs.clip_tabs = false
 	v.add_child(_tabs)
 	for t in TABS:
 		var holder := MarginContainer.new()
 		holder.name = t
 		_tabs.add_child(holder)
 	_tabs.tab_changed.connect(_fill)
-	_status = UiKit.label("", 18, UiKit.GOLD)
-	v.add_child(_status)
+	var foot := UiKit.hbox(12)
+	_status = UiStyle.label("", 0, UiStyle.GOLD)
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(_status)
+	var hint := UiStyle.label("[  ]  switch tabs     Esc  resume")
+	hint.theme_type_variation = "Caption"
+	foot.add_child(hint)
+	v.add_child(foot)
 	var idx := TABS.find(start_tab)
 	_tabs.current_tab = idx if idx >= 0 else 1
 	_fill(_tabs.current_tab)
 	resume.grab_focus()
+
+
+## A small labelled value ("CASH  $1,003.56") in a card.
+func _chip(k: String, val: String) -> Control:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.SURFACE_2, UiStyle.RADIUS_SM, 10, UiStyle.LINE))
+	pc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var h := UiKit.hbox(10)
+	var kl := UiStyle.label(k.to_upper())
+	kl.theme_type_variation = "HeaderSmall"
+	kl.add_theme_color_override("font_color", UiStyle.TEXT_FAINT)
+	kl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(kl)
+	var vl := UiStyle.label(val)
+	vl.theme_type_variation = "Money"
+	h.add_child(vl)
+	pc.add_child(h)
+	return pc
 
 
 func on_back() -> void:
@@ -82,6 +124,24 @@ func _fill(i: int) -> void:
 		c.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		holder.add_child(c)
+		_embed(c)
+
+
+## Panels borrowed from other systems (finances, homes, garage, journal) are built to stand
+## alone: drop their own frame and Close button so they sit flush inside this tab.
+func _embed(c: Control) -> void:
+	if c is PanelContainer:
+		c.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	c.custom_minimum_size = Vector2.ZERO
+	c.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	c.offset_left = 0
+	c.offset_top = 0
+	c.grow_horizontal = Control.GROW_DIRECTION_END
+	c.grow_vertical = Control.GROW_DIRECTION_END
+	for b in c.find_children("*", "Button", true, false):
+		var t: String = (b as Button).text
+		if t.begins_with("Close") or t.begins_with("Leave") or t == "Done":
+			(b as Button).visible = false
 
 
 func _sys(n: String) -> Node:
@@ -114,7 +174,7 @@ func _stats() -> Control:
 	var life := _sys("Life")
 	if life == null:
 		return _missing("No life stats in this build.")
-	var grid := UiKit.hbox(30)
+	var grid := UiKit.hbox(16)
 	# Column 1: you and your needs
 	var a := UiKit.vbox(6)
 	var p: Dictionary = GameState.player_profile
@@ -130,6 +190,7 @@ func _stats() -> Control:
 		var st: Array = inv.status_lines()
 		if not st.is_empty():
 			a.add_child(UiKit.label(", ".join(st), 17, UiKit.RED))
+	a.add_child(HSeparator.new())
 	a.add_child(UiKit.header("Needs  ·  mood: %s" % life.needs.mood_label()))
 	for n in life.needs.ids():
 		var row := UiKit.hbox(8)
@@ -140,7 +201,7 @@ func _stats() -> Control:
 		row.add_child(UiKit.bar(val, 100.0, UiKit.GREEN if val > 50.0 else (UiKit.GOLD if val > 25.0 else UiKit.RED), 220))
 		row.add_child(UiKit.label("%d" % int(val), 16, UiKit.MUTED))
 		a.add_child(row)
-	grid.add_child(a)
+	grid.add_child(_col(a))
 	# Column 2: skills
 	var b := UiKit.vbox(6)
 	b.add_child(UiKit.header("Skills"))
@@ -154,7 +215,7 @@ func _stats() -> Control:
 		row.add_child(UiKit.bar(lvl, 10.0, Color("#80B4D9"), 160))
 		row.add_child(UiKit.label("%d" % lvl, 16, UiKit.MUTED))
 		b.add_child(row)
-	grid.add_child(b)
+	grid.add_child(_col(b))
 	# Column 3: standing, record, school, totals
 	var c := UiKit.vbox(6)
 	c.add_child(UiKit.header("Life so far"))
@@ -184,8 +245,18 @@ func _stats() -> Control:
 	lines.append("Played %dh %02dm" % [pt / 3600, (pt / 60) % 60])
 	for l in lines:
 		c.add_child(UiKit.label(str(l), 17))
-	grid.add_child(c)
+	grid.add_child(_col(c))
 	return UiKit.scroll(grid)
+
+
+## A stats column: a card that shares the row width evenly.
+func _col(c: Control) -> Control:
+	var pc := PanelContainer.new()
+	pc.theme_type_variation = "Card"
+	pc.add_theme_stylebox_override("panel", UiStyle.card_box(20))
+	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pc.add_child(c)
+	return pc
 
 
 func _finances() -> Control:
@@ -244,8 +315,8 @@ func _inventory() -> Control:
 		return _missing("No inventory in this build.")
 	var p: Control = load("res://inventory/ui/inventory_panel.gd").new()
 	p.embedded = true
-	var flat := StyleBoxEmpty.new()
-	p.add_theme_stylebox_override("panel", flat)
+	p.theme_type_variation = "Flat"
+	p.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	return p
 
 
@@ -304,7 +375,7 @@ func _jobs() -> Control:
 			bits.append("next shift " + str(js.next_shift_text(jid)))
 		var e: Dictionary = js.employment[jid] if js.employment[jid] is Dictionary else {}
 		if e.has("strikes"):
-			bits.append("strikes %d/%d" % [int(e.strikes), int(js.strikes_to_fire)])
+			bits.append("strikes %d/%d" % [(e.strikes as Array).size() if e.strikes is Array else int(e.strikes), int(js.strikes_to_fire)])
 		if e.has("rating"):
 			bits.append("rating %.0f%%" % (float(e.rating) * 100.0 if float(e.rating) <= 1.0 else float(e.rating)))
 		if js.has_method("promotion_gap"):

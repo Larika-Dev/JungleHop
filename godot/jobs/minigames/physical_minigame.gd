@@ -41,34 +41,62 @@ func _build_body(parent: Control) -> void:
 	world_root = Node3D.new()
 	viewport.add_child(world_root)
 	var env := WorldEnvironment.new()
+	# Warm "back of house" studio: soft gradient backdrop, sky ambient, key + cool fill, SSAO
+	# so objects sit on the counter instead of floating.
 	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.16, 0.15, 0.14)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.85, 0.82, 0.78)
-	e.ambient_light_energy = 0.45
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	var sky := Sky.new()
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color("#5A5048")
+	sm.sky_horizon_color = Color("#8A7A68")
+	sm.ground_horizon_color = Color("#6A5C4E")
+	sm.ground_bottom_color = Color("#2A241E")
+	sm.sun_angle_max = 0.0
+	sky.sky_material = sm
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_energy = 1.6
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_exposure = 1.1
+	e.ssao_enabled = true
+	e.ssao_radius = 0.3
+	e.ssao_intensity = 1.6
+	e.glow_enabled = true
+	e.glow_intensity = 0.25
 	env.environment = e
 	world_root.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -30, 0)
-	sun.light_energy = 0.9
-	sun.light_color = Color(1.0, 0.94, 0.85)  # toward INTERIOR_WARM
+	sun.light_energy = 1.25
+	sun.light_color = Color("#FFD9A0")  # INTERIOR_WARM
 	sun.shadow_enabled = true
+	sun.shadow_blur = 2.0
 	world_root.add_child(sun)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-25, 150, 0)
+	fill.light_energy = 0.35
+	fill.light_color = Color("#BFD6F0")
+	world_root.add_child(fill)
 	camera = Camera3D.new()
 	camera.fov = 50
 	world_root.add_child(camera)
 	set_camera(Vector3(0, 1.1, 0.95), Vector3(0, 0, -0.05))
+	var hc := CenterContainer.new()
+	hc.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	hc.offset_top = -84
+	hc.offset_bottom = -28
+	hc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(hc)
 	hint_label = Label.new()
-	hint_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	hint_label.offset_top = -64
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint_label.add_theme_font_size_override("font_size", 20)
+	hint_label.add_theme_font_override("font", load(UiStyle.F_MEDIUM))
+	hint_label.add_theme_font_size_override("font_size", 19)
 	hint_label.add_theme_color_override("font_color", C_TEXT)
-	hint_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	hint_label.add_theme_constant_override("outline_size", 6)
-	parent.add_child(hint_label)
+	var hsb := UiStyle.box(Color(UiStyle.BG, 0.75), 20, 10, Color(1, 1, 1, 0.1))
+	hsb.content_margin_left = 22
+	hsb.content_margin_right = 22
+	hint_label.add_theme_stylebox_override("normal", hsb)
+	hc.add_child(hint_label)
 
 
 func set_camera(pos: Vector3, look_at_pos: Vector3) -> void:
@@ -125,7 +153,9 @@ func add_label(text: String, pos: Vector3, size := 0.035, parent: Node3D = null,
 	l.text = text
 	l.pixel_size = size / 32.0
 	l.font_size = 32
-	l.outline_size = 8
+	l.font = load(UiStyle.F_SEMIBOLD)
+	l.outline_size = 10
+	l.outline_modulate = Color(0, 0, 0, 0.75)
 	l.modulate = color
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.position = pos

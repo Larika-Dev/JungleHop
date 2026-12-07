@@ -10,20 +10,20 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(1100, 700)
 	if get_parent() and get_parent().get_class() == "Control" and get_parent().name.begins_with("@"):
 		pass
-	set_anchors_preset(Control.PRESET_CENTER)
-	position = Vector2(-550, -350)
+	UiStyle.anchor(self, Control.PRESET_CENTER, Vector2(-550, -350))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	add_child(v)
 	var head := HBoxContainer.new()
 	v.add_child(head)
 	var title := Label.new()
-	title.text = "MISSIONS"
-	title.theme_type_variation = "HeaderLarge"
+	title.text = "Missions"
+	title.theme_type_variation = "HeaderMedium"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	var close := Button.new()
-	close.text = "Close (Esc)"
+	close.text = "Close  Esc"
+	close.theme_type_variation = "GhostButton"
 	close.pressed.connect(func(): UI.close_panel(self))
 	head.add_child(close)
 	_tabs = TabContainer.new()
@@ -61,32 +61,45 @@ func _page(name: String, rows: Array) -> Control:
 
 func _card(title: String, kind: String, body: String, buttons: Array) -> Control:
 	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0, 0, 0, 0.25)
 	var mk: Script = load("res://missions/marker.gd")
-	sb.border_color = mk.COLORS.get(kind, Color.WHITE)
-	sb.border_width_left = 5
-	sb.set_content_margin_all(12)
+	var kc: Color = mk.COLORS.get(kind, UiStyle.ACCENT)
+	var sb := UiStyle.stripe_box(kc, UiStyle.SURFACE_2, 16)
+	sb.set_corner_radius_all(UiStyle.RADIUS_SM + 2)
 	pc.add_theme_stylebox_override("panel", sb)
 	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 18)
 	pc.add_child(h)
 	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
+	var k := Label.new()
+	k.text = _kind_name(kind)
+	k.uppercase = true
+	k.theme_type_variation = "HeaderSmall"
+	k.add_theme_color_override("font_color", kc)
+	v.add_child(k)
 	var t := Label.new()
-	t.text = "%s   ·   %s" % [title, _kind_name(kind)]
-	t.add_theme_color_override("font_color", sb.border_color)
+	t.text = title
+	t.theme_type_variation = "Strong"
+	t.add_theme_font_size_override("font_size", 20)
 	v.add_child(t)
 	var b := Label.new()
 	b.text = body
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.add_theme_font_size_override("font_size", 18)
+	b.theme_type_variation = "Muted"
+	b.add_theme_font_size_override("font_size", 16)
 	v.add_child(b)
 	var bv := VBoxContainer.new()
+	bv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(bv)
-	for bt in buttons:
+	for i in buttons.size():
+		var bt: Array = buttons[i]
 		var btn := Button.new()
 		btn.text = bt[0]
+		btn.custom_minimum_size.x = 150
+		if i == 0:
+			btn.theme_type_variation = "PrimaryButton"
 		btn.pressed.connect(bt[1])
 		bv.add_child(btn)
 	return pc

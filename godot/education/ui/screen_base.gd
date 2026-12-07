@@ -34,7 +34,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var bg := ColorRect.new()
-	bg.color = Color(PALETTE.SHUTTER_BLACK, 0.85)
+	bg.color = Color(UiStyle.BG, 0.82)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var margin := MarginContainer.new()
@@ -43,23 +43,21 @@ func _ready() -> void:
 		margin.add_theme_constant_override("margin_" + side, 48)
 	add_child(margin)
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = PALETTE.ONSU_NAVY
-	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(24)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", UiStyle.panel_box(28))
 	margin.add_child(panel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 12)
 	panel.add_child(col)
+	var kick := UiStyle.section("Old North State University")
+	col.add_child(kick)
 	title_label = Label.new()
-	title_label.add_theme_font_size_override("font_size", 30)
-	title_label.add_theme_color_override("font_color", PALETTE.ONSU_WHITE)
+	title_label.theme_type_variation = "HeaderMedium"
 	col.add_child(title_label)
 	sub_label = Label.new()
-	sub_label.add_theme_color_override("font_color", PALETTE.HEAVEN_BLUE)
+	sub_label.theme_type_variation = "Muted"
 	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(sub_label)
+	col.add_child(HSeparator.new())
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -80,7 +78,7 @@ func clear_body() -> void:
 		footer.remove_child(c)
 		c.queue_free()
 
-func add_text(text: String, size: int = 18, color: Color = PALETTE.TRIM_WHITE) -> Label:
+func add_text(text: String, size: int = 18, color: Color = UiStyle.TEXT) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -95,18 +93,17 @@ func make_button(text: String, cb: Callable, enabled: bool = true, tint: Color =
 	b.disabled = not enabled
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(0, 44)
-	b.add_theme_font_size_override("font_size", 18)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = tint if tint.a > 0.0 else Color(PALETTE.ONSU_WHITE, 0.08)
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(10)
-	sb.border_color = accent
-	sb.border_width_left = 4
+	b.add_theme_font_size_override("font_size", 17)
+	var sb := UiStyle.stripe_box(accent, tint if tint.a > 0.0 else UiStyle.SURFACE_2, 12)
+	sb.set_corner_radius_all(UiStyle.RADIUS_SM)
 	b.add_theme_stylebox_override("normal", sb)
-	var hover := sb.duplicate()
-	hover.bg_color = Color(accent, 0.35)
+	var hover: StyleBoxFlat = sb.duplicate()
+	hover.bg_color = UiStyle.SURFACE_3
 	b.add_theme_stylebox_override("hover", hover)
-	b.add_theme_stylebox_override("focus", hover)
+	var dis: StyleBoxFlat = sb.duplicate()
+	dis.bg_color = Color(UiStyle.SURFACE_2, 0.5)
+	dis.border_color = Color(accent, 0.35)
+	b.add_theme_stylebox_override("disabled", dis)
 	b.pressed.connect(cb)
 	return b
 
@@ -119,6 +116,9 @@ func add_footer(text: String, cb: Callable) -> Button:
 	var b := make_button(text, cb)
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.custom_minimum_size = Vector2(160, 44)
+	b.theme_type_variation = "PrimaryButton" if footer.get_child_count() == 0 else "Button"
+	for st in ["normal", "hover", "focus", "disabled"]:
+		b.remove_theme_stylebox_override(st)
 	footer.add_child(b)
 	return b
 

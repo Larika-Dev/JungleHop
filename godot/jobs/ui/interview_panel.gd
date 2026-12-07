@@ -21,9 +21,8 @@ func _js() -> Node:
 
 func _ready() -> void:
 	var js := _js()
-	set_anchors_preset(Control.PRESET_CENTER)
 	custom_minimum_size = Vector2(880, 520)
-	position = -custom_minimum_size * 0.5
+	UiStyle.anchor(self, Control.PRESET_CENTER, -custom_minimum_size * 0.5)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	add_child(v)

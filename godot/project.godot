@@ -98,3 +98,8 @@ cm_wet={
 "type": "float",
 "value": 0.0
 }
+
+[gui]
+
+theme/custom="res://ui/theme/cathedral_theme.tres"
+theme/custom_font="res://assets/fonts/Inter-Regular.ttf"

@@ -3,10 +3,10 @@ extends RefCounted
 ## Small builders shared by the inventory, shop, phone and pause screens so they
 ## all keep the beta's navy/heaven-blue look (UI.theme).
 
-const GREEN := Color("#9BD08A")
-const RED := Color("#E07A6A")
-const MUTED := Color(0.95, 0.94, 0.91, 0.6)
-const GOLD := Color("#E8B923")
+const GREEN := UiStyle.GOOD
+const RED := UiStyle.BAD
+const MUTED := UiStyle.TEXT_DIM
+const GOLD := UiStyle.GOLD
 
 
 static func label(text: String, size: int = 0, color: Color = Color(0, 0, 0, 0)) -> Label:
@@ -16,7 +16,12 @@ static func label(text: String, size: int = 0, color: Color = Color(0, 0, 0, 0))
 		l.add_theme_font_size_override("font_size", size)
 	if color.a > 0.0:
 		l.add_theme_color_override("font_color", color)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Only long text wraps. A wrapping Label reports almost no minimum width, so inside an
+	# HBox it collapses to one letter per line (the old pause-menu header bug).
+	if text.length() > 56:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.custom_minimum_size.x = 240
 	return l
 
 
@@ -24,6 +29,8 @@ static func header(text: String, variation: String = "HeaderSmall") -> Label:
 	var l := Label.new()
 	l.text = text
 	l.theme_type_variation = variation
+	if variation == "HeaderSmall":
+		l.uppercase = true
 	return l
 
 
@@ -68,29 +75,24 @@ static func scroll(child: Control, min_size: Vector2 = Vector2.ZERO) -> ScrollCo
 ## A soft card behind a row (lists of items, contacts, messages).
 static func card(child: Control, tint: Color = Color(1, 1, 1, 0.05)) -> PanelContainer:
 	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = tint
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(10)
-	pc.add_theme_stylebox_override("panel", sb)
+	pc.theme_type_variation = "Card"
+	if tint != Color(1, 1, 1, 0.05):
+		var sb := UiStyle.card_box()
+		sb.bg_color = UiStyle.SURFACE_2.lerp(Color(tint, 1.0), clampf(tint.a * 2.0, 0.0, 0.6))
+		pc.add_theme_stylebox_override("panel", sb)
 	pc.add_child(child)
 	return pc
 
 
-static func bar(value: float, max_value: float = 100.0, color: Color = Color("#80B4D9"), width: float = 160.0) -> ProgressBar:
+static func bar(value: float, max_value: float = 100.0, color: Color = UiStyle.ACCENT, width: float = 160.0) -> ProgressBar:
 	var p := ProgressBar.new()
 	p.max_value = max_value
 	p.value = value
 	p.show_percentage = false
-	p.custom_minimum_size = Vector2(width, 14)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	fill.set_corner_radius_all(3)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0, 0, 0, 0.35)
-	bg.set_corner_radius_all(3)
+	p.custom_minimum_size = Vector2(width, 8)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var fill := UiStyle.box(color, 4, 0)
 	p.add_theme_stylebox_override("fill", fill)
-	p.add_theme_stylebox_override("background", bg)
 	return p
 
 

@@ -22,9 +22,8 @@ func _ready() -> void:
 	if js == null:
 		return
 	var j: Dictionary = js.get_job(job_id)
-	set_anchors_preset(Control.PRESET_CENTER)
 	custom_minimum_size = Vector2(760, 560)
-	position = -custom_minimum_size * 0.5
+	UiStyle.anchor(self, Control.PRESET_CENTER, -custom_minimum_size * 0.5)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	add_child(v)

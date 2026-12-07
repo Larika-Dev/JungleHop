@@ -67,14 +67,16 @@ static func _row_button(text: String, sub: String, cb: Callable, badge: int = 0)
 	b.text = text + ("   (%d)" % badge if badge > 0 else "") + ("\n" + sub if sub != "" else "")
 	b.pressed.connect(cb)
 	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 18)
+	b.add_theme_font_size_override("font_size", 17)
+	b.add_theme_constant_override("line_spacing", 4)
 	return b
 
 
 # ------------------------------------------------------------------------ home
 static func _home(ui) -> void:
 	var s := _s(ui)
-	var clock := UiKit.header(Phone.time_text(GameClock.total_minutes), "HeaderMedium")
+	var clock := UiKit.header(Phone.time_text(GameClock.total_minutes), "HeaderLarge")
+	clock.add_theme_font_size_override("font_size", 84)
 	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	s.add_child(clock)
 	var date := UiKit.label(GameClock.date_string(), 17, UiKit.MUTED)
@@ -94,12 +96,16 @@ static func _home(ui) -> void:
 			continue
 		var cell := UiKit.vbox(2)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(78, 70)
+		b.custom_minimum_size = Vector2(76, 76)
 		b.text = str(a[3])
 		b.add_theme_font_size_override("font_size", 30)
+		b.add_theme_color_override("font_color", Color.WHITE)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(a[2])
-		sb.set_corner_radius_all(18)
+		sb.set_corner_radius_all(22)
+		sb.anti_aliasing = true
+		sb.border_color = Color(1, 1, 1, 0.18)
+		sb.border_width_top = 1
 		var hov := sb.duplicate()
 		hov.bg_color = Color(a[2]).lightened(0.2)
 		b.add_theme_stylebox_override("normal", sb)
