@@ -296,16 +296,23 @@ func _build_dealer(root: Node3D, s: Dictionary) -> void:
 	label(root, "New cars  ·  Financing  ·  Trade-ins at Columbia Auto Exchange", Vector3(0, 3.0, -0.9), 0.006, Color("#142B4E"), 0.0, 0)
 	for x in [-9.0, 0.0, 9.0]:
 		for z in [-12.5, -5.5]:
-			lamp(root, Vector3(x, h - 0.6, z), Color("#F2F6FF"), 1.2, 11.0)
+			lamp(root, Vector3(x, h - 0.6, z), Color("#F2F6FF"), 0.9, 11.0)
 			box(root, Vector3(2.4, 0.04, 0.6), Vector3(x, h - 0.05, z), _emissive(Color("#F2F6FF")), false)
+	# Brand feature wall behind the display floor (navy panel, lit lettering) and a darker
+	# plinth band, so the white box reads as a designed showroom.
+	box(root, Vector3(12.0, 4.2, 0.08), Vector3(-2.5, 2.5, -16.55), _mat("ONSU_NAVY", Color("#142B4E"), 0.55), false)
+	box(root, Vector3(12.0, 0.06, 0.1), Vector3(-2.5, 4.62, -16.5), _emissive(Color("#80B4D9")), false)
+	label(root, "MOUNT MOTORS", Vector3(-2.5, 3.2, -16.48), 0.016, Color("#F3F0E8"), 0.0, 0)
+	label(root, "DRIVE SOMETHING NEW", Vector3(-2.5, 2.3, -16.48), 0.006, Color("#80B4D9"), 0.0, 0)
+	box(root, Vector3(28.0, 0.3, 0.06), Vector3(0, 0.21, -16.55), _mat("SHUTTER_BLACK", Color("#1E1F1F"), 0.6), false)
 	# Sales desk and salesperson at the back.
 	box(root, Vector3(4.0, 1.05, 0.9), Vector3(9.0, 0.55, -14.6), _mat("WALNUT_DARK", Color("#4F3524"), 0.5))
 	box(root, Vector3(0.6, 0.4, 0.05), Vector3(9.0, 1.3, -14.8), dark, false)
 	_person(root, Vector3(9.0, 0.06, -15.6), 0.0, 101)
-	label(root, "SALES", Vector3(9.0, 3.2, -16.7), 0.008, Color("#142B4E"), 0.0, 0)
+	label(root, "SALES", Vector3(9.0, 3.2, -16.5), 0.008, Color("#142B4E"), 0.0, 0)
 	spot(root, Vector3(9.0, 1.0, -14.0), Vector3(4.2, 2.0, 1.4), "Dana, sales", _dealer_desk_actions, _dealer_desk_do)
 	box(root, Vector3(3.0, 1.05, 0.9), Vector3(-10.0, 0.55, -14.6), _mat("WALNUT_DARK", Color("#4F3524"), 0.5))
-	label(root, "FINANCE", Vector3(-10.0, 3.2, -16.7), 0.008, Color("#142B4E"), 0.0, 0)
+	label(root, "FINANCE", Vector3(-10.0, 3.2, -16.5), 0.008, Color("#142B4E"), 0.0, 0)
 	# Five display cars on turntables inside, eight on the lot outside.
 	var show := ["lumiere_vela", "arden_regent", "vance_summit", "corva_stallion", "bolt_ion"]
 	var spots := [Vector3(-9.5, 0, -6.5), Vector3(-3.0, 0, -11.0), Vector3(3.5, 0, -6.0), Vector3(-9.5, 0, -12.6), Vector3(3.0, 0, -12.8)]
@@ -320,6 +327,15 @@ func _build_dealer(root: Node3D, s: Dictionary) -> void:
 		tt.material_override = _mat("turntable", Color(0.2, 0.21, 0.23), 0.3, 0.4)
 		tt.position = spots[i] + Vector3(0, 0.06, 0)
 		root.add_child(tt)
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 2.98
+		tm.outer_radius = 3.04
+		tm.rings = 48
+		ring.mesh = tm
+		ring.material_override = _emissive(Color("#80B4D9"))
+		ring.position = spots[i] + Vector3(0, 0.12, 0)
+		root.add_child(ring)
 		_display_car(root, show[i], cols[i], spots[i] + Vector3(0, 0.12, 0), 0.6 + i * 0.9, "mount_motors", true)
 	var lot := ["pellham_dot", "pellham_strand", "arden_civis", "vance_tern", "vance_ridgeback", "haw_tradesman", "haw_mule", "corva_sprint", "lumiere_aria"]
 	var lc := ["Sunburst Yellow", "Sage", "Silver", "Forest Green", "Navy", "Brick Red", "Arctic White", "Tangerine", "Graphite"]
