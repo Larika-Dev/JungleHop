@@ -2,14 +2,18 @@ extends Control
 ## Full-screen city map (M): roads, every building, districts, landmarks, you, and
 ## your workplace(s). Mouse wheel zooms, drag pans, M / Esc closes.
 
-const BG := Color("#2B3A2A")
-const BUILDING := Color("#B9A58C")
-const BUILDING_EDGE := Color("#6E5E4A")
-const ROAD := {"hamilton": [Color("#E9E4D8"), 16.0], "main": [Color("#D9D2C2"), 11.0],
-	"secondary": [Color("#C9C2B2"), 8.0], "campus": [Color("#CFC6B4"), 7.0],
-	"lane": [Color("#BDB5A3"), 5.0], "alley": [Color("#A69E8C"), 4.0]}
+# Night-mode navigation look: dark slate ground, light roads with dark casings, buildings as
+# low-contrast blocks so labels and markers carry the colour.
+const BG := Color("#0E151D")
+const GRID := Color(1, 1, 1, 0.025)
+const BUILDING := Color("#273343")
+const BUILDING_EDGE := Color("#3B4B5F")
+const CASING := Color("#070B10")
+const ROAD := {"hamilton": [Color("#F0D9A8"), 16.0], "main": [Color("#C9D3DE"), 11.0],
+	"secondary": [Color("#9AA8B8"), 8.0], "campus": [Color("#93A68E"), 7.0],
+	"lane": [Color("#7C8999"), 5.0], "alley": [Color("#5C6878"), 4.0]}
 const WORK := Color("#E8B923")
-const YOU := Color("#FF4FA3")
+const YOU := Color("#FFFFFF")
 
 ## Set before adding to embed the map in another screen (pause menu tab): it then keeps its
 ## parent's layout and ignores M / Esc.
@@ -20,6 +24,8 @@ var _drag := false
 var _font: Font
 var _polys: Array = []   # [PackedVector2Array world x,z]
 var _work: Array = []    # [{name, pos}]
+var _head_font: Font
+var _title_font: Font
 
 
 func _ready() -> void:
@@ -32,7 +38,9 @@ func _ready() -> void:
 		clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
-	_font = ThemeDB.fallback_font
+	_font = load(UiStyle.F_MEDIUM)
+	_head_font = UiStyle.font(UiStyle.F_HEADING, 3)
+	_title_font = load(UiStyle.F_DISPLAY)
 	for b in CityData.buildings:
 		var fp: Array = b.get("footprintCm", [])
 		if fp.size() < 2:
@@ -75,17 +83,62 @@ func _to_screen(w: Vector2) -> Vector2:
 	return _screen() * 0.5 + (w - _center) * _zoom
 
 
+var _queue: Array = []
+
+
+## Queue a point label; _flush_labels() draws them by priority and drops any that would
+## overlap one already drawn, so dense spots (Hamilton Strip) stay readable.
+func _q(p: Vector2, t: String, size: int, col: Color, prio: int) -> void:
+	_queue.append([prio, p, t, size, col])
+
+
+func _flush_labels() -> void:
+	_queue.sort_custom(func(a, b): return a[0] > b[0])
+	var used: Array[Rect2] = []
+	for e in _queue:
+		var w: float = _font.get_string_size(e[2], HORIZONTAL_ALIGNMENT_LEFT, -1, e[3]).x
+		var r := Rect2(e[1] - Vector2(2, e[3]), Vector2(w + 4, e[3] * 1.3))
+		var hit := false
+		for u in used:
+			if u.intersects(r):
+				hit = true
+				break
+		if hit:
+			continue
+		used.append(r)
+		draw_string_outline(_font, e[1], e[2], HORIZONTAL_ALIGNMENT_LEFT, -1, e[3], 4, Color(BG, 0.9))
+		draw_string(_font, e[1], e[2], HORIZONTAL_ALIGNMENT_LEFT, -1, e[3], e[4])
+	_queue.clear()
+
+
 func _draw() -> void:
+	_queue.clear()
 	var ss := _screen()
 	draw_rect(Rect2(Vector2.ZERO, ss), BG)
+	# 100 m grid
+	var step := 100.0 * _zoom
+	if step > 18.0:
+		var o := _to_screen(Vector2.ZERO)
+		var x := fposmod(o.x, step)
+		while x < ss.x:
+			draw_line(Vector2(x, 0), Vector2(x, ss.y), GRID, 1.0)
+			x += step
+		var y := fposmod(o.y, step)
+		while y < ss.y:
+			draw_line(Vector2(0, y), Vector2(ss.x, y), GRID, 1.0)
+			y += step
 	var roads: Array = CityData.labels.get("roads", [])
+	var road_pts: Array = []
 	for r in roads:
 		var st: Array = ROAD.get(str(r.get("kind", "secondary")), ROAD.secondary)
 		var pts := PackedVector2Array()
 		for p in r.get("pts", []):
 			pts.append(_to_screen(Vector2(float(p[0]), float(p[1]))))
 		if pts.size() >= 2:
-			draw_polyline(pts, st[0], maxf(1.5, float(st[1]) * _zoom), true)
+			road_pts.append([pts, st])
+			draw_polyline(pts, CASING, maxf(1.5, float(st[1]) * _zoom) + 3.0, true)
+	for rp in road_pts:
+		draw_polyline(rp[0], rp[1][0], maxf(1.5, float(rp[1][1]) * _zoom), true)
 	for poly in _polys:
 		var sp := PackedVector2Array()
 		for p in poly:
@@ -95,45 +148,41 @@ func _draw() -> void:
 			var closed := sp.duplicate()
 			closed.append(sp[0])
 			draw_polyline(closed, BUILDING_EDGE, 1.0)
-	var fs := 18
+	var fs := 19
 	for d in CityData.labels.get("districts", []):
 		var s := _to_screen(Vector2(float(d.x), float(d.z)))
 		var t := str(d.name).to_upper()
-		var w := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string_outline(_font, s - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.7))
-		draw_string(_font, s - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#F3F0E8"))
+		var w := _head_font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string_outline(_head_font, s - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(BG, 0.85))
+		draw_string(_head_font, s - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UiStyle.TEXT, 0.72))
 	if _zoom > 0.4:
 		for l in CityData.labels.get("landmarks", []):
 			var s := _to_screen(Vector2(float(l.x), float(l.z)))
-			draw_circle(s, 5.0, Color("#80B4D9"))
-			draw_string_outline(_font, s + Vector2(8, 5), str(l.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color(0, 0, 0, 0.7))
-			draw_string(_font, s + Vector2(8, 5), str(l.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#D9E8F5"))
+			draw_circle(s, 5.5, BG)
+			draw_circle(s, 4.0, UiStyle.ACCENT)
+			_q(s + Vector2(9, 5), str(l.name), 14, Color("#CFE1F0"), 0)
 	for w in _work:
 		var s := _to_screen(w.pos)
 		draw_rect(Rect2(s - Vector2(6, 6), Vector2(12, 12)), WORK)
-		draw_string_outline(_font, s + Vector2(10, -8), "Work: " + str(w.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
-		draw_string(_font, s + Vector2(10, -8), "Work: " + str(w.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, WORK)
+		_q(s + Vector2(10, -8), "Work: " + str(w.name), 15, WORK, 3)
 	var home := get_node_or_null("/root/Home")
 	if home and home.room_id != "":
 		var hp: Vector3 = home.home_position()
 		var s := _to_screen(Vector2(hp.x, hp.z))
 		draw_circle(s, 7.0, Color("#4F9A5A"))
-		draw_string_outline(_font, s + Vector2(10, 5), "Home", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
-		draw_string(_font, s + Vector2(10, 5), "Home", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#B8E0BE"))
+		_q(s + Vector2(10, 5), "Home", 15, Color("#B8E0BE"), 3)
 	var phone := get_node_or_null("/root/Phone")
 	if phone:
 		for p in phone.upcoming_plans():
 			var pp: Vector3 = phone._plan_pos(p)
 			var s := _to_screen(Vector2(pp.x, pp.z))
 			draw_circle(s, 6.0, Color("#B8577A"))
-			draw_string_outline(_font, s + Vector2(10, 5), "%s (%s)" % [p.place, p.name], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color.BLACK)
-			draw_string(_font, s + Vector2(10, 5), "%s (%s)" % [p.place, p.name], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#F2C6DA"))
+			_q(s + Vector2(10, 5), "%s (%s)" % [p.place, p.name], 14, Color("#F2C6DA"), 2)
 		if phone.has_waypoint():
 			var wp: Vector3 = phone.waypoint
 			var s := _to_screen(Vector2(wp.x, wp.z))
 			draw_colored_polygon(PackedVector2Array([s + Vector2(0, -16), s + Vector2(8, -4), s + Vector2(0, 4), s + Vector2(-8, -4)]), Color("#FFD27A"))
-			draw_string_outline(_font, s + Vector2(12, -6), "GPS: " + str(phone.waypoint_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
-			draw_string(_font, s + Vector2(12, -6), "GPS: " + str(phone.waypoint_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#FFD27A"))
+			_q(s + Vector2(12, -6), "GPS: " + str(phone.waypoint_label), 15, Color("#FFD27A"), 4)
 	# Markers from any node in group "map_markers" with get_map_markers() -> [{pos: Vector3, label,
 	# color, shape: circle|square|diamond, min_zoom}] (banks, ATMs, your homes, listings...).
 	for n in get_tree().get_nodes_in_group("map_markers"):
@@ -151,8 +200,7 @@ func _draw() -> void:
 				_: draw_circle(s, 5.0, col)
 			var txt := str(m.get("label", ""))
 			if txt != "":
-				draw_string_outline(_font, s + Vector2(9, 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color.BLACK)
-				draw_string(_font, s + Vector2(9, 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col.lightened(0.35))
+				_q(s + Vector2(9, 5), txt, 14, col.lightened(0.35), 1)
 	# Other systems' map points (missions, events, police): nodes in group "map_overlay" with
 	# map_points() -> [{pos: Vector3, color: Color, label: String}].
 	for ov in get_tree().get_nodes_in_group("map_overlay"):
@@ -166,8 +214,7 @@ func _draw() -> void:
 			draw_circle(ms, 6.0, mc)
 			var ml := str(mp.get("label", ""))
 			if ml != "":
-				draw_string_outline(_font, ms + Vector2(11, 5), ml, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
-				draw_string(_font, ms + Vector2(11, 5), ml, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, mc)
+				_q(ms + Vector2(11, 5), ml, 15, mc, 2)
 	# Other systems' markers (Vehicles: your cars, dealerships, gas, garages, impound).
 	for sys in ["Vehicles"]:
 		var node := get_node_or_null("/root/" + sys)
@@ -180,18 +227,27 @@ func _draw() -> void:
 				else:
 					draw_circle(s, 6.0, col)
 				if _zoom > 0.35 or str(mk.get("kind", "")) == "car":
-					draw_string_outline(_font, s + Vector2(9, 5), str(mk.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color.BLACK)
-					draw_string(_font, s + Vector2(9, 5), str(mk.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col.lightened(0.3))
+					_q(s + Vector2(9, 5), str(mk.label), 13, col.lightened(0.3), 1)
+	_flush_labels()
 	var pl := GameState.get_player()
 	if pl:
 		var s := _to_screen(Vector2(pl.global_position.x, pl.global_position.z))
 		var fwd := -pl.global_transform.basis.z
 		var dir := Vector2(fwd.x, fwd.z).normalized()
 		var side := Vector2(-dir.y, dir.x)
-		draw_colored_polygon(PackedVector2Array([s + dir * 14.0, s - dir * 8.0 + side * 8.0, s - dir * 8.0 - side * 8.0]), YOU)
-	var help := "Map  ·  wheel: zoom  ·  drag: pan  ·  right-click: set GPS" + ("" if embedded else "  ·  M or Esc: close")
-	draw_string_outline(_font, Vector2(24, ss.y - 24), help, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 3, Color.BLACK)
-	draw_string(_font, Vector2(24, ss.y - 24), help, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+		draw_circle(s, 22.0, Color(UiStyle.ACCENT, 0.16))
+		draw_circle(s, 12.0, Color(UiStyle.ACCENT, 0.35))
+		var tri := PackedVector2Array([s + dir * 13.0, s - dir * 7.0 + side * 8.0, s - dir * 3.0, s - dir * 7.0 - side * 8.0])
+		draw_colored_polygon(tri, YOU)
+	# Chrome: title top-left, controls bar bottom-left.
+	if not embedded:
+		draw_string(_title_font, Vector2(48, 88), "CATHEDRAL MOUNT", HORIZONTAL_ALIGNMENT_LEFT, -1, 54, UiStyle.TEXT)
+		draw_string(_head_font, Vector2(50, 116), "CITY MAP", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.ACCENT)
+	var help := "Scroll  zoom      Drag  pan      Right-click  set GPS" + ("" if embedded else "      M / Esc  close")
+	var hw := _font.get_string_size(help, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	var hr := Rect2(Vector2(24, ss.y - 58), Vector2(hw + 32, 36))
+	draw_style_box(UiStyle.box(Color(UiStyle.SURFACE, 0.9), 18, 0, UiStyle.LINE_STRONG), hr)
+	draw_string(_font, hr.position + Vector2(16, 24), help, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiStyle.TEXT_DIM)
 
 
 func _gui_input(event: InputEvent) -> void:

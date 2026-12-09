@@ -46,9 +46,8 @@ func _ready() -> void:
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(bar)
 	var box := PanelContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	box.custom_minimum_size = Vector2(980, 0)
-	box.position = Vector2(-490, -420)
+	UiStyle.anchor(box, Control.PRESET_CENTER_BOTTOM, Vector2(-490, -420))
 	add_child(box)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)

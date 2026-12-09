@@ -14,8 +14,7 @@ func setup(p_force: Node, p_stop: Dictionary) -> void:
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(720, 0)
-	set_anchors_preset(Control.PRESET_CENTER)
-	position = Vector2(-360, -260)
+	UiStyle.anchor(self, Control.PRESET_CENTER, Vector2(-360, -260))
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("#F3F0E8")
 	sb.border_color = Color("#142B4E")
@@ -29,6 +28,7 @@ func _ready() -> void:
 	var head := Label.new()
 	head.text = "CATHEDRAL MOUNT POLICE DEPT.  ·  UNIFORM TRAFFIC CITATION"
 	head.add_theme_color_override("font_color", Color("#142B4E"))
+	head.add_theme_font_override("font", load(UiStyle.F_HEADING))
 	head.add_theme_font_size_override("font_size", 22)
 	v.add_child(head)
 	var o: Node = stop.get("officer")
@@ -67,6 +67,8 @@ func _btn(v: VBoxContainer, t: String, cb: Callable) -> void:
 	var b := Button.new()
 	b.text = t
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_stylebox_override("normal", UiStyle.box(Color("#142B4E"), UiStyle.RADIUS_SM, 10))
+	b.add_theme_stylebox_override("hover", UiStyle.box(Color("#22477D"), UiStyle.RADIUS_SM, 10))
 	b.pressed.connect(cb)
 	v.add_child(b)
 

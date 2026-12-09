@@ -2,10 +2,10 @@ class_name EconUI
 extends RefCounted
 ## Small builders shared by the economy panels (same theme as the rest of the game: UI.theme).
 
-const GREEN := Color("#9BD08A")
-const RED := Color("#E08A7A")
-const MUTED := Color("#A9B3BF")
-const GOLD := Color("#E6C36A")
+const GREEN := UiStyle.GOOD
+const RED := UiStyle.BAD
+const MUTED := UiStyle.TEXT_DIM
+const GOLD := UiStyle.GOLD
 
 
 static func label(parent: Node, text: String, size: int = 0, color: Color = Color(0, 0, 0, 0)) -> Label:
@@ -56,7 +56,7 @@ static func vbox(parent: Node, sep: int = 8) -> VBoxContainer:
 
 
 static func scroll(parent: Node, min_h: float = 360.0) -> VBoxContainer:
-	var sc := ScrollContainer.new()
+	var sc := Pager.new()
 	sc.custom_minimum_size = Vector2(0, min_h)
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -82,11 +82,11 @@ static func kv(parent: Node, key: String, value: String, value_color: Color = Co
 
 static func card(parent: Node, tint: Color = Color(1, 1, 1, 0.05)) -> VBoxContainer:
 	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = tint
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(10)
-	pc.add_theme_stylebox_override("panel", sb)
+	pc.theme_type_variation = "Card"
+	if tint != Color(1, 1, 1, 0.05):
+		var sb := UiStyle.card_box()
+		sb.bg_color = UiStyle.SURFACE_2.lerp(Color(tint, 1.0), clampf(tint.a * 2.0, 0.0, 0.6))
+		pc.add_theme_stylebox_override("panel", sb)
 	parent.add_child(pc)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
@@ -103,10 +103,15 @@ static func clear(n: Node) -> void:
 ## A horizontal bar for a share (0..1).
 static func bar(parent: Node, frac: float, color: Color, width: float = 220.0) -> Control:
 	var c := Control.new()
-	c.custom_minimum_size = Vector2(width, 14)
+	c.custom_minimum_size = Vector2(width, 10)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	c.draw.connect(func():
-		c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(1, 1, 1, 0.08))
-		c.draw_rect(Rect2(Vector2.ZERO, Vector2(c.size.x * clampf(frac, 0.0, 1.0), c.size.y)), color))
+		var r := Rect2(Vector2.ZERO, c.size)
+		var bg := UiStyle.box(Color(1, 1, 1, 0.08), 4, 0)
+		c.draw_style_box(bg, r)
+		var w := c.size.x * clampf(frac, 0.0, 1.0)
+		if w >= 2.0:
+			c.draw_style_box(UiStyle.box(color, 4, 0), Rect2(Vector2.ZERO, Vector2(w, c.size.y))))
 	parent.add_child(c)
 	return c
 
@@ -132,7 +137,8 @@ static func shell(title: String, min_size: Vector2 = Vector2(760, 560)) -> Array
 	var t := header(top, title)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var close := Button.new()
-	close.text = "Close (Esc)"
+	close.text = "Close  Esc"
+	close.theme_type_variation = "GhostButton"
 	close.pressed.connect(func(): close_owner(pc))
 	top.add_child(close)
 	var body := VBoxContainer.new()

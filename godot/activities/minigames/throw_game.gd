@@ -56,8 +56,7 @@ func _ready() -> void:
 		phase = "you"
 	else:
 		_wager_box = HBoxContainer.new()
-		_wager_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-		_wager_box.position = Vector2(-330, -120)
+		UiStyle.anchor(_wager_box, Control.PRESET_CENTER_BOTTOM, Vector2(-330, -120))
 		_wager_box.add_theme_constant_override("separation", 14)
 		add_child(_wager_box)
 		for w in [0, 20, 50]:

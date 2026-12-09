@@ -12,7 +12,7 @@ const PROGRAMS := [
 var screen: VBoxContainer
 var _title: Label
 var _current := "jobs"
-var _scroll: ScrollContainer
+var _scroll: Pager
 
 
 func _ready() -> void:

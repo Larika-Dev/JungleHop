@@ -24,7 +24,7 @@ func _ready() -> void:
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	outer.add_child(tabs)
 	for n in ["Overview", "Transactions", "Bills", "Loans", "Pay stubs", "Card"]:
-		var sc := ScrollContainer.new()
+		var sc := Pager.new()
 		sc.name = n
 		sc.custom_minimum_size = Vector2(0, 470)
 		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

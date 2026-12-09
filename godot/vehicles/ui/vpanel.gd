@@ -78,7 +78,7 @@ func sep() -> void:
 
 
 func scroll(height := 360.0) -> VBoxContainer:
-	var sc := ScrollContainer.new()
+	var sc := Pager.new()
 	sc.custom_minimum_size = Vector2(0, height)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var v := VBoxContainer.new()

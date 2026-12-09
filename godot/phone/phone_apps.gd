@@ -67,14 +67,16 @@ static func _row_button(text: String, sub: String, cb: Callable, badge: int = 0)
 	b.text = text + ("   (%d)" % badge if badge > 0 else "") + ("\n" + sub if sub != "" else "")
 	b.pressed.connect(cb)
 	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 18)
+	b.add_theme_font_size_override("font_size", 17)
+	b.add_theme_constant_override("line_spacing", 4)
 	return b
 
 
 # ------------------------------------------------------------------------ home
 static func _home(ui) -> void:
 	var s := _s(ui)
-	var clock := UiKit.header(Phone.time_text(GameClock.total_minutes), "HeaderMedium")
+	var clock := UiKit.header(Phone.time_text(GameClock.total_minutes), "HeaderLarge")
+	clock.add_theme_font_size_override("font_size", 84)
 	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	s.add_child(clock)
 	var date := UiKit.label(GameClock.date_string(), 17, UiKit.MUTED)
@@ -94,12 +96,16 @@ static func _home(ui) -> void:
 			continue
 		var cell := UiKit.vbox(2)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(78, 70)
+		b.custom_minimum_size = Vector2(76, 76)
 		b.text = str(a[3])
 		b.add_theme_font_size_override("font_size", 30)
+		b.add_theme_color_override("font_color", Color.WHITE)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(a[2])
-		sb.set_corner_radius_all(18)
+		sb.set_corner_radius_all(22)
+		sb.anti_aliasing = true
+		sb.border_color = Color(1, 1, 1, 0.18)
+		sb.border_width_top = 1
 		var hov := sb.duplicate()
 		hov.bg_color = Color(a[2]).lightened(0.2)
 		b.add_theme_stylebox_override("normal", sb)
@@ -109,11 +115,26 @@ static func _home(ui) -> void:
 		b.pressed.connect(func(): ui.show_app(id))
 		cell.add_child(b)
 		var badge := Phone.unread_messages() if id == "messages" else Phone.unread_count(id)
-		var l := UiKit.label(str(a[1]) + (" •%d" % badge if badge > 0 else ""), 13, UiKit.GOLD if badge > 0 else Color(1, 1, 1, 0.85))
+		if badge > 0:
+			var bd := Label.new()
+			bd.text = str(badge) if badge < 100 else "99+"
+			bd.add_theme_font_size_override("font_size", 13)
+			bd.add_theme_color_override("font_color", Color.WHITE)
+			bd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			bd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			var bsb := StyleBoxFlat.new()
+			bsb.bg_color = UiStyle.BAD
+			bsb.set_corner_radius_all(11)
+			bsb.content_margin_left = 6
+			bsb.content_margin_right = 6
+			bd.add_theme_stylebox_override("normal", bsb)
+			bd.custom_minimum_size = Vector2(22, 22)
+			UiStyle.anchor(bd, Control.PRESET_TOP_RIGHT, Vector2(-20, -8))
+			b.add_child(bd)
+		var l := UiKit.label(str(a[1]), 13, Color(1, 1, 1, 0.85))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		l.clip_text = true
-		l.custom_minimum_size.x = 78
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 82
 		cell.add_child(l)
 		grid.add_child(cell)
 	var up := Phone.upcoming_plans()
