@@ -5,6 +5,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://world/shaders/noise.gdshaderinc"
+#include "res://world/shaders/micro.gdshaderinc"
 
 uniform vec4 bld_a[32];   // origin x, origin z, cos(rotY), sin(rotY)
 uniform vec4 bld_b[32];   // footprint x, footprint z
@@ -133,6 +134,15 @@ void fragment() {
 	}
 	// bump from the height field (h in meters of relief)
 	NORMAL = cm_bump(VERTEX, NORMAL, h * detail);
+	// millimetre layer: sand grains, binder pits, paint grain on markings
+	float mamt = cm_micro_fade(dist) * detail * (asphalt ? 1.0 : (grass ? 0.5 : (forest || soil_red ? 0.6 : 0.85)));
+	if (mamt > 0.001) {
+		vec3 mn = mat3(INV_VIEW_MATRIX) * NORMAL;
+		vec2 mc = cm_micro_apply(marking ? MICRO_PLASTIC : MICRO_STONE, cm_micro_pos(VERTEX, INV_VIEW_MATRIX), wnrm, mamt, mn);
+		NORMAL = normalize(mat3(VIEW_MATRIX) * mn);
+		col *= mc.x;
+		rough *= mc.y;
+	}
 	// Rain: darker, glossier ground; roads and pavers pool more than grass.
 	float wet = cm_wet * (lift > 0.0 ? 1.0 : 0.6);
 	col *= 1.0 - 0.22 * wet;

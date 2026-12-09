@@ -134,6 +134,8 @@ func _apply_rendering(win: Window) -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(soft)
 	RenderingServer.positional_soft_shadow_filter_set_quality(soft)
 	RenderingServer.global_shader_parameter_set("cm_quality", float(quality))
+	# millimetre micro-detail reach (m) per preset; Low skips it entirely
+	RenderingServer.global_shader_parameter_set("cm_micro", [0.0, 12.0, 25.0, 40.0][clampi(quality, 0, 3)])
 
 
 ## First-launch preset from the graphics adapter: integrated GPUs start on Low / Medium.

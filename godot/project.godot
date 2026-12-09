@@ -15,6 +15,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Settings="*res://core/settings.gd"
+MicroDetail="*res://core/micro_detail.gd"
 GameClock="*res://core/game_clock.gd"
 GameState="*res://core/game_state.gd"
 CityData="*res://core/city_data.gd"
@@ -97,4 +98,36 @@ cm_quality={
 cm_wet={
 "type": "float",
 "value": 0.0
+}
+cm_micro_stone={
+"type": "sampler2D",
+"value": "res://assets/textures/micro/stone.png"
+}
+cm_micro_wood={
+"type": "sampler2D",
+"value": "res://assets/textures/micro/wood.png"
+}
+cm_micro_fabric={
+"type": "sampler2D",
+"value": "res://assets/textures/micro/fabric.png"
+}
+cm_micro_metal={
+"type": "sampler2D",
+"value": "res://assets/textures/micro/metal.png"
+}
+cm_micro_plastic={
+"type": "sampler2D",
+"value": "res://assets/textures/micro/plastic.png"
+}
+cm_micro_leather={
+"type": "sampler2D",
+"value": "res://assets/textures/micro/leather.png"
+}
+cm_micro_skin={
+"type": "sampler2D",
+"value": "res://assets/textures/micro/skin.png"
+}
+cm_micro={
+"type": "float",
+"value": 25.0
 }

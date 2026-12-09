@@ -4,6 +4,7 @@
 shader_type spatial;
 render_mode diffuse_burley, cull_disabled;
 #include "res://world/shaders/noise.gdshaderinc"
+#include "res://world/shaders/micro.gdshaderinc"
 
 uniform bool cards = false;
 uniform bool needles = false;
@@ -73,6 +74,15 @@ void fragment() {
 		float ridge = cm_noise(vec2(atan(NORMAL.x, NORMAL.z) * 9.0, vh * 60.0));
 		col *= 0.75 + 0.45 * ridge;
 		rough = 0.95;
+		// millimetre bark grit and fibres
+		float mamt = cm_micro_fade(length(VERTEX));
+		if (mamt > 0.001) {
+			vec3 mn = mat3(INV_VIEW_MATRIX) * NORMAL;
+			vec3 wn0 = normalize(mn);
+			vec2 mc = cm_micro_apply(MICRO_STONE, cm_micro_pos(VERTEX, INV_VIEW_MATRIX), wn0, mamt, mn);
+			NORMAL = normalize(mat3(VIEW_MATRIX) * mn);
+			col *= mc.x;
+		}
 	}
 	// per-tree hue / value variation
 	col *= 0.9 + 0.2 * vseed;
