@@ -2,6 +2,7 @@
 // UV2.x = angle around the body (0.75 = front).
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://world/shaders/micro.gdshaderinc"
 
 uniform vec3 color : source_color = vec3(0.5);
 uniform vec3 color2 : source_color = vec3(0.3);
@@ -41,7 +42,7 @@ void fragment() {
 	float f0 = folds(yn, UV2.x, part);
 	float fy = folds(yn + e, UV2.x, part);
 	float fx = folds(yn, UV2.x + e, part);
-	NORMAL_MAP = normalize(vec3((f0 - fx) * 0.35 * detail, (f0 - fy) * 0.35 * detail, 1.0)) * 0.5 + 0.5;
+	vec3 nm = normalize(vec3((f0 - fx) * 0.35 * detail, (f0 - fy) * 0.35 * detail, 1.0)) * 0.5 + 0.5;
 	vec2 q = vec2(UV2.x * 520.0, yn * 1700.0);   // about 1 mm cells
 	vec3 c = color;
 	float rough = 0.85;
@@ -102,11 +103,24 @@ void fragment() {
 	}
 	if (quilted > 0.5) {
 		float q = abs(fract(yn * 38.0) - 0.5) * 2.0;     // horizontal baffles ~4.5 cm
-		NORMAL_MAP = normalize(vec3(0.0, (q < 0.15 ? 1.0 : -0.25) * sign(fract(yn * 38.0) - 0.5) * 0.45, 1.0)) * 0.5 + 0.5;
+		nm = normalize(vec3(0.0, (q < 0.15 ? 1.0 : -0.25) * sign(fract(yn * 38.0) - 0.5) * 0.45, 1.0)) * 0.5 + 0.5;
 		c *= 0.78 + 0.22 * smoothstep(0.0, 0.35, q);
 		rough = 0.6;
 		spec = 0.3;
 	}
+	// millimetre threads: woven yarn (or pebbled leather on leather goods and shoes), mapped in
+	// metres around the garment so a weave thread is ~0.8 mm wide
+	float mamt = cm_micro_fade(length(VERTEX)) * detail;
+	if (mamt > 0.001) {
+		bool leath = pattern == 5 || kind == 4;
+		float circ = (kind == 1 || kind == 4) ? 0.4 : 1.0;
+		vec2 nxy = nm.xy * 2.0 - 1.0;
+		vec2 mc = cm_micro_apply_uv(leath ? MICRO_LEATHER : MICRO_FABRIC, vec2(UV2.x * circ, yn * 1.72), mamt * (leath ? 0.7 : 1.0), nxy);
+		nm = normalize(vec3(nxy, 1.0)) * 0.5 + 0.5;
+		c *= mc.x;
+		rough = clamp(rough * mc.y, 0.05, 1.0);
+	}
+	NORMAL_MAP = nm;
 	ALBEDO = c;
 	ROUGHNESS = rough;
 	SPECULAR = spec;

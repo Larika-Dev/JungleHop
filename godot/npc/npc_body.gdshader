@@ -4,6 +4,7 @@
 // (0..1, 0.75 faces forward), UV2.y = position along the part.
 shader_type spatial;
 render_mode cull_back, depth_draw_opaque;
+#include "res://world/shaders/micro.gdshaderinc"
 
 uniform vec3 skin_color : source_color = vec3(0.8, 0.6, 0.5);
 uniform vec3 hair_color : source_color = vec3(0.1, 0.07, 0.05);
@@ -145,7 +146,14 @@ void fragment() {
 		float hx = vnoise(pq + vec2(e, 0.0)) + 0.5 * vnoise((pq + vec2(e, 0.0)) * 2.7);
 		float hy = vnoise(pq + vec2(0.0, e)) + 0.5 * vnoise((pq + vec2(0.0, e)) * 2.7);
 		float k = (part == 3 ? 0.55 : 0.3) * detail;
-		NORMAL_MAP = normalize(vec3((h0 - hx) * k, (h0 - hy) * k, 1.0)) * 0.5 + 0.5;
+		vec2 pn = vec2((h0 - hx) * k, (h0 - hy) * k);
+		// baked millimetre skin: pores and the criss-cross of skin lines, mapped in metres
+		// around the part (circumference ~ a whole number of 20 cm tiles, so the seam closes)
+		float circ = part == 3 ? 0.6 : (part == 0 ? 1.0 : (part == 1 ? 0.4 : 0.2));
+		vec2 mc = cm_micro_apply_uv(MICRO_SKIN, vec2(UV2.x * circ, yn * 1.72), cm_micro_fade(length(VERTEX)) * (part == 3 ? 1.0 : 0.8) * detail, pn);
+		col *= mc.x;
+		rough *= mc.y;
+		NORMAL_MAP = normalize(vec3(pn, 1.0)) * 0.5 + 0.5;
 		if (part == 3 && use_regions > 0.5) {
 			// warmer cheeks, nose and ears; slightly darker around the eyes
 			float warm = smoothstep(55.0, 20.0, abs(df - 28.0)) * smoothstep(0.035, 0.0, abs(yn - 0.925)) * 0.5
