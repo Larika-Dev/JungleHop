@@ -5,8 +5,7 @@ extends PanelContainer
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(900, 620)
-	set_anchors_preset(Control.PRESET_CENTER)
-	position = Vector2(-450, -310)
+	UiStyle.anchor(self, Control.PRESET_CENTER, Vector2(-450, -310))
 	var law := get_node("/root/Law")
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
@@ -15,7 +14,7 @@ func _ready() -> void:
 	t.text = "POLICE RECORD"
 	t.theme_type_variation = "HeaderLarge"
 	v.add_child(t)
-	var sc := ScrollContainer.new()
+	var sc := Pager.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(sc)
 	var body := VBoxContainer.new()

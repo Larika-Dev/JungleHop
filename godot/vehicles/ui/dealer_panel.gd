@@ -38,7 +38,7 @@ func _build() -> void:
 	h.add_child(left)
 	_preview = CarPreview.new()
 	left.add_child(_preview)
-	var list := ScrollContainer.new()
+	var list := Pager.new()
 	list.custom_minimum_size = Vector2(460, 200)
 	var lv := VBoxContainer.new()
 	list.add_child(lv)

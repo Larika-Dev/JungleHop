@@ -198,13 +198,16 @@ class Builder:
 		_quad(s, c[5], c[4], c[7], c[6], Vector3.BACK)      # +z
 		_quad(s, c[4], c[0], c[3], c[7], Vector3.LEFT)      # -x
 		_quad(s, c[1], c[5], c[6], c[2], Vector3.RIGHT)     # +x
-		_quad(s, c[3], c[7], c[6], c[2], Vector3.UP)        # +y
-		_quad(s, c[0], c[1], c[5], c[4], Vector3.DOWN)      # -y
+		# Top and bottom were wound the wrong way round (Godot's front faces are clockwise from
+		# the viewer): floors showed the slab's underside 12 cm low and ceilings were invisible
+		# from inside, so top-floor rooms looked open to the sky.
+		_quad(s, c[3], c[2], c[6], c[7], Vector3.UP)        # +y
+		_quad(s, c[0], c[4], c[5], c[1], Vector3.DOWN)      # -y
 		if collide:
 			shapes.append([(lo + hi) * 0.5, hi - lo])
 
 	func quad_down(key: String, x0: float, z0: float, x1: float, z1: float, y: float) -> void:
-		_quad(st(key), Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), Vector3.DOWN)
+		_quad(st(key), Vector3(x0, y, z0), Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, y, z0), Vector3.DOWN)
 
 	func _quad(s: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
 		# Godot front faces are clockwise when seen from the front.

@@ -38,7 +38,7 @@ func on_back() -> void:
 
 
 func _grid(tab_name: String) -> GridContainer:
-	var sc := ScrollContainer.new()
+	var sc := Pager.new()
 	sc.name = tab_name
 	var g := GridContainer.new()
 	g.columns = 2

@@ -23,63 +23,67 @@ func _ready() -> void:
 	_root.theme = UI.theme
 	add_child(_root)
 	_tracker = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(UI.INK, 0.6)
-	sb.border_color = Color("#F2C14E")
-	sb.border_width_left = 4
-	sb.set_corner_radius_all(4)
-	sb.set_content_margin_all(12)
-	_tracker.add_theme_stylebox_override("panel", sb)
-	_tracker.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_tracker.position = Vector2(-400, 250)
-	_tracker.custom_minimum_size = Vector2(370, 0)
+	_tracker.add_theme_stylebox_override("panel", UiStyle.stripe_box(UiStyle.GOLD, Color(UiStyle.BG, 0.66), 14))
+	UiStyle.anchor(_tracker, Control.PRESET_TOP_RIGHT, Vector2(-388, 150))
+	_tracker.custom_minimum_size = Vector2(360, 0)
 	_tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_tracker)
 	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
 	_tracker.add_child(v)
 	_t_title = Label.new()
-	_t_title.add_theme_color_override("font_color", Color("#F2C14E"))
-	_t_title.add_theme_font_size_override("font_size", 20)
+	_t_title.uppercase = true
+	_t_title.theme_type_variation = "HeaderSmall"
+	_t_title.add_theme_color_override("font_color", UiStyle.GOLD)
 	v.add_child(_t_title)
 	_t_obj = Label.new()
 	_t_obj.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_t_obj.custom_minimum_size.x = 340
-	_t_obj.add_theme_font_size_override("font_size", 19)
+	_t_obj.custom_minimum_size.x = 320
+	_t_obj.theme_type_variation = "Strong"
+	_t_obj.add_theme_font_size_override("font_size", 17)
 	v.add_child(_t_obj)
 	_t_timer = Label.new()
-	_t_timer.add_theme_color_override("font_color", Color("#FF8A7A"))
+	_t_timer.add_theme_font_override("font", load(UiStyle.F_SEMIBOLD))
+	_t_timer.add_theme_color_override("font_color", UiStyle.BAD)
 	v.add_child(_t_timer)
 	var hint := Label.new()
-	hint.text = "J: journal"
-	hint.add_theme_font_size_override("font_size", 14)
-	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
+	hint.text = "J  journal"
+	hint.theme_type_variation = "Caption"
 	v.add_child(hint)
 	_arrow = Control.new()
 	_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_arrow.draw.connect(_draw_arrow)
 	_root.add_child(_arrow)
 	_arrow_label = Label.new()
-	_arrow_label.add_theme_font_size_override("font_size", 18)
-	_arrow_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_arrow_label.add_theme_font_override("font", load(UiStyle.F_SEMIBOLD))
+	_arrow_label.add_theme_font_size_override("font_size", 17)
+	_arrow_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 	_arrow_label.add_theme_constant_override("outline_size", 5)
 	_root.add_child(_arrow_label)
 	_card = Label.new()
-	_card.set_anchors_preset(Control.PRESET_CENTER)
-	_card.position = Vector2(-600, -220)
+	UiStyle.anchor(_card, Control.PRESET_CENTER, Vector2(-600, -220))
 	_card.custom_minimum_size = Vector2(1200, 0)
 	_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_card.add_theme_font_override("font", UI.title_font)
-	_card.add_theme_font_size_override("font_size", 64)
-	_card.add_theme_color_override("font_outline_color", Color.BLACK)
-	_card.add_theme_constant_override("outline_size", 10)
+	_card.add_theme_font_size_override("font_size", 92)
+	_card.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
+	_card.add_theme_constant_override("outline_size", 8)
+	_card.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
+	_card.add_theme_constant_override("shadow_offset_y", 4)
 	_card.modulate.a = 0.0
 	_root.add_child(_card)
 	_banner = VBoxContainer.new()
-	_banner.set_anchors_preset(Control.PRESET_CENTER)
-	_banner.position = Vector2(-600, -160)
+	UiStyle.anchor(_banner, Control.PRESET_CENTER, Vector2(-600, -160))
 	_banner.custom_minimum_size = Vector2(1200, 0)
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.visible = false
+	# A dark band across the whole screen behind MISSION PASSED / FAILED.
+	_banner.draw.connect(func():
+		var w: float = _root.size.x
+		var x0: float = -_banner.position.x
+		_banner.draw_rect(Rect2(x0, -28, w, _banner.size.y + 56), Color(0, 0, 0, 0.55))
+		_banner.draw_rect(Rect2(x0, -28, w, 2), Color(1, 1, 1, 0.12))
+		_banner.draw_rect(Rect2(x0, _banner.size.y + 26, w, 2), Color(1, 1, 1, 0.12)))
 	_root.add_child(_banner)
 	UI.panel_opened.connect(func(_p): _root.visible = false)
 	UI.panel_closed.connect(func(): _root.visible = true)
@@ -87,7 +91,7 @@ func _ready() -> void:
 
 func show_title(title: String, kind: String) -> void:
 	_card.text = title.to_upper()
-	_card.add_theme_color_override("font_color", Color("#F2C14E") if kind == "main" else Color("#F3F0E8"))
+	_card.add_theme_color_override("font_color", UiStyle.GOLD if kind == "main" else UiStyle.TEXT)
 	var tw := _card.create_tween()
 	_card.modulate.a = 0.0
 	tw.tween_property(_card, "modulate:a", 1.0, 0.5)
@@ -103,16 +107,15 @@ func show_result(passed: bool, title: String, rewards: Dictionary, reason: Strin
 	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	big.add_theme_font_override("font", UI.title_font)
 	big.add_theme_font_size_override("font_size", 86)
-	big.add_theme_color_override("font_color", Color("#F2C14E") if passed else Color("#E5534B"))
-	big.add_theme_color_override("font_outline_color", Color.BLACK)
-	big.add_theme_constant_override("outline_size", 12)
+	big.add_theme_color_override("font_color", UiStyle.GOLD if passed else UiStyle.BAD)
+	big.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.5))
+	big.add_theme_constant_override("outline_size", 6)
 	_banner.add_child(big)
 	var sub := Label.new()
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub.add_theme_font_size_override("font_size", 26)
-	sub.add_theme_color_override("font_outline_color", Color.BLACK)
-	sub.add_theme_constant_override("outline_size", 6)
+	sub.add_theme_font_override("font", load(UiStyle.F_MEDIUM))
+	sub.add_theme_font_size_override("font_size", 22)
 	var lines: Array[String] = [title]
 	if passed:
 		lines.append(reward_text(rewards))

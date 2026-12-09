@@ -13,7 +13,7 @@ func _init() -> void:
 	t.text = "People you know"
 	t.add_theme_font_size_override("font_size", 20)
 	root.add_child(t)
-	var scroll := ScrollContainer.new()
+	var scroll := Pager.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(scroll)
 	_list = VBoxContainer.new()

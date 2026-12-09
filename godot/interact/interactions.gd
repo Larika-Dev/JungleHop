@@ -46,15 +46,11 @@ func _build() -> void:
 	if has_node("/root/UI"):
 		root.theme = UI.theme
 	_card = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.1, 0.16, 0.86)
-	sb.border_color = Color("#80B4D9")
+	var sb := UiStyle.box(Color(UiStyle.SURFACE, 0.9), UiStyle.RADIUS, 16, UiStyle.LINE_STRONG)
+	sb.border_color = UiStyle.ACCENT
 	sb.border_width_top = 3
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(14)
 	_card.add_theme_stylebox_override("panel", sb)
-	_card.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_card.position = Vector2(-330, -250)
+	UiStyle.anchor(_card, Control.PRESET_CENTER_BOTTOM, Vector2(-330, -360))
 	_card.custom_minimum_size = Vector2(660, 0)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.visible = false
@@ -66,12 +62,13 @@ func _build() -> void:
 	_title.theme_type_variation = "HeaderSmall"
 	v.add_child(_title)
 	_sub = Label.new()
-	_sub.add_theme_font_size_override("font_size", 18)
-	_sub.add_theme_color_override("font_color", Color(0.95, 0.94, 0.91, 0.75))
+	_sub.theme_type_variation = "Muted"
+	_sub.add_theme_font_size_override("font_size", 17)
 	v.add_child(_sub)
 	_keys = Label.new()
-	_keys.add_theme_font_size_override("font_size", 18)
-	_keys.add_theme_color_override("font_color", Color("#FFD27A"))
+	_keys.add_theme_font_override("font", load(UiStyle.F_SEMIBOLD))
+	_keys.add_theme_font_size_override("font_size", 16)
+	_keys.add_theme_color_override("font_color", UiStyle.GOLD)
 	_keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_keys)
 

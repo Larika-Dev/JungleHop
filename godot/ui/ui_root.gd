@@ -6,11 +6,12 @@ extends CanvasLayer
 signal panel_opened(panel: Control)
 signal panel_closed
 
-const NAVY := Color("#142B4E")
-const BLUE := Color("#80B4D9")
-const BRICK := Color("#8E3B2E")
-const CREAM := Color("#F3F0E8")
-const INK := Color("#18191A")
+# Kept for older callers; new code should use UiStyle tokens directly.
+const NAVY := UiStyle.SURFACE
+const BLUE := UiStyle.ACCENT
+const BRICK := UiStyle.BRICK
+const CREAM := UiStyle.TEXT
+const INK := UiStyle.BG
 
 var theme: Theme
 var title_font: Font
@@ -23,92 +24,145 @@ var _panels: Array[Control] = []
 func _ready() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	title_font = load("res://assets/fonts/bebas-neue-latin-400-normal.woff2")
-	body_font = load("res://assets/fonts/oswald-latin-600-normal.woff2")
-	theme = _make_theme()
+	title_font = load(UiStyle.F_DISPLAY)
+	body_font = load(UiStyle.F_SEMIBOLD)
+	theme = UiStyle.theme()
 	_panel_host = Control.new()
 	_panel_host.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel_host.theme = theme
 	add_child(_panel_host)
+	# Toasts stack top-centre, below the HUD's top edge, newest at the bottom.
 	_toasts = VBoxContainer.new()
-	_toasts.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_toasts.position = Vector2(-300, 90)
-	_toasts.custom_minimum_size = Vector2(600, 0)
+	_toasts.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_toasts.offset_left = -300
+	_toasts.offset_right = 300
+	_toasts.offset_top = 28
+	_toasts.add_theme_constant_override("separation", 8)
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toasts.theme = theme
 	add_child(_toasts)
+	get_tree().node_added.connect(_on_node_added)
+	get_viewport().size_changed.connect(func():
+		for pc in _panels:
+			if is_instance_valid(pc):
+				fit_to_screen(pc))
 
 
-func _make_theme() -> Theme:
-	var t := Theme.new()
-	t.default_font = body_font
-	t.default_font_size = 22
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color(NAVY, 0.94)
-	panel.border_color = BLUE
-	panel.set_border_width_all(2)
-	panel.set_corner_radius_all(6)
-	panel.set_content_margin_all(24)
-	t.set_stylebox("panel", "PanelContainer", panel)
-	t.set_stylebox("panel", "Panel", panel)
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(4)
-		sb.set_content_margin_all(10)
-		sb.content_margin_left = 18
-		sb.content_margin_right = 18
-		match state:
-			"normal": sb.bg_color = Color(CREAM, 0.08); sb.border_color = Color(BLUE, 0.5); sb.set_border_width_all(1)
-			"hover": sb.bg_color = Color(BLUE, 0.35); sb.border_color = BLUE; sb.set_border_width_all(1)
-			"pressed": sb.bg_color = Color(BLUE, 0.6)
-			"focus": sb.bg_color = Color(0, 0, 0, 0); sb.border_color = CREAM; sb.set_border_width_all(2)
-			"disabled": sb.bg_color = Color(0, 0, 0, 0.2)
-		t.set_stylebox(state, "Button", sb)
-	t.set_color("font_color", "Button", CREAM)
-	t.set_color("font_hover_color", "Button", Color.WHITE)
-	t.set_color("font_disabled_color", "Button", Color(CREAM, 0.35))
-	t.set_color("font_color", "Label", CREAM)
-	t.set_font_size("font_size", "HeaderLarge", 96)
-	t.set_font("font", "HeaderLarge", title_font)
-	t.set_type_variation("HeaderLarge", "Label")
-	t.set_font_size("font_size", "HeaderMedium", 48)
-	t.set_font("font", "HeaderMedium", title_font)
-	t.set_type_variation("HeaderMedium", "Label")
-	t.set_font_size("font_size", "HeaderSmall", 30)
-	t.set_font("font", "HeaderSmall", title_font)
-	t.set_type_variation("HeaderSmall", "Label")
-	var tab := StyleBoxFlat.new()
-	tab.bg_color = Color(BLUE, 0.45)
-	tab.set_content_margin_all(10)
-	t.set_stylebox("tab_selected", "TabContainer", tab)
-	var tab_u := tab.duplicate()
-	tab_u.bg_color = Color(0, 0, 0, 0.25)
-	t.set_stylebox("tab_unselected", "TabContainer", tab_u)
-	t.set_stylebox("tab_hovered", "TabContainer", tab)
-	var tp := StyleBoxFlat.new()
-	tp.bg_color = Color(0, 0, 0, 0.2)
-	tp.set_content_margin_all(16)
-	t.set_stylebox("panel", "TabContainer", tp)
-	return t
+# ------------------------------------------------------------------------------------- text guard
+## No text is ever cut off: any label or button set to clip, trim with "..." or cap its lines is
+## switched to wrap onto more lines instead (checked once, right after it enters the tree).
+func _on_node_added(n: Node) -> void:
+	if n is Label or n is Button:
+		_guard_text.call_deferred(n)
+
+
+static func guard_text(c: Control) -> void:
+	if c is Label:
+		var l := c as Label
+		if l.clip_text or l.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING or l.max_lines_visible > 0:
+			l.clip_text = false
+			l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			l.max_lines_visible = -1
+			if l.autowrap_mode == TextServer.AUTOWRAP_OFF and not l.text.contains("\n"):
+				var f: Font = l.get_theme_font("font")
+				var w := f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x if f else 200.0
+				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				l.custom_minimum_size.x = maxf(l.custom_minimum_size.x, minf(w + 2.0, 240.0))
+	elif c is Button:
+		var b := c as Button
+		if b.text != "" and (b.clip_text or b.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING):
+			b.clip_text = false
+			b.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			if not (b.get_parent() is HBoxContainer):
+				b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _guard_text(n: Node) -> void:
+	if is_instance_valid(n) and n is Control:
+		guard_text(n as Control)
+
+
+# ---------------------------------------------------------------------------------- fit to screen
+## Keeps a panel entirely inside the window: lists inside it get fewer rows per page until it
+## fits, then it is nudged back on screen. Runs when a panel opens and when the window resizes.
+func fit_to_screen(c: Control) -> void:
+	if not is_instance_valid(c) or c.has_meta("_fitting"):
+		return
+	c.set_meta("_fitting", true)
+	await _fit(c)
+	if is_instance_valid(c):
+		c.remove_meta("_fitting")
+
+
+func _fit(c: Control) -> void:
+	var tree := get_tree()
+	for i in 10:
+		await tree.process_frame
+		await tree.process_frame
+		if not is_instance_valid(c) or not c.is_inside_tree():
+			return
+		var vp := c.get_viewport_rect().grow(-12.0)
+		var r := c.get_global_rect()
+		var over := maxf(0.0, r.size.y - vp.size.y)
+		if over > 1.0:
+			var pagers: Array = []
+			for pg in c.find_children("*", "Pager", true, false):
+				if (pg as Control).is_visible_in_tree() and (pg as Control).size.y > 130.0:
+					pagers.append(pg)
+			if pagers.is_empty():
+				break
+			for pg in pagers:
+				pg.max_px = maxf(120.0, (pg as Control).size.y - over / pagers.size() - 4.0)
+			continue
+		# Fits. If lists were shrunk earlier and there is now room, give it back once.
+		var slack := vp.size.y - r.size.y
+		if slack > 60.0 and not c.has_meta("_regrown"):
+			var shrunk: Array = []
+			for pg in c.find_children("*", "Pager", true, false):
+				if (pg as Control).is_visible_in_tree() and pg.max_px < INF and pg.page_count > 1:
+					shrunk.append(pg)
+			if not shrunk.is_empty():
+				c.set_meta("_regrown", true)
+				for pg in shrunk:
+					pg.max_px = pg.max_px + (slack - 30.0) / shrunk.size()
+				continue
+		# Make sure it sits inside the window.
+		var d := Vector2.ZERO
+		if r.position.y < vp.position.y:
+			d.y = vp.position.y - r.position.y
+		elif r.end.y > vp.end.y:
+			d.y = vp.end.y - r.end.y
+		if r.position.x < vp.position.x:
+			d.x = vp.position.x - r.position.x
+		elif r.end.x > vp.end.x:
+			d.x = vp.end.x - r.end.x
+		if d != Vector2.ZERO:
+			c.offset_left += d.x
+			c.offset_right += d.x
+			c.offset_top += d.y
+			c.offset_bottom += d.y
+			continue
+		break
 
 
 # ------------------------------------------------------------------------------------------ toasts
 func notify(text: String, seconds: float = 3.0) -> void:
 	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(INK, 0.85)
-	sb.border_color = BLUE
-	sb.border_width_left = 4
-	sb.set_content_margin_all(12)
-	pc.add_theme_stylebox_override("panel", sb)
+	pc.theme_type_variation = "Toast"
 	var l := Label.new()
 	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 560
 	pc.add_child(l)
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toasts.add_child(pc)
+	while _toasts.get_child_count() > 4:
+		var old := _toasts.get_child(0)
+		_toasts.remove_child(old)
+		old.queue_free()
+	pc.modulate.a = 0.0
+	pc.create_tween().tween_property(pc, "modulate:a", 1.0, 0.18)
 	var tw := pc.create_tween()
 	tw.tween_interval(seconds)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.4)
@@ -121,6 +175,12 @@ func open_panel(c: Control, pause_game: bool = false) -> void:
 	_panels.append(c)
 	c.set_meta("pauses", pause_game)
 	_panel_host.add_child(c)
+	# Panels that don't place themselves (top-left anchored at 0,0) are centred once they have
+	# a size, so nothing opens half off-screen.
+	if c.anchor_left == 0.0 and c.anchor_right == 0.0 and c.anchor_top == 0.0 and c.anchor_bottom == 0.0 and c.position == Vector2.ZERO:
+		_center_when_sized.call_deferred(c)
+	fit_to_screen.call_deferred(c)
+	c.resized.connect(func(): fit_to_screen.call_deferred(c))
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var p := GameState.get_player()
 	if p and p.has_method("set_input_enabled"):
@@ -152,10 +212,19 @@ func close_panel(c: Control = null) -> void:
 				p.set_input_enabled(true)
 
 
-## Center a panel on screen (call after it has its size).
+## Center a panel on screen (call after it has its size). Panels taller or wider than the
+## screen are clamped so their header and close button stay visible.
 func center(c: Control) -> void:
 	c.reset_size()
-	c.position = ((_panel_host.size - c.size) * 0.5).floor()
+	var vs: Vector2 = _panel_host.size
+	c.position = ((vs - c.size) * 0.5).floor().max(Vector2(16, 16))
+
+
+func _center_when_sized(c: Control) -> void:
+	if not is_instance_valid(c) or not c.is_inside_tree():
+		return
+	if c.anchor_left == 0.0 and c.anchor_right == 0.0 and c.position == Vector2.ZERO:
+		center(c)
 
 
 func is_panel_open() -> bool:
@@ -201,7 +270,7 @@ func open_action_menu(target: Interactable, actor: Node) -> void:
 	title.text = target.display_name
 	outer.add_child(title)
 	# Long lists (NPCs offer dozens of Life actions) scroll instead of running off screen.
-	var scroll := ScrollContainer.new()
+	var scroll := Pager.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var vh: float = get_viewport().get_visible_rect().size.y
 	scroll.custom_minimum_size = Vector2(460, minf(acts.size() * 46.0, vh * 0.62))
