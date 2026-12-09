@@ -87,6 +87,8 @@ func _set_channel(i: int) -> void:
 	var guide: Array = []
 	for k in CHANNELS.size():
 		guide.append("%d %s: %s" % [k + 2, CHANNELS[k].name, CHANNELS[k].shows[_slot()]])
+	_guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_guide.custom_minimum_size.x = 0
 	_guide.text = "Now playing   ·   " + "   ·   ".join(guide)
 
 

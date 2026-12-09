@@ -52,14 +52,14 @@ func _ready() -> void:
 		open_only.text = "Only jobs I can get"
 		open_only.toggled.connect(func(_b): refresh())
 		top.add_child(open_only)
-	var scroll := ScrollContainer.new()
+	var scroll := Pager.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(scroll)
-	text = RichTextLabel.new()
-	text.bbcode_enabled = true
-	text.fit_content = true
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(text)
+	_list = VBoxContainer.new()
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("separation", 14)
+	scroll.add_child(_list)
+	text = RichTextLabel.new()   # kept for callers that read the board text
 	var close := Button.new()
 	close.text = "Close"
 	close.pressed.connect(on_back)
@@ -72,8 +72,30 @@ func _js() -> Node:
 	return get_node_or_null("/root/JobSystem")
 
 
+var _list: VBoxContainer
+
+
+## One block per company, so pages break between companies, never inside one.
 func refresh() -> void:
-	text.text = build_text()
+	var all := build_text()
+	text.text = all
+	if _list == null:
+		return
+	for ch in _list.get_children():
+		ch.queue_free()
+	var marker := "[b][font_size=22]"
+	var parts := all.split(marker)
+	for i in parts.size():
+		var part: String = parts[i]
+		if part.strip_edges() == "":
+			continue
+		var rt := RichTextLabel.new()
+		rt.bbcode_enabled = true
+		rt.fit_content = true
+		rt.scroll_active = false
+		rt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rt.text = (marker if i > 0 else "") + part.strip_edges(false, true)
+		_list.add_child(rt)
 
 
 const PERK_TEXT := {"free_meal": "free staff meal", "tip_pool": "shared tip pool (+30% tips)", "staff_discount": "staff discount",

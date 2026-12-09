@@ -61,8 +61,8 @@ static func spacer() -> Control:
 	return c
 
 
-static func scroll(child: Control, min_size: Vector2 = Vector2.ZERO) -> ScrollContainer:
-	var s := ScrollContainer.new()
+static func scroll(child: Control, min_size: Vector2 = Vector2.ZERO) -> Pager:
+	var s := Pager.new()
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL

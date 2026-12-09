@@ -14,7 +14,7 @@ func _ready() -> void:
 	t.text = "POLICE RECORD"
 	t.theme_type_variation = "HeaderLarge"
 	v.add_child(t)
-	var sc := ScrollContainer.new()
+	var sc := Pager.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(sc)
 	var body := VBoxContainer.new()

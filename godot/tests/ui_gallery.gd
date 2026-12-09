@@ -9,6 +9,10 @@ var out := "/tmp/ui_gallery"
 var only: Array = []
 var bg_path := ""
 var live := false
+var win_size := Vector2i(1920, 1080)
+var shots := true
+var report: FileAccess
+var issue_count := 0
 
 
 func frames(n: int) -> void:
@@ -26,9 +30,55 @@ func want(n: String) -> bool:
 
 func snap(n: String, f: int = 12) -> void:
 	await frames(f)
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(out.path_join(n + ".png"))
+	_audit(n)
+	if shots:
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(out.path_join(n + ".png"))
+	await _audit_tabs(n)
 	print("SHOT ", n)
+
+
+func _audit(n: String) -> void:
+	if OS.get_environment("PAGER_DEBUG") != "":
+		for pg in get_tree().root.find_children("*", "Pager", true, false):
+			if (pg as Control).is_visible_in_tree():
+				var vis: Array = []
+				for it in pg._items():
+					if it.visible:
+						vis.append(int(it.get_global_rect().end.y))
+				report.store_line("  DBG pager %s bar %s vis %s pages %s list %s" % [pg.get_global_rect(), pg._bar.get_global_rect(), vis, pg._pages.size(), pg._list])
+	var issues := UiAudit.audit(get_tree().root)
+	issue_count += issues.size()
+	report.store_line("== %s  (%d issues, %d texts checked)" % [n, issues.size(), UiAudit.checked])
+	for i in issues:
+		report.store_line("  " + i)
+	report.flush()
+
+
+## Every tab of every tab strip on screen gets audited too (sub-tabs of finances, settings...).
+func _audit_tabs(n: String) -> void:
+	var tcs: Array = []
+	for tc in get_tree().root.find_children("*", "TabContainer", true, false):
+		if (tc as TabContainer).is_visible_in_tree():
+			tcs.append(tc)
+	for tc in tcs:
+		var t := tc as TabContainer
+		if not is_instance_valid(t) or t.get_tab_count() >= 8:
+			continue
+		var was := t.current_tab
+		for i in t.get_tab_count():
+			if i == was:
+				continue
+			t.current_tab = i
+			await frames(2)   # strict: a tab must look right within 2 frames of opening
+			var tag := "%s [%s]" % [n, t.get_tab_title(i)]
+			_audit(tag)
+			if shots and only.size() > 0:
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(out.path_join(n + "-" + t.get_tab_title(i).to_lower().replace(" ", "-") + ".png"))
+		if is_instance_valid(t):
+			t.current_tab = was
+			await frames(2)
 
 
 func close() -> void:
@@ -48,17 +98,25 @@ func _ready() -> void:
 			bg_path = a.substr(5)
 		elif a == "--live":
 			live = true
+		elif a.begins_with("--size="):
+			var p := a.substr(7).split("x")
+			win_size = Vector2i(int(p[0]), int(p[1]))
+		elif a == "--noshot":
+			shots = false
 		elif out == "/tmp/ui_gallery" and not a.begins_with("-") and a.contains("/"):
 			out = a
 		else:
 			only.append(a)
 	DirAccess.make_dir_recursive_absolute(out)
+	report = FileAccess.open(out.path_join("audit-%dx%d.txt" % [win_size.x, win_size.y]), FileAccess.WRITE)
 	Settings.fullscreen = false
 	Settings.apply()
-	get_window().size = Vector2i(1920, 1080)
+	get_window().size = win_size
 	get_tree().set_meta("shown_controls_hint", true)
 	await _run()
-	print("UI GALLERY DONE")
+	report.store_line("TOTAL ISSUES %d" % issue_count)
+	report.close()
+	print("UI GALLERY DONE, issues: ", issue_count, " viewport ", get_viewport().get_visible_rect().size)
 	get_tree().quit()
 
 
@@ -253,4 +311,99 @@ func _run() -> void:
 		await wait_s(2.0)
 		GameClock.paused = true
 		await snap("20-police", 20)
+		await close()
+
+	await _extras()
+
+
+func _open(n: String, c: Control, f: int = 20) -> void:
+	if not want(n) or c == null:
+		return
+	UI.open_panel(c)
+	await snap(n, f)
+	await close()
+
+
+func _extras() -> void:
+	# Phone: every app.
+	if want("12-phone-all"):
+		Phone.open()
+		await frames(10)
+		for a in PhoneApps.APPS:
+			if Phone._ui and Phone._ui.has_method("show_app"):
+				Phone._ui.show_app(str(a[0]))
+				await snap("12-phone-" + str(a[0]), 10)
+		for a in ["notifications", "new_message", "calendar_add", "school", "police"]:
+			if Phone._ui:
+				Phone._ui.show_app(a)
+				await snap("12-phone-" + a, 10)
+		await close()
+		Phone._ui = null
+	for t in ["catalog", "mine", "degrees", "transcript", "loans"]:
+		if want("19b-registrar-" + t):
+			Education.open_registrar(t)
+			await snap("19b-registrar-" + t, 16)
+			await close()
+	if want("19c-homework"):
+		Education.open_homework()
+		await snap("19c-homework", 16)
+		await close()
+	if want("19d-cert-exams"):
+		Education.open_cert_exams()
+		await snap("19d-cert-exams", 16)
+		await close()
+	if want("21-tv"):
+		Interactions.open_tv()
+		await snap("21-tv", 20)
+		await close()
+	if want("21b-computer"):
+		Interactions.open_computer()
+		await snap("21b-computer", 20)
+		await close()
+	var dp: Control = load("res://vehicles/ui/dealer_panel.gd").new()
+	dp.set("focus_model", "")
+	await _open("22-dealer", dp)
+	await _open("22b-garage", Vehicles.make_garage_panel())
+	await _open("23-record", load("res://crime/ui/record_panel.gd").new())
+	var tk: Control = load("res://crime/ui/ticket_panel.gd").new()
+	tk.setup(null, {"violations": ["speeding", "running_red_light"]})
+	await _open("23b-ticket", tk)
+	var pid := ""
+	for k in Property.holdings:
+		pid = str(k)
+		break
+	if pid != "":
+		var sp: Control = load("res://economy/ui/safe_panel.gd").new()
+		sp.set("pid", pid)
+		await _open("24-safe", sp)
+		var fs: Control = load("res://economy/ui/furniture_shop.gd").new()
+		fs.set("pid", pid)
+		await _open("24b-furniture-shop", fs)
+	if want("25-kitchen"):
+		Inventory.open_kitchen()
+		await snap("25-kitchen", 20)
+		await close()
+	if want("25b-gift"):
+		var b3: Array = NPCs.loaded_bodies()
+		if b3.size() > 0:
+			Inventory.open_gift_picker(str(b3[0].get("npc_id") if b3[0].get("npc_id") != null else ""))
+			await snap("25b-gift", 20)
+		await close()
+	for jid in JobSystem.jobs:
+		var ap: Control = load("res://jobs/ui/application_panel.gd").new().for_job(str(jid))
+		await _open("26-application", ap)
+		break
+	if want("27-darts"):
+		Activities.open_throw_game("darts", 5.0)
+		await snap("27-darts", 20)
+		await close()
+	if want("27b-workout"):
+		Activities.open_workout()
+		await snap("27b-workout", 20)
+		await close()
+	if want("28-save-slots"):
+		var ss = load("res://ui/save_slots.gd")
+		if ss:
+			ss.open_as_panel(true)
+			await snap("28-save-slots", 20)
 		await close()

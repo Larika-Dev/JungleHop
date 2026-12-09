@@ -121,7 +121,7 @@ func _ready() -> void:
 	var cash := UiStyle.label("Everyone starts with $%s in cash. Your body, look and clothes change as you live." % str(GameState.STARTING_CASH), 0, UiStyle.TEXT_DIM, true)
 	cash.theme_type_variation = "Muted"
 	hv.add_child(cash)
-	var scroll := ScrollContainer.new()
+	var scroll := Pager.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sv2.add_child(scroll)

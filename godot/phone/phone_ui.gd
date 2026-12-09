@@ -9,7 +9,7 @@ var _status: Label
 var _title: Label
 var _stack: Array = []   # [[app, arg]]
 var _current: Array = ["home", null]
-var _scroll: ScrollContainer
+var _scroll: Pager
 
 
 func _ready() -> void:

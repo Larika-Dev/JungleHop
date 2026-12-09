@@ -1292,6 +1292,14 @@ func _update_gps() -> void:
 func _process(_d: float) -> void:
 	if _gps and _gps.visible and Engine.get_process_frames() % 10 == 0:
 		_update_gps()
+	if _banner_box:
+		# Banners never sit on top of the phone, a menu, or the driving gauges.
+		var ui := get_node_or_null("/root/UI")
+		_banner_box.visible = _ui == null and not (ui and ui.is_panel_open())
+		var veh := get_node_or_null("/root/Vehicles")
+		var lift := 300.0 if veh and veh.has_method("is_driving") and veh.is_driving() else 0.0
+		_banner_box.offset_bottom = -36.0 - lift
+		_banner_box.offset_top = -36.0 - lift
 
 
 func open(app: String = "") -> void:

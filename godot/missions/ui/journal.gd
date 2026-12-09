@@ -42,7 +42,7 @@ func _build() -> void:
 
 
 func _page(name: String, rows: Array) -> Control:
-	var sc := ScrollContainer.new()
+	var sc := Pager.new()
 	sc.name = name
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var v := VBoxContainer.new()

@@ -56,7 +56,7 @@ static func vbox(parent: Node, sep: int = 8) -> VBoxContainer:
 
 
 static func scroll(parent: Node, min_h: float = 360.0) -> VBoxContainer:
-	var sc := ScrollContainer.new()
+	var sc := Pager.new()
 	sc.custom_minimum_size = Vector2(0, min_h)
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

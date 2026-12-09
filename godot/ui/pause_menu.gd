@@ -138,6 +138,9 @@ func _embed(c: Control) -> void:
 	c.offset_top = 0
 	c.grow_horizontal = Control.GROW_DIRECTION_END
 	c.grow_vertical = Control.GROW_DIRECTION_END
+	# Lists inside the pause menu share the screen with its header and tabs.
+	for pg in c.find_children("*", "Pager", true, false):
+		pg.max_fraction = 0.55
 	for b in c.find_children("*", "Button", true, false):
 		var t: String = (b as Button).text
 		if t.begins_with("Close") or t.begins_with("Leave") or t == "Done":

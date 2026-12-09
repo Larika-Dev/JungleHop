@@ -58,7 +58,7 @@ func _ready() -> void:
 	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(sub_label)
 	col.add_child(HSeparator.new())
-	var scroll := ScrollContainer.new()
+	var scroll := Pager.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)

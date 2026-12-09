@@ -42,7 +42,7 @@ func _init() -> void:
 	blocked.button_pressed = show_blocked
 	blocked.toggled.connect(func(on): show_blocked = on; _rebuild())
 	root.add_child(blocked)
-	var scroll := ScrollContainer.new()
+	var scroll := Pager.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
