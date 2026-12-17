@@ -385,8 +385,8 @@ func finish(how: String) -> Dictionary:
 			if c >= 65.0 and (romance >= 10.0 or c >= 78.0):
 				kiss = true
 				dr += 8.0
-				text = "They lean in too."
-				note = "A real first-kiss moment." if romance < 40.0 else "Perfect end to the night."
+				text = "Mm. I was hoping you'd do that."
+				note = "They lean in too. A real first-kiss moment." if romance < 40.0 else "They lean in too. Perfect end to the night."
 			else:
 				dr -= 8.0
 				df -= 3.0

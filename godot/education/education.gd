@@ -22,7 +22,7 @@ const CATALOG := preload("res://education/catalog.gd")
 const BANK := preload("res://education/questions/question_bank.gd")
 const HOMEWORK_SCENE := "res://education/ui/homework_screen.tscn"
 const REGISTRAR_SCENE := "res://education/ui/registrar_panel.tscn"
-const LECTURE_SCRIPT := "res://education/ui/lecture_screen.gd"
+const LECTURE_SCENE := "res://education/ui/lecture_screen.tscn"
 
 const MAX_HINTS := 10
 const MAX_HOMEWORK_ATTEMPTS := 2
@@ -454,14 +454,7 @@ func open_lecture() -> Node:
 	if not s.ok:
 		_notify(s.reason)
 		return null
-	var ui := _node("UI")
-	var node: Control = load(LECTURE_SCRIPT).new()
-	if ui and ui.has_method("open_panel"):
-		ui.open_panel(node)
-	else:
-		add_child(node)
-	node.setup({"education": self, "session": s})
-	return node
+	return _show(LECTURE_SCENE, {"education": self, "session": s})
 
 func _now_minutes() -> float:
 	var clock := _node("GameClock")

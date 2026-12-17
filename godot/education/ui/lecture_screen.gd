@@ -131,7 +131,8 @@ func _finish() -> void:
 	else:
 		add_text("No new notes this time.", 18, UiStyle.TEXT_DIM)
 	var id := str(session.course_id)
-	add_text("Attendance: %d classes attended, %d missed. Participation: %.0f%% (15%% of your grade)." % [edu.lectures_attended(id), edu.lectures_missed(id), float(result.get("participation", 0.0))], 17)
+	var att: int = edu.lectures_attended(id)
+	add_text("Attendance: %d %s attended, %d missed. Participation: %.0f%% (15%% of your grade)." % [att, "class" if att == 1 else "classes", edu.lectures_missed(id), float(result.get("participation", 0.0))], 17)
 	if float(session.get("late", 0.0)) < 10.0:
 		add_text("+1 hint for showing up on time.", 16, PALETTE.BIKE_LANE_GREEN.lightened(0.3))
 	add_footer("Leave", close)

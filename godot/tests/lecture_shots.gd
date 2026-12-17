@@ -7,7 +7,7 @@ var out := "/tmp/lecture"
 
 
 func snap(name: String) -> void:
-	for i in 4:
+	for i in 15:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(out.path_join(name + ".png"))
@@ -31,7 +31,8 @@ func _ready() -> void:
 	layer.add_child(bg)
 	await get_tree().process_frame
 	Education.free_mode = true
-	var id := "BIO 101" if Education.CATALOG.course_ids().has("BIO 101") else str(Education.CATALOG.course_ids()[24])
+	var id := str(Education.CATALOG.course_ids()[0])
+	print("enroll ", Education.can_enroll(id))
 	var sch := Lectures.schedule_for(id)
 	var day := 1
 	while not (((day - 1) % 7) in sch.days):
@@ -60,6 +61,8 @@ func _ready() -> void:
 	var hw: Control = Education.open_homework()
 	var notes: Array = Education.notes_for(id, 0)
 	hw._start_homework(id, 0)
+	for i in 10:
+		await get_tree().process_frame
 	hw.q_index = int(notes[0]) if not notes.is_empty() else 0
 	hw.show_question()
 	await snap("06-homework-notes")
