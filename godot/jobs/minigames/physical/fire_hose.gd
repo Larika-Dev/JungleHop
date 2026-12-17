@@ -22,6 +22,7 @@ var time_limit := 45.0
 
 func _setup() -> void:
 	set_camera(Vector3(0, 0.95, 0.95), Vector3(0, 0.0, -0.15))
+	WorkplaceSet.ground(self, Color("#3A3B3D"), Color("#1E2024"))  # ASPHALT_PATCH street
 	add_box(Vector3(1.8, 0.01, 1.2), Color(0.29, 0.29, 0.3), Vector3(0, -0.01, 0))
 	add_box(Vector3(1.2, 0.02, 0.62), Color(0.61, 0.31, 0.22), Vector3(0, 0, -0.18))  # facade laid flat (BRICK)
 	for r in ROWS:

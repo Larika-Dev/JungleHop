@@ -32,6 +32,7 @@ var _patty_quality: Array = []
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.05, 0.8), Vector3(0, 0, -0.08))
+	WorkplaceSet.counter(self, "kitchen", Vector2(1.6, 0.95))
 	add_box(Vector3(1.6, 0.03, 0.95), Color(0.62, 0.64, 0.65), Vector3(0, -0.03, 0))  # steel counter
 	add_box(Vector3(0.42, 0.02, 0.3), Color(0.15, 0.15, 0.16), Vector3(-0.5, 0, -0.22))  # flat-top
 	add_label("Grill", Vector3(-0.5, 0.06, -0.38), 0.03)

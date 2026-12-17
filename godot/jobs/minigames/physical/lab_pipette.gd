@@ -21,6 +21,7 @@ var well_nodes: Dictionary = {}
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.0, 0.7), Vector3(0, 0, -0.08))
+	WorkplaceSet.counter(self, "lab", Vector2(1.6, 1.0))
 	add_box(Vector3(1.6, 0.02, 1.0), Color(0.2, 0.22, 0.24), Vector3(0, -0.02, 0))  # bench
 	add_box(Vector3(0.62, 0.015, 0.44), Color(0.92, 0.92, 0.95), Vector3(0.12, 0, -0.08))  # plate
 	for r in ROWS.size():

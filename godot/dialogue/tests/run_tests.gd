@@ -116,6 +116,32 @@ func _initialize() -> void:
 		print("   - ", o.label)
 	D.end_conversation("demo_npc")
 
+	# The NPC asks the player something: two answers lead the options and the talk goes on.
+	check(D.question_kind("Sam! Did you sign the petition about the bike lanes?") == "yesno", "petition line is a yes/no question")
+	check(D.question_kind("Remember when we got lost driving to the coast?") == "remember", "remember question")
+	check(D.question_kind("How was your day?") == "how", "how question")
+	check(D.question_kind("Want to learn a two-step?") == "offer", "offer question")
+	check(D.question_kind("You lost, or just exploring?") == "", "either/or is not yes/no")
+	check(D.question_kind("Nice weather today.") == "", "statement asks nothing")
+	var ans: Array = D.answer_options("Did you sign the petition?")
+	check(ans.size() == 2 and ans[0].labels.has("Yes, I did."), "did-you answers use the verb")
+	var asked := 0
+	var answered := 0
+	for i in 400:
+		var nid := "q_npc_%d" % i
+		var st0: Dictionary = D.start_conversation(nid, {"personality": ids[i % ids.size()], "stage": ["acquaintance", "friend", "close_friend"][i % 3], "romance": "none", "player": "Sam"})
+		if D.question_kind(st0.npc_line) != "":
+			asked += 1
+			check(st0.options.size() <= 6 and st0.options.size() >= 4, "answer options keep 4-6 choices")
+			check(st0.options[0].id == "answer_yes" and st0.options[1].id == "answer_no", "answers lead the options")
+			var st1: Dictionary = D.choose(nid, "answer_yes" if i % 2 == 0 else "answer_no")
+			check(st1.npc_line != "" and not st1.get("ended", false), "NPC reacts to the answer and talk continues")
+			check(st1.options.size() >= 4, "options offered after an answer")
+			answered += 1
+		D.end_conversation(nid)
+	check(asked > 0, "some greetings ask the player something (got %d)" % asked)
+	print("questions answered: ", answered, " of ", asked)
+
 	if failures == 0:
 		print("ALL DIALOGUE TESTS PASSED")
 	else:

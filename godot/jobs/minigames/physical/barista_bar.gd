@@ -20,6 +20,7 @@ var ticket: Label3D
 
 func _setup() -> void:
 	set_camera(Vector3(0, 0.95, 0.75), Vector3(0, 0, -0.02))
+	WorkplaceSet.counter(self, "cafe", Vector2(1.3, 0.7))
 	add_box(Vector3(1.3, 0.04, 0.7), Color(0.31, 0.21, 0.14), Vector3(0, -0.04, 0))  # WALNUT_DARK counter
 	for id in STATIONS:
 		var s: Array = STATIONS[id]

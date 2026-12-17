@@ -15,6 +15,7 @@ var _last_ink := Vector3(INF, 0, 0)
 
 func _setup() -> void:
 	set_camera(Vector3(0, 0.62, 0.32), Vector3(0, 0, -0.02))
+	WorkplaceSet.ground(self, Color("#2B2422"), Color("#141010"))  # studio
 	add_box(Vector3(0.6, 0.02, 0.36), Color(0.78, 0.6, 0.48), Vector3(0, -0.02, 0))  # forearm skin
 	var m := Node3D.new()
 	m.position = Vector3(0.24, 0, 0.12)

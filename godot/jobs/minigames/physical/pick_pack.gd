@@ -22,6 +22,7 @@ var tote_label: Label3D
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.25, 0.85), Vector3(0, 0, -0.1))
+	WorkplaceSet.ground(self, Color("#8A8780"), Color("#2F3133"), 0.45)  # warehouse slab
 	add_box(Vector3(1.8, 0.01, 1.2), Color(0.62, 0.61, 0.58), Vector3(0, -0.01, 0))  # SEALED_CONCRETE
 	var labels := []
 	for r in BINS_Z:

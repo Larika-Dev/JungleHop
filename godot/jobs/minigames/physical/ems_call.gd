@@ -39,6 +39,7 @@ var patient := ""
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.2, 0.75), Vector3(0, 0, -0.08))
+	WorkplaceSet.ground(self, Color("#9DA3A8"), Color("#2A2E33"), 0.3)  # ambulance bay concrete
 	add_box(Vector3(1.8, 0.01, 1.2), Color(0.85, 0.86, 0.84), Vector3(0, -0.01, 0))
 	add_box(Vector3(0.36, 0.02, 0.86), Color(0.25, 0.3, 0.38), Vector3(0, 0, -0.06))  # cot
 	add_box(Vector3(0.12, 0.03, 0.12), Color(0.85, 0.7, 0.6), SITES.head)  # head

@@ -19,6 +19,7 @@ var _n := 0
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.25, 0.8), Vector3(0, 0, -0.1))
+	WorkplaceSet.ground(self, Color("#9E9A8F"), Color("#3B3A38"), 0.305)  # VCT_B aisles
 	add_box(Vector3(1.7, 0.01, 1.1), Color(0.64, 0.48, 0.31), Vector3(0, -0.01, 0))
 	for t in TYPES.size():
 		var z := -0.42 + t * 0.2

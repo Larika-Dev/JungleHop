@@ -22,6 +22,7 @@ var _dir := 1.0
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.25, 0.8), Vector3(0, 0, -0.1))
+	WorkplaceSet.ground(self, Color("#4E6A30"), Color("#55606A"))  # roadside verge
 	add_box(Vector3(1.8, 0.01, 1.2), Color(0.37, 0.5, 0.25), Vector3(0, -0.01, 0))
 	add_box(Vector3(1.8, 0.012, 0.3), Color(0.29, 0.29, 0.3), Vector3(0, 0, LANE_Z))  # ASPHALT_AGED
 	add_box(Vector3(0.04, 0.012, 0.3), Color(0.93, 0.93, 0.9), Vector3(0.3, 0.001, LANE_Z))  # stop line

@@ -12,6 +12,7 @@ var _n := 0
 
 func _setup() -> void:
 	set_camera(Vector3(0, 0.95, 0.55), Vector3(0, 0, -0.02))
+	WorkplaceSet.counter(self, "lab", Vector2(1.2, 0.8))
 	add_box(Vector3(1.2, 0.03, 0.8), Color(0.96, 0.96, 0.95), Vector3(0, -0.03, 0))  # PAINT_HOSPITAL bench
 	add_cylinder(0.22, 0.04, Color(0.56, 0.58, 0.59), Vector3(0, -0.01, -0.05))
 	for i in SLOTS:

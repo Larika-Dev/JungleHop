@@ -9,6 +9,7 @@ var tufts: Array = []  # {pos, keep: bool, cut: bool, node}
 
 func _setup() -> void:
 	set_camera(Vector3(0, 0.55, 0.32), Vector3(0, 0, -0.01))
+	WorkplaceSet.ground(self, Color("#2F3133"), Color("#1A1A1A"))  # salon floor
 	add_box(Vector3(0.7, 0.02, 0.5), Color(0.17, 0.14, 0.13), Vector3(0, -0.03, 0))  # cape
 	add_cylinder(HEAD_R + 0.01, 0.01, Color(0.78, 0.6, 0.48), Vector3(0, -0.01, 0))
 	var c := Node3D.new()

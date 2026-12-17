@@ -37,6 +37,7 @@ var _n := 0
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.1, 0.75), Vector3(0, 0, -0.05))
+	WorkplaceSet.counter(self, "retail", Vector2(1.7, 1.0))
 	add_box(Vector3(1.7, 0.03, 1.0), Color(0.36, 0.37, 0.38), Vector3(0, -0.03, 0))
 	add_box(Vector3(0.6, 0.01, 0.22), Color(0.12, 0.12, 0.13), Vector3(-0.5, 0, -0.2))  # belt
 	add_label("Belt", Vector3(-0.5, 0.05, -0.34), 0.025)
@@ -61,7 +62,7 @@ func _setup() -> void:
 	add_box(Vector3(0.14, 0.01, 0.12), Color(0.55, 0.45, 0.3), Vector3(-0.3, 0, 0.3))
 	add_label("Change tray", Vector3(-0.3, 0.05, 0.38), 0.022)
 	add_zone("tray", Vector3(-0.3, 0, 0.3), 0.08)
-	receipt = add_label("", Vector3(-0.62, 0.3, 0.05), 0.02, null, Color(0.9, 1, 0.9))
+	receipt = add_label("", Vector3(0.64, 0.2, 0.1), 0.02, null, Color(0.9, 1, 0.9))  # right of the scale, clear of the belt
 
 
 func _cash_maker(label: String, value: float) -> Callable:
