@@ -112,6 +112,14 @@ static func ground(mg: PhysicalMinigame, color: Color, air: Color, grid := 0.0) 
 	root.name = "WorkplaceSet"
 	mg.world_root.add_child(root)
 	_air(mg, air)
+	# daylight-neutral key so floors and aprons keep their real colour instead of going cream
+	for c in mg.world_root.get_children():
+		if c is DirectionalLight3D and c.shadow_enabled:
+			c.light_color = Color("#FFF4E5")  # SUN_NOON
+			c.light_energy = 1.05
+		elif c is WorldEnvironment:
+			c.environment.ambient_light_energy = 0.4
+			c.environment.tonemap_exposure = 1.0
 	mg.add_box(Vector3(30, 0.02, 30), color, Vector3(0, -0.035, 0), root)
 	if grid > 0.0:
 		var line := color.darkened(0.15)
