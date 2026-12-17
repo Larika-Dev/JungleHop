@@ -13,6 +13,7 @@ var scooter: Node3D
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.75, 0.55), Vector3(0, 0, -0.02))
+	WorkplaceSet.ground(self, Color("#4E6A30"), Color("#6E7E8A"))  # town edge
 	var span := GRID * BLOCK
 	add_box(Vector3(span + STREET, 0.01, span + STREET), Color(0.29, 0.29, 0.3), Vector3(0, -0.01, 0))  # ASPHALT_AGED
 	for i in GRID:

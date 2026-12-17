@@ -11,6 +11,7 @@ var spawn_timer := 0.0
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.25, 0.75), Vector3(0, 0, -0.05))
+	WorkplaceSet.ground(self, Color("#9E9A8F"), Color("#3B3A38"), 0.305)  # VCT_B beyond the mop zone
 	add_box(Vector3(FLOOR.x, 0.02, FLOOR.y), Color(0.85, 0.83, 0.78), Vector3(0, -0.02, 0))  # VCT_A
 	var mop := Node3D.new()
 	mop.position = Vector3(0.6, 0, 0.35)

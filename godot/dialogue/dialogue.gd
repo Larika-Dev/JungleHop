@@ -399,7 +399,7 @@ func start_conversation(npc, extra: Dictionary = {}) -> Dictionary:
 		if imp <= -0.45:
 			ctx = "hostile"
 	var info := _speak(npc, ctx, extra)
-	return _emit_state(npc_id, info, _offer_options(npc_id), false)
+	return _emit_state(npc_id, info, _offer_options(npc_id, info.get("text", "")), false)
 
 
 ## -1 (repelled) .. +1 (charmed). Applied once per NPC as a friendship nudge (up to ±8).
@@ -447,6 +447,8 @@ func choose(npc, option_id: String) -> Dictionary:
 	var kind: String = opt.get("kind", "talk")
 	if kind == "question":
 		return _ask_question(npc_id, opt)
+	if kind == "answer":
+		return _answer_npc(npc_id, opt)
 	_run_life_action(c.npc, opt.get("action", ""))
 	var info := _speak(c.npc, opt.reply, c.extra)
 	if kind == "end" or opt.id == "favor_no":
@@ -463,7 +465,7 @@ func choose(npc, option_id: String) -> Dictionary:
 				fav_opts.append(_option_view(o))
 			c.options = fav.options
 			return _emit_state(npc_id, info, fav_opts, false, ask.text)
-	return _emit_state(npc_id, info, _offer_options(npc_id), false)
+	return _emit_state(npc_id, info, _offer_options(npc_id, info.get("text", "")), false)
 
 func end_conversation(npc) -> void:
 	var npc_id := _npc_id(npc)
@@ -524,7 +526,7 @@ func _option_ok(o: Dictionary, st: Dictionary, extra: Dictionary, npc) -> bool:
 			return false
 	return true
 
-func _offer_options(npc_id: String) -> Array:
+func _offer_options(npc_id: String, npc_line: String = "") -> Array:
 	var c: Dictionary = _convos[npc_id]
 	var all := available_options(c.npc, c.extra)
 	var ends: Array = all.filter(func(o): return o.get("kind", "talk") == "end")
@@ -547,11 +549,115 @@ func _offer_options(npc_id: String) -> Array:
 			break
 		if not (o in picked):
 			picked.append(o)
+	# The NPC just asked something: lead with two ways to answer it (they replace
+	# general options, so the count stays within max_options).
+	var answers := answer_options(npc_line)
+	if not answers.is_empty():
+		while picked.size() + answers.size() > max_n:
+			var drop := -1
+			for j in range(picked.size() - 1, -1, -1):
+				if picked[j].get("kind", "talk") != "end":
+					drop = j
+					break
+			if drop < 0:
+				break
+			picked.remove_at(drop)
+		picked = answers + picked
 	c.options = picked
 	var views: Array = []
 	for o in picked:
 		views.append(_option_view(o))
 	return views
+
+
+## What kind of question a line ends with: remember, how, offer, yesno, open, or "".
+static func question_kind(line: String) -> String:
+	var t := line.strip_edges().trim_suffix("\"").strip_edges()
+	if not t.ends_with("?"):
+		return ""
+	# the last sentence (after the last . or ! that ends a sentence)
+	var last := t
+	for sep in [". ", "! ", "? "]:
+		var k := last.rfind(sep, last.length() - 2)
+		if k >= 0:
+			last = last.substr(k + 2)
+	var words := last.to_lower().replace(",", " ").replace("!", " ").split(" ", false)
+	if words.is_empty():
+		return ""
+	var w0: String = words[0]
+	var w1: String = words[1] if words.size() > 1 else ""
+	if words.has("or"):
+		return ""  # "lost, or just exploring?" wants a real answer, not yes/no
+	if w0 == "remember" or (w0 == "do" and w1 == "you" and words.size() > 2 and words[2] == "remember"):
+		return "remember"
+	if w0 in ["how", "how's", "how'd", "how've"] and not (w1 in ["about", "come"]):
+		return "how"
+	if w0 in ["want", "wanna", "ready", "shall", "same", "fancy"] or (w0 in ["can", "could", "would", "should"] and w1 == "we") \
+			or (w0 == "let's") or (w0 == "how" and w1 == "about") or (w0 in ["want", "wanna"]) \
+			or (w0 in ["do", "would"] and w1 == "you" and words.size() > 2 and words[2] in ["want", "wanna"]):
+		return "offer"
+	if w0 in ["did", "do", "does", "are", "is", "isn't", "aren't", "have", "has", "was", "were", "will", "won't", "don't", "didn't", "you", "still", "ever", "am", "got"]:
+		return "yesno"
+	if w0 in ["what's", "what", "whats", "sup"] and words.size() <= 6:
+		return "open"
+	return ""
+
+
+## Two answer options (a yes-ish and a no-ish one) for a line that asks the player
+## something, or [] when the line asks nothing. Labels fit the question's verb.
+func answer_options(line: String) -> Array:
+	var kind := question_kind(line)
+	var defs: Dictionary = _convo_def.get("answers", {})
+	if kind == "" or not defs.has(kind):
+		return []
+	var d: Dictionary = defs[kind]
+	var yes_labels: Array = d.yes.labels
+	var no_labels: Array = d.no.labels
+	if kind == "yesno":
+		var verb := _lead_verb(line)
+		var tuned: Dictionary = d.get("by_verb", {}).get(verb, {})
+		if not tuned.is_empty():
+			yes_labels = tuned.yes
+			no_labels = tuned.no
+	return [
+		{"id": "answer_yes", "kind": "answer", "labels": yes_labels, "answer": kind, "positive": true},
+		{"id": "answer_no", "kind": "answer", "labels": no_labels, "answer": kind, "positive": false},
+	]
+
+
+## "did you", "are you"... -> "did_you"; anything else -> "".
+static func _lead_verb(line: String) -> String:
+	var t := line.strip_edges().trim_suffix("\"").strip_edges()
+	for sep in [". ", "! ", "? "]:
+		var k := t.rfind(sep, t.length() - 2)
+		if k >= 0:
+			t = t.substr(k + 2)
+	var words := t.to_lower().replace(",", " ").split(" ", false)
+	if words.size() >= 2 and words[1] == "you":
+		return words[0] + "_you"
+	return ""
+
+
+## The player answered the NPC's question: the NPC reacts, the relationship moves a
+## little (offers accepted and "how was your day" honesty count most), and talk goes on.
+func _answer_npc(npc_id: String, opt: Dictionary) -> Dictionary:
+	var c: Dictionary = _convos[npc_id]
+	var defs: Dictionary = _convo_def.get("answers", {})
+	var d: Dictionary = defs.get(opt.get("answer", ""), {})
+	var side: Dictionary = d.get("yes" if opt.get("positive", true) else "no", {})
+	var replies: Array = side.get("replies", ["Okay."])
+	var text: String = replies[_rng.randi() % replies.size()]
+	var info := {"text": text, "id": "answer.%s.%s" % [opt.get("answer", ""), "yes" if opt.get("positive", true) else "no"], "context": "answer"}
+	line_spoken.emit(npc_id, "answer", text, info.id)
+	var life := _life()
+	if life and life.get("relationships") and life.relationships.has_method("change"):
+		var fr := float(side.get("friendship", 0.0))
+		var ro := float(side.get("romance", 0.0)) if _romance(npc_id, c.extra) != "none" else 0.0
+		if fr != 0.0 or ro != 0.0:
+			life.relationships.change(npc_id, fr, ro, "Answered a question")
+	if side.get("action", "") != "":
+		_run_life_action(c.npc, side.action)
+	return _emit_state(npc_id, info, _offer_options(npc_id), false)
 
 func _option_view(o: Dictionary) -> Dictionary:
 	var labels: Array = o.get("labels", [o.id])
@@ -593,7 +699,7 @@ func _answer_question(npc_id: String, opt: Dictionary, accepted: bool) -> Dictio
 		return _finish(npc_id, info)
 	# Accepted: the relationship moved on (Life sets the flags), offer the new options.
 	c.extra.erase("romance")
-	return _emit_state(npc_id, info, _offer_options(npc_id), false)
+	return _emit_state(npc_id, info, _offer_options(npc_id, info.get("text", "")), false)
 
 func _finish(npc_id: String, info: Dictionary) -> Dictionary:
 	var state := _emit_state(npc_id, info, [], false)

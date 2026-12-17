@@ -23,6 +23,7 @@ var _spot_ids: Array = []
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.3, 0.85), Vector3(0, 0, -0.1))
+	WorkplaceSet.ground(self, Color("#A6A29A"), Color("#3A3C3E"), 0.6)  # CONCRETE_AGED apron joints
 	add_box(Vector3(1.8, 0.01, 1.2), Color(0.74, 0.73, 0.69), Vector3(0, -0.01, 0))  # concrete apron
 	add_box(Vector3(0.3, 0.42, 0.14), Color(0.88, 0.88, 0.86), Vector3(-0.62, 0, -0.1))  # pump
 	meter = add_label("", Vector3(-0.62, 0.5, -0.02), 0.028, null, Color(0.6, 1, 0.6))

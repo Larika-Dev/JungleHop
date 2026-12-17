@@ -21,6 +21,7 @@ var _kitchen: Array = []   # {table, dish, t}
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.6, 0.6), Vector3(0, 0, -0.05))
+	WorkplaceSet.ground(self, Color("#8A6440"), Color("#2B2422"))  # dining room floor
 	add_box(Vector3(1.6, 0.01, 1.1), Color(0.64, 0.48, 0.31), Vector3(0, -0.01, 0))  # OAK_FLOOR
 	add_box(Vector3(1.2, 0.04, 0.1), Color(0.75, 0.75, 0.73), Vector3(0, 0, -0.48))  # pass
 	add_label("Kitchen pass", Vector3(0, 0.1, -0.5), 0.03)

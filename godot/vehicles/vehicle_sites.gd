@@ -142,6 +142,14 @@ func label(root: Node3D, t: String, pos: Vector3, px := 0.02, col := Color.WHITE
 	return l
 
 
+## Price tags only show (and fade in) when you walk up to the car, so a lot full of
+## them does not pile into one unreadable cluster from across the showroom.
+func _near_only(tag: Label3D, reach := 7.5) -> void:
+	tag.visibility_range_end = reach
+	tag.visibility_range_end_margin = 1.5
+	tag.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+
 func lamp(root: Node3D, pos: Vector3, col: Color, energy := 1.6, rng := 12.0) -> OmniLight3D:
 	var o := OmniLight3D.new()
 	o.position = pos
@@ -384,6 +392,7 @@ func _display_car(root: Node3D, model_id: String, color: String, pos: Vector3, y
 	var m := VehicleCatalog.get_model(model_id)
 	var tag := label(root, "%s\n%s" % [m.name, VPanel.money(float(m.price))], pos + Vector3(0, float(m.hgt) + 0.35, 0), 0.0035, Color.WHITE, yaw + PI, 6)
 	tag.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	_near_only(tag)
 	_display.append(c)
 	return c
 
@@ -636,6 +645,7 @@ func _spawn_used() -> void:
 		tag.outline_size = 8
 		tag.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		tag.position = Vector3(0, float(m.hgt) + 0.6, 0)
+		_near_only(tag)
 		c.add_child(tag)
 		_used_cars.append(c)
 

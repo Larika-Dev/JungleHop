@@ -13,6 +13,7 @@ var _counter := 0
 
 func _setup() -> void:
 	set_camera(Vector3(0, 1.0, 0.8), Vector3(0, 0, -0.08))
+	WorkplaceSet.counter(self, "kitchen", Vector2(1.5, 0.8), 0.05)
 	cook_time = 14.0 - 5.0 * difficulty
 	add_box(Vector3(1.5, 0.04, 0.8), Color(0.62, 0.62, 0.6), Vector3(0, -0.04, 0.05))  # steel prep table
 	add_box(Vector3(0.95, 0.3, 0.06), Color(0.56, 0.24, 0.17), Vector3(0, 0, -0.34))  # oven brick face

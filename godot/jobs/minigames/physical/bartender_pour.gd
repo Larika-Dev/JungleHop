@@ -26,6 +26,7 @@ var readout: Label3D
 
 func _setup() -> void:
 	set_camera(Vector3(0, 0.9, 0.7), Vector3(0, 0, -0.05))
+	WorkplaceSet.counter(self, "bar", Vector2(1.4, 0.7))
 	add_box(Vector3(1.4, 0.04, 0.7), Color(0.17, 0.14, 0.13), Vector3(0, -0.04, 0))  # PAINT_BAR_DARK bar top
 	var names := BOTTLES.keys()
 	for i in names.size():

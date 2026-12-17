@@ -942,6 +942,18 @@ func _awning(f: Face, s0: float, s1: float, ytop: float) -> void:
 			"max_w": b - a - 0.4})
 
 
+## The word a blade sign shows: the first distinctive word of the business name, skipping
+## articles and filler ("The Dogwood Acorn Mercantile" -> "DOGWOOD", "Ye Olde Waffle Hutch" -> "WAFFLE").
+static func blade_word(biz: String) -> String:
+	const SKIP := ["THE", "YE", "OLDE", "OLD", "A", "AN", "&", "AND", "OF", "LE", "LA", "EL"]
+	var words := biz.to_upper().replace("'S", "").split(" ", false)
+	for w in words:
+		var clean := w.strip_edges().trim_suffix(",").trim_suffix(".")
+		if clean.length() >= 3 and not SKIP.has(clean):
+			return clean
+	return words[0] if words.size() > 0 else biz.to_upper()
+
+
 func _blade_sign(f: Face, s: float, y: float) -> void:
 	m.group = "main"
 	m.paint(pal("IRON_BLACK"), Mesher.KIND_SMOOTH)
@@ -953,7 +965,7 @@ func _blade_sign(f: Face, s: float, y: float) -> void:
 	m.paint(pal("BRASS_WORN"), Mesher.KIND_SMOOTH)
 	_fb(f, s - 0.03, s + 0.03, y - 0.08, y - 0.05, 0.13, 0.97)
 	if biz_name != "":
-		var short := biz_name.split(" ")[0].to_upper()
+		var short := blade_word(biz_name)
 		for side in [-1.0, 1.0]:
 			labels.append({"text": short, "pos": f.p(s + side * 0.03, y + 0.4, 0.55), "n": f.a * side,
 				"size": 0.2, "color": pal("SIGN_CREAM").linear_to_srgb(), "font": "display", "lit": true, "max_w": 0.68})

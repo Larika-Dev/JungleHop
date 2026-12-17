@@ -23,6 +23,7 @@ var _n := 0
 
 func _setup() -> void:
 	set_camera(Vector3(0, 0.75, 0.85), Vector3(0, 0.12, -0.15))
+	WorkplaceSet.ground(self, Color("#8A6440"), Color("#2B2422"))  # bookstore floor
 	add_box(Vector3(1.5, 0.02, 0.9), Color(0.64, 0.48, 0.31), Vector3(0, -0.02, 0))  # OAK_FLOOR
 	add_box(Vector3(1.32, 0.42, 0.06), Color(0.31, 0.21, 0.14), Vector3(0, 0, -0.32))
 	for i in SECTIONS.size():
