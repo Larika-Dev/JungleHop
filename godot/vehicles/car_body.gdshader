@@ -5,6 +5,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://world/shaders/noise.gdshaderinc"
+#include "res://world/shaders/micro.gdshaderinc"
 
 uniform vec3 paint_color : source_color = vec3(0.7);
 uniform float paint_rough = 0.2;
@@ -37,6 +38,19 @@ void fragment() {
 	}
 	float low = 1.0 - smoothstep(0.1, 0.55, lpos.y);
 	col = mix(col, col * vec3(0.5, 0.45, 0.38), low * dirt);
+	// millimetre layer in the car's own space (it moves): orange peel in the paint, brushed and
+	// cast metal, grained plastic and rubber trim. Glass and chrome stay smooth.
+	float mamt = cm_micro_fade(length(VERTEX)) * (painted ? 1.0 : smoothstep(0.06, 0.18, rough));
+	if (mamt > 0.001) {
+		int mk = painted ? MICRO_PLASTIC : (metal > 0.5 ? MICRO_METAL : (rough > 0.75 ? MICRO_LEATHER : MICRO_PLASTIC));
+		mat3 m3 = mat3(MODEL_MATRIX);
+		vec3 ln = normalize(transpose(m3) * (mat3(INV_VIEW_MATRIX) * NORMAL));   // world -> object normal
+		vec3 mn = ln;
+		vec2 mc = cm_micro_apply(mk, lpos, ln, mamt, mn);
+		NORMAL = normalize(mat3(VIEW_MATRIX) * (inverse(transpose(m3)) * mn));
+		col *= painted ? 1.0 : mc.x;
+		rough *= mc.y;
+	}
 	ALBEDO = col;
 	ROUGHNESS = clamp(rough, 0.04, 1.0);
 	METALLIC = metal;

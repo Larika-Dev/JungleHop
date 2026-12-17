@@ -4,6 +4,7 @@
 shader_type spatial;
 render_mode diffuse_burley;
 #include "res://world/shaders/noise.gdshaderinc"
+#include "res://world/shaders/micro.gdshaderinc"
 
 uniform vec3 albedo : source_color = vec3(0.9);
 uniform int pattern = 0;
@@ -71,6 +72,16 @@ void fragment() {
 	}
 	float fw = max(length(fwidth(p)), 1e-5);
 	NORMAL = cm_bump(VERTEX, NORMAL, h * 0.0015 * cm_aa(40.0, fw));
+	// millimetre layer: wood fibres and pores, carpet pile, glaze/paint grain, plaster and concrete sand
+	int mk = pattern == 1 ? MICRO_WOOD : (pattern == 3 ? MICRO_FABRIC : (pattern == 2 ? MICRO_PLASTIC : MICRO_STONE));
+	float mamt = cm_micro_fade(length(VERTEX)) * (pattern == 3 ? 1.0 : (pattern == 0 ? 0.55 : 0.85));   // paint fills the plaster's pits
+	if (mamt > 0.001) {
+		vec3 mn = mat3(INV_VIEW_MATRIX) * NORMAL;
+		vec2 mc = cm_micro_apply(mk, cm_micro_pos(VERTEX, INV_VIEW_MATRIX), wnrm, mamt, mn);
+		NORMAL = normalize(mat3(VIEW_MATRIX) * mn);
+		col *= mc.x;
+		rough = clamp(rough * mc.y, 0.05, 1.0);
+	}
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	SPECULAR = spec;

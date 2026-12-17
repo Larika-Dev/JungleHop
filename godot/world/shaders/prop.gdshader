@@ -5,6 +5,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://world/shaders/noise.gdshaderinc"
+#include "res://world/shaders/micro.gdshaderinc"
 
 uniform bool instanced = true;
 uniform float grime = 1.0;
@@ -36,6 +37,17 @@ void fragment() {
 	// dust settles on rough up-facing surfaces (not on glossy car paint)
 	col = mix(col, vec3(0.33, 0.31, 0.28), smoothstep(0.75, 1.0, wn.y) * smoothstep(0.55, 0.8, n1) * 0.2 * grime * smoothstep(0.4, 0.6, UV.x));
 	rough = clamp(rough + (n2 - 0.5) * 0.12 + low * 0.15 * grime, 0.04, 1.0);
+	// millimetre layer: brushed / cast metal, painted and moulded parts, concrete and stone.
+	// Polished glass and chrome (roughness under ~0.1) stay smooth.
+	float mamt = cm_micro_fade(length(VERTEX)) * smoothstep(0.06, 0.18, UV.x);
+	if (mamt > 0.001) {
+		int mk = metal > 0.5 ? MICRO_METAL : (UV.x < 0.7 ? MICRO_PLASTIC : MICRO_STONE);
+		vec3 mn = mat3(INV_VIEW_MATRIX) * NORMAL;
+		vec2 mc = cm_micro_apply(mk, cm_micro_pos(VERTEX, INV_VIEW_MATRIX), wn, mamt, mn);
+		NORMAL = normalize(mat3(VIEW_MATRIX) * mn);
+		col *= mc.x;
+		rough = clamp(rough * mc.y, 0.04, 1.0);
+	}
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	METALLIC = metal;

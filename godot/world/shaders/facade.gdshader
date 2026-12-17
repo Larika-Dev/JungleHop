@@ -7,6 +7,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://world/shaders/noise.gdshaderinc"
+#include "res://world/shaders/micro.gdshaderinc"
 
 uniform bool windows = false;
 uniform float floor_h = 3.4;
@@ -280,6 +281,17 @@ void fragment() {
 	}
 	float k = 0.004 * clamp(cm_quality, 0.5, 3.0) / 2.0;
 	NORMAL = cm_bump(VERTEX, NORMAL, h * k);
+	// millimetre layer: brick and mortar sand, stucco grit, paint grain on trim, brushed metal roofs.
+	// Glass (very smooth, unlit by micro relief) is left clear.
+	float mamt = cm_micro_fade(dist) * smoothstep(0.08, 0.2, rough);
+	if (mamt > 0.001) {
+		int mk = metal > 0.5 ? MICRO_METAL : (rough < 0.6 ? MICRO_PLASTIC : MICRO_STONE);
+		vec3 mn = mat3(INV_VIEW_MATRIX) * NORMAL;
+		vec2 mc = cm_micro_apply(mk, cm_micro_pos(VERTEX, INV_VIEW_MATRIX), n, mamt, mn);
+		NORMAL = normalize(mat3(VIEW_MATRIX) * mn);
+		col *= mc.x;
+		rough = clamp(rough * mc.y, 0.03, 1.0);
+	}
 	col *= 1.0 - 0.12 * cm_wet;
 	rough = mix(rough, 0.35, cm_wet * 0.5);
 	ALBEDO = col;
