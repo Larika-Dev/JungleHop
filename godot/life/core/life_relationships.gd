@@ -183,6 +183,19 @@ func memories(npc_id: String) -> Array:
 	return records.get(npc_id, {}).get("memories", []).duplicate(true)
 
 
+## What the player has learned about an NPC's tastes: {topic: 1 (loves) | -1 (can't stand)}.
+## Filled in on dates and hangouts (social/outing_session.gd); saved with the record.
+func known_topics(npc_id: String) -> Dictionary:
+	return Dictionary(records.get(npc_id, {}).get("known_topics", {})).duplicate()
+
+
+func learn_topic(npc_id: String, topic: String, liked: int) -> void:
+	var r := _ensure(npc_id)
+	if not r.has("known_topics"):
+		r["known_topics"] = {}
+	r.known_topics[topic] = 1 if liked > 0 else -1
+
+
 ## Daily drift toward 0 after 3 days without contact.
 func on_day(_day: int) -> void:
 	var now: float = _now.call()

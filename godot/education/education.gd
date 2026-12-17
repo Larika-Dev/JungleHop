@@ -15,12 +15,14 @@ signal homework_submitted(course_id: String, index: int, percent: float)
 signal course_completed(course_id: String, passed: bool, percent: float)
 signal credential_earned(credential_id: String)
 signal hints_changed(count: int)
+signal lecture_attended(course_id: String, result: Dictionary)
 signal changed
 
 const CATALOG := preload("res://education/catalog.gd")
 const BANK := preload("res://education/questions/question_bank.gd")
 const HOMEWORK_SCENE := "res://education/ui/homework_screen.tscn"
 const REGISTRAR_SCENE := "res://education/ui/registrar_panel.tscn"
+const LECTURE_SCRIPT := "res://education/ui/lecture_screen.gd"
 
 const MAX_HINTS := 10
 const MAX_HOMEWORK_ATTEMPTS := 2
@@ -64,6 +66,8 @@ func _connect_systems() -> void:
 		if life2 and life2.has_method("register_save_provider"):
 			life2.register_save_provider("education", self)
 	register_life_actions()
+	if clock and clock.has_signal("minute_passed"):
+		clock.minute_passed.connect(_on_minute)
 	if gs and gs.has_signal("action_performed"):
 		gs.action_performed.connect(_on_world_action)
 
@@ -151,11 +155,12 @@ func enroll(id: String) -> Dictionary:
 	for i in CATALOG.HOMEWORK_PER_COURSE:
 		hw.append(-1.0)
 		att.append(0)
-	records[id] = {"status": "enrolled", "homework": hw, "attempts": att, "grade": -1.0, "terms": terms, "paid": c.tuition}
+	records[id] = {"status": "enrolled", "homework": hw, "attempts": att, "grade": -1.0, "terms": terms, "paid": c.tuition,
+		"lectures": {"attended": [], "missed": 0, "clicker_right": 0, "clicker_total": 0, "since": _now_minutes()}, "notes": {}}
 	_sync_flags()
 	enrolled.emit(id)
 	changed.emit()
-	_notify("Enrolled in %s %s." % [id, c.title])
+	_notify("Enrolled in %s %s. Class meets %s in %s." % [id, c.title, Lectures.schedule_for(id).label, _place_names([c.building])])
 	return {"ok": true, "reason": ""}
 
 ## Drop an active course. Full refund if no homework was turned in, else none.
@@ -252,6 +257,11 @@ func _finish_course(id: String) -> Dictionary:
 	for v in r.homework:
 		total += float(v)
 	var grade := total / float((r.homework as Array).size())
+	var part := participation(id)
+	if part >= 0.0:
+		r["homework_avg"] = grade
+		r["participation"] = part
+		grade = grade * (1.0 - Lectures.PARTICIPATION_WEIGHT) + part * Lectures.PARTICIPATION_WEIGHT
 	r.grade = grade
 	var passed := grade >= CATALOG.PASS_PERCENT
 	r.status = "passed" if passed else "failed"
@@ -271,6 +281,193 @@ func course_average(id: String) -> float:
 	for v in done:
 		s += float(v)
 	return s / done.size()
+
+# =========================================================================
+# Lectures (education/lectures.gd): fixed weekly meetings, attendance, clicker
+# questions, lecture notes that help on homework. 15% of the final grade.
+# =========================================================================
+
+func _lec(id: String) -> Dictionary:
+	var r := record(id)
+	if r.is_empty():
+		return {}
+	if not r.has("lectures"):
+		r["lectures"] = {"attended": [], "missed": 0, "clicker_right": 0, "clicker_total": 0, "since": _now_minutes()}
+	return r.lectures
+
+func schedule_label(id: String) -> String:
+	return Lectures.schedule_for(id).label
+
+## Participation 0..100, or -1 when no class has met yet (then homework is the whole grade).
+func participation(id: String) -> float:
+	var L := _lec(id)
+	if L.is_empty():
+		return -1.0
+	var att := (L.attended as Array).size()
+	var held := att + int(L.missed)
+	if held == 0:
+		return -1.0
+	var clicker := 1.0 if int(L.clicker_total) == 0 else float(L.clicker_right) / float(L.clicker_total)
+	return 100.0 * (float(att) / float(held)) * (0.7 + 0.3 * clicker)
+
+func lectures_attended(id: String) -> int:
+	var L := _lec(id)
+	return (L.get("attended", []) as Array).size()
+
+func lectures_missed(id: String) -> int:
+	return int(_lec(id).get("missed", 0))
+
+## The enrolled course whose class you can walk into right now (not yet attended):
+## {course_id, day, start, late, length} or {}.
+func lecture_now(now: float = -1.0) -> Dictionary:
+	if now < 0.0:
+		now = _now_minutes()
+	for id in active_courses():
+		var m := Lectures.open_meeting(id, now)
+		if m.is_empty():
+			continue
+		if int(m.day) in (_lec(id).attended as Array).map(func(v): return int(v)):
+			continue
+		m["course_id"] = id
+		return m
+	return {}
+
+## Why you can't attend a lecture right now ("" = you can).
+func lecture_check() -> String:
+	var m := lecture_now()
+	if m.is_empty():
+		var nxt := next_class()
+		if nxt.is_empty():
+			return "You're not enrolled in any classes."
+		return "No class right now. Next: %s at %s." % [nxt.course_id, nxt.when]
+	var c := course(str(m.course_id))
+	if not _at_any([c.building]):
+		return "%s meets in %s." % [m.course_id, _place_names([c.building])]
+	return ""
+
+## The next class meeting of any enrolled course: {course_id, start, when, building} or {}.
+func next_class(now: float = -1.0) -> Dictionary:
+	if now < 0.0:
+		now = _now_minutes()
+	var best := {}
+	for id in active_courses():
+		var t := Lectures.next_meeting(id, now)
+		if t >= 0.0 and (best.is_empty() or t < float(best.start)):
+			best = {"course_id": id, "start": t, "building": course(id).building}
+	if not best.is_empty():
+		var d := int(best.start / 1440.0) - int(now / 1440.0)
+		var hm := Lectures._hm(int(fmod(best.start, 1440.0)))
+		best["when"] = hm if d == 0 else ("tomorrow " + hm if d == 1 else "%s %s" % [["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][Lectures.weekday_of(best.start)], hm])
+		best["place"] = _place_names([best.building])
+	return best
+
+## Starts the lecture you can attend now: {ok, reason, course_id, day, late, lecture}.
+func begin_lecture() -> Dictionary:
+	var why := lecture_check()
+	if why != "":
+		return {"ok": false, "reason": why}
+	var m := lecture_now()
+	var id := str(m.course_id)
+	var lec := Lectures.build(id, next_homework_index(id), int(m.day))
+	return {"ok": true, "reason": "", "course_id": id, "day": int(m.day), "late": float(m.late), "length": int(m.length), "lecture": lec}
+
+## Records a lecture you sat through. slides_seen: how many slides you were awake for;
+## clicker: chosen option per clicker question. Returns {right, total, participation, notes}.
+func finish_lecture(session: Dictionary, slides_seen: int, clicker: Array) -> Dictionary:
+	var id := str(session.course_id)
+	var L := _lec(id)
+	if L.is_empty():
+		return {}
+	var day := int(session.day)
+	if not (day in (L.attended as Array).map(func(v): return int(v))):
+		L.attended.append(day)
+	var lec: Dictionary = session.lecture
+	var right := 0
+	var qs: Array = lec.clicker
+	for i in qs.size():
+		if i < clicker.size() and int(clicker[i]) == int(qs[i].answer):
+			right += 1
+	L.clicker_right = int(L.clicker_right) + right
+	L.clicker_total = int(L.clicker_total) + qs.size()
+	# Notes: the questions the slides you were awake for explained.
+	var r := record(id)
+	if not r.has("notes"):
+		r["notes"] = {}
+	var key := str(int(lec.hw_index))
+	var notes: Array = r.notes.get(key, [])
+	var taken := 0
+	for k in mini(slides_seen, (lec.slides as Array).size()):
+		var qi := int(lec.slides[k].index)
+		if not (qi in notes):
+			notes.append(qi)
+			taken += 1
+	r.notes[key] = notes
+	add_hints(1 if float(session.get("late", 0.0)) < 10.0 else 0)
+	_reward_skill(course(id).subject, right + 1)
+	var life := _node("Life")
+	if life:
+		if "clock" in life and life.clock and life.clock.has_method("advance_minutes"):
+			life.clock.advance_minutes(maxf(10.0, float(session.get("length", 50)) - float(session.get("late", 0.0))))
+		if "needs" in life and life.needs:
+			life.needs.change("energy", -6.0)
+			life.needs.change("social", 4.0)
+	var out := {"right": right, "total": qs.size(), "participation": participation(id), "notes": taken}
+	lecture_attended.emit(id, out)
+	changed.emit()
+	return out
+
+## Question indexes (of attempt 0 of that homework) your lecture notes cover.
+func notes_for(id: String, hw_index: int) -> Array:
+	return (record(id).get("notes", {}) as Dictionary).get(str(hw_index), [])
+
+## Called each new day for the day before: classes that met and you skipped.
+func _count_missed_lectures(day: int) -> void:
+	if day < 1:
+		return
+	for id in active_courses():
+		var L := _lec(id)
+		if not Lectures.meets_on(id, day):
+			continue
+		var start := (day - 1) * 1440.0 + float(Lectures.schedule_for(id).start)
+		if start < float(L.get("since", 0.0)):
+			continue    # enrolled after that class
+		if day in (L.attended as Array).map(func(v): return int(v)):
+			continue
+		L.missed = int(L.missed) + 1
+		if int(L.missed) == 2 or int(L.missed) == 5:
+			_notify("%s emailed you: you've missed %d %s classes. Participation is 15%% of your grade." % [Lectures.professor_for(id), int(L.missed), id])
+
+var _reminded: Dictionary = {}
+
+## 15 minutes before a class: a reminder.
+func _on_minute(total: int) -> void:
+	for id in active_courses():
+		var t := Lectures.next_meeting(id, float(total))
+		if t - float(total) == 15.0:
+			var key := "%s@%d" % [id, int(t)]
+			if not _reminded.has(key):
+				_reminded[key] = true
+				_notify("%s starts in 15 minutes in %s." % [id, _place_names([course(id).building])])
+
+func open_lecture() -> Node:
+	var s := begin_lecture()
+	if not s.ok:
+		_notify(s.reason)
+		return null
+	var ui := _node("UI")
+	var node: Control = load(LECTURE_SCRIPT).new()
+	if ui and ui.has_method("open_panel"):
+		ui.open_panel(node)
+	else:
+		add_child(node)
+	node.setup({"education": self, "session": s})
+	return node
+
+func _now_minutes() -> float:
+	var clock := _node("GameClock")
+	if clock and "total_minutes" in clock:
+		return float(clock.total_minutes)
+	return 0.0
 
 # =========================================================================
 # Hints and studying
@@ -578,6 +775,7 @@ func monthly_loan_payment() -> float:
 	return minf(loan_balance, maxf(LOAN_MIN_PAYMENT, loan_balance * 0.01))
 
 func _on_day_passed(_day: int = 0) -> void:
+	_count_missed_lectures(_today() - 1)
 	if loan_balance <= 0.0:
 		return
 	days_since_payment += 1
@@ -623,6 +821,7 @@ func register_life_actions() -> void:
 		{"id": "edu_registrar", "name": "Registrar: courses, degrees, loans", "category": "school", "target": "self", "minutes": 0},
 		{"id": "edu_portal", "name": "ONSU student portal", "category": "school", "target": "furniture", "furniture": ["computer", "laptop", "use_computer"], "minutes": 0},
 		{"id": "edu_homework", "name": "Do homework", "category": "school", "target": "self", "minutes": 0},
+		{"id": "edu_attend_lecture", "name": "Attend class", "category": "school", "target": "self", "minutes": 0},
 		{"id": "edu_study_library", "name": "Study at the library", "category": "school", "target": "self", "minutes": 60,
 			"needs": {"energy": -6, "fun": -4}, "skills": {"knowledge": 10}, "message": "You study in the stacks. (+1 hint)"},
 		{"id": "edu_office_hours", "name": "Visit office hours", "category": "school", "target": "self", "minutes": 30,
@@ -642,6 +841,8 @@ func register_life_actions() -> void:
 		return func(_def, _target): return "" if _at_any(ids) else "Go to %s." % _place_names(ids)
 	_set_check(A, "edu_registrar", at.call([CATALOG.REGISTRAR_BUILDING]))
 	_set_check(A, "edu_homework", func(_d, _t): return "" if _at_campus() else "Go to a campus building or use a desk.")
+	_set_check(A, "edu_attend_lecture", func(_d, _t): return lecture_check())
+	_set_handler(A, "edu_attend_lecture", func(_d, _t, res): open_lecture(); return res)
 	_set_check(A, "edu_study_library", at.call(CATALOG.LIBRARIES))
 	_set_check(A, "edu_office_hours", func(_d, _t): return _office_hours_check())
 	_set_check(A, "edu_tutoring", at.call([CATALOG.TUTORING_BUILDING]))
@@ -779,6 +980,11 @@ func load_data(d: Dictionary) -> void:
 		var r: Dictionary = records[id]
 		r.attempts = (r.get("attempts", []) as Array).map(func(v): return int(v))
 		r.homework = (r.get("homework", []) as Array).map(func(v): return float(v))
+		if r.has("lectures"):
+			r.lectures.attended = (r.lectures.get("attended", []) as Array).map(func(v): return int(v))
+		if r.has("notes"):
+			for k in r.notes:
+				r.notes[k] = (r.notes[k] as Array).map(func(v): return int(v))
 	major = d.get("major", "")
 	minor = d.get("minor", "")
 	credentials = (d.get("credentials", []) as Array).duplicate()

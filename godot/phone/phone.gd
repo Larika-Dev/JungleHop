@@ -419,7 +419,7 @@ func meet_times() -> Array:
 
 func add_plan(npc_id: String, kind: String, place: Dictionary, start: float) -> Dictionary:
 	var p := {"id": _id(), "npc_id": npc_id, "name": npc_name(npc_id), "kind": kind, "building_id": str(place.get("building_id", "")),
-		"place": str(place.get("name", "")), "pos": place.get("pos", [0, 0, 0]), "start": start, "status": "planned",
+		"place": str(place.get("name", "")), "type": str(place.get("type", "")), "pos": place.get("pos", [0, 0, 0]), "start": start, "status": "planned",
 		"reliable": rng.randf() < clampf(0.75 + (_life().relationships.friendship(npc_id) / 400.0 if _life() else 0.0), 0.5, 0.97)}
 	plans.append(p)
 	plans_changed.emit()
@@ -488,12 +488,24 @@ func _meet(p: Dictionary) -> void:
 		return
 	p.status = "done"
 	plans_changed.emit()
-	if has_node("/root/UI"):
-		var c: Control = load("res://phone/hangout_panel.gd").new()
-		c.plan = p
-		UI.open_panel(c)
-	else:
-		finish_hangout(p, "talk")
+	if has_node("/root/UI") and GameState.get_player() != null:
+		# Played out in person: they walk up, you talk in rounds (social/outing_director.gd).
+		if OutingDirector.begin(str(p.npc_id), str(p.kind), plan_venue(p)) != null:
+			return
+	finish_hangout(p, "talk")
+
+
+## The plan's place as an outing venue {name, type, building_id, pos}.
+func plan_venue(p: Dictionary) -> Dictionary:
+	var t := str(p.get("type", ""))
+	var bid := str(p.get("building_id", ""))
+	if t == "" and bid != "" and has_node("/root/CityData"):
+		var biz: Variant = CityData.building(bid).get("business")
+		if biz is Dictionary:
+			t = str(biz.get("type", ""))
+	if t == "":
+		t = "park"
+	return {"name": str(p.get("place", "")), "type": t, "building_id": bid, "pos": p.get("pos", [0, 0, 0])}
 
 
 ## Result of a hangout the player chose how to spend ("talk", "treat", "deep", "flirt").

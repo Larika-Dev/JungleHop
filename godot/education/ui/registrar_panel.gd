@@ -83,6 +83,11 @@ func _mine() -> void:
 		accent = subject_accent(c.subject)
 		add_text("%s  %s · %d/20 homework · average %s" % [id, c.title, done,
 			"—" if edu.course_average(id) < 0.0 else "%.0f%%" % edu.course_average(id)], 18)
+		if edu.has_method("schedule_label"):
+			var part: float = edu.participation(id)
+			add_text("Class: %s · %s · %s · attended %d, missed %d%s" % [edu.schedule_label(id), Lectures.professor_for(id),
+				edu._place_names([c.building]), edu.lectures_attended(id), edu.lectures_missed(id),
+				"" if part < 0.0 else " · participation %.0f%%" % part], 15, PALETTE.HEAVEN_BLUE)
 		add_button("Drop %s%s" % [id, " (full refund)" if done == 0 else " (no refund)"], _drop.bind(id))
 
 func _drop(id: String) -> void:

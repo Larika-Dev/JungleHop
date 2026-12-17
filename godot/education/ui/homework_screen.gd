@@ -96,6 +96,10 @@ func show_question() -> void:
 	title_label.text = session.title
 	sub_label.text = "Question %d of %d  ·  %s  ·  hints left: %d" % [q_index + 1, qs.size(), _topic_name(q.get("topic", "")), edu.hints]
 	add_text(q.q, 22)
+	# Covered in a lecture you took notes in: your notes show here (first attempt only).
+	if session.has("index") and int(session.get("attempt", 0)) == 0 and edu.has_method("notes_for") \
+			and q_index in edu.notes_for(str(session.get("course_id", "")), int(session.index)) and str(q.get("explain", "")) != "":
+		add_text("Your lecture notes: " + str(q.explain), 16, PALETTE.HEAVEN_BLUE)
 	option_buttons = []
 	for i in (q.options as Array).size():
 		var b := add_button("%d)  %s" % [i + 1, q.options[i]], _choose.bind(i))

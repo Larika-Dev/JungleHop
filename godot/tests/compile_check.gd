@@ -2,7 +2,7 @@ extends SceneTree
 ## Loads every script under the given folders so parse errors show up headlessly.
 ##   godot --headless --path godot -s res://tests/compile_check.gd
 
-const DIRS := ["res://inventory", "res://phone", "res://ui", "res://interact", "res://core"]
+const DIRS := ["res://inventory", "res://phone", "res://ui", "res://interact", "res://core", "res://social", "res://dialogue", "res://education"]
 
 
 func _initialize() -> void:

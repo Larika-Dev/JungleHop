@@ -56,6 +56,17 @@ func refresh() -> void:
 			fl.text = ", ".join(flags).replace("_", " ")
 			fl.modulate = Color(1, 1, 1, 0.6)
 			row.add_child(fl)
+		# What you've learned about their tastes on dates and hangouts.
+		var known: Dictionary = r.get("known_topics", {})
+		if not known.is_empty():
+			var likes: Array = known.keys().filter(func(t): return int(known[t]) > 0)
+			var nope: Array = known.keys().filter(func(t): return int(known[t]) < 0)
+			var kl := Label.new()
+			kl.text = ("Loves: " + ", ".join(likes) if not likes.is_empty() else "") \
+				+ ("   " if not likes.is_empty() and not nope.is_empty() else "") \
+				+ ("Can't stand: " + ", ".join(nope) if not nope.is_empty() else "")
+			kl.modulate = Color(1, 1, 1, 0.75)
+			row.add_child(kl)
 		_list.add_child(row)
 		_list.add_child(HSeparator.new())
 
