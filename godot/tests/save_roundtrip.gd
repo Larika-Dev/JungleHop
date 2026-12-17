@@ -63,7 +63,17 @@ func _run() -> void:
 	home0.add_to_household(partner)
 	await process_frame
 	check(str(npcs.get_record(partner).home) == home0.building_id, "partner's home is now yours")
-	check(is_equal_approx(float(life.money.bills.rent.amount), home0.WEEKLY_RENT / 2.0), "rent split (%.2f)" % float(life.money.bills.rent.amount))
+	# Rent lives in Bank bills ("rent:<unit>") once the Property autoload runs the lease.
+	var prop = r.get_node_or_null("Property")
+	var bank = r.get_node_or_null("Bank")
+	if prop and bank and str(prop.home_pid) != "" and bank.bills.has("rent:" + str(prop.home_pid)):
+		var full: float = float(prop.holdings[prop.home_pid].weekly_rent)
+		var amt: float = float(bank.bills["rent:" + str(prop.home_pid)].amount)
+		check(is_equal_approx(amt, snappedf(full / 2.0, 0.01)), "rent split (%.2f of %.2f)" % [amt, full])
+	elif life.money.bills.has("rent"):
+		check(is_equal_approx(float(life.money.bills.rent.amount), home0.WEEKLY_RENT / 2.0), "rent split (%.2f)" % float(life.money.bills.rent.amount))
+	else:
+		print("NOTE  no rent bill to split (home is not a lease)")
 	GameClock.set_time(3, 14, 25)
 	print("NOTE  energy at save ", life.needs.get_value("energy"))
 	check(gs.save_game(7), "saved")
@@ -92,7 +102,10 @@ func _run() -> void:
 	check(dlg.get_personality_id("npc_42") == dlg.personality_ids()[3], "personality override restored")
 	var home = r.get_node("Home")
 	check(home.room_id != "", "home assigned on new game (%s)" % home.room_id)
-	check(life.money.bills.has("rent"), "weekly rent bill")
+	var prop1 = r.get_node_or_null("Property")
+	var bank1 = r.get_node_or_null("Bank")
+	var has_rent: bool = life.money.bills.has("rent") or (prop1 != null and bank1 != null and bank1.bills.has("rent:" + str(prop1.home_pid)))
+	check(has_rent, "weekly rent bill")
 	check(home.household.has(partner), "household restored")
 	check(GameClock.day == 3 and GameClock.hour == 14, "clock restored (%s day %d)" % [GameClock.time_string(), GameClock.day])
 	print("SAVE ROUNDTRIP: ", "OK" if failures == 0 else "%d failures" % failures)
