@@ -1,0 +1,347 @@
+{
+ "version": 1,
+ "topics": {
+  "music": {
+   "label": "Music",
+   "prompts": [
+    "So what have you been listening to lately?",
+    "Been to any good shows?"
+   ],
+   "love": [
+    "Oh, don't get me started. I've had the same album on repeat for weeks and I'm not sorry.",
+    "There's a band playing the Grinding Stone next month. We should go. I mean it."
+   ],
+   "meh": [
+    "I just put on whatever's playing, honestly.",
+    "I like music fine. I couldn't name you a drummer though."
+   ],
+   "hate": [
+    "I'm honestly not a music person. It's all noise to me.",
+    "Please don't make me rank albums. I hate that game."
+   ]
+  },
+  "sports": {
+   "label": "Sports",
+   "prompts": [
+    "Did you catch the game this weekend?",
+    "Who do you think wins the conference this year?"
+   ],
+   "love": [
+    "Did I catch it? I yelled at my TV for three hours. Best night of my week.",
+    "Pitch Soles all the way. Earl University can stay in Steer City and cry."
+   ],
+   "meh": [
+    "I saw the score on my phone. That counts, right?",
+    "I follow it a little. Mostly for the snacks."
+   ],
+   "hate": [
+    "Sports talk is my least favorite thing on earth.",
+    "I really, really don't care who wins. Sorry."
+   ]
+  },
+  "art": {
+   "label": "Art",
+   "prompts": [
+    "Seen anything good at a gallery lately?",
+    "Do you make anything yourself? Drawing, painting?"
+   ],
+   "love": [
+    "There's a print show in Carrburg right now. I went twice. It's that good.",
+    "I sketch on the bus. Mostly hands. Hands are hard."
+   ],
+   "meh": [
+    "I like a nice painting as much as anyone.",
+    "I'm not really an art person, but I don't hate it."
+   ],
+   "hate": [
+    "Modern art gives me a headache. A square is not a painting.",
+    "Museums make me feel like I'm in trouble."
+   ]
+  },
+  "gaming": {
+   "label": "Games",
+   "prompts": [
+    "Playing anything good right now?",
+    "Are you more of a console or PC person?"
+   ],
+   "love": [
+    "I've sunk eighty hours into this one game and I'm not even halfway. It's perfect.",
+    "PC. Don't argue. Okay, argue a little, I like it."
+   ],
+   "meh": [
+    "I play on my phone sometimes. Puzzle stuff.",
+    "I used to game more. Life got busy."
+   ],
+   "hate": [
+    "Video games are kind of a waste of time, no offense.",
+    "I don't get the appeal of staring at a screen all night."
+   ]
+  },
+  "school": {
+   "label": "Classes",
+   "prompts": [
+    "How are your classes going?",
+    "What would you study if money didn't matter?"
+   ],
+   "love": [
+    "Honestly? I love it. My professor this term is brilliant and kind of unhinged.",
+    "Something in history. I could read old letters all day."
+   ],
+   "meh": [
+    "Classes are classes. I get through them.",
+    "I'd probably study whatever paid best, honestly."
+   ],
+   "hate": [
+    "Can we not talk about school? I get enough of it.",
+    "Ugh. Midterms. Next topic, please."
+   ]
+  },
+  "partying": {
+   "label": "Going out",
+   "prompts": [
+    "Do you go out much on weekends?",
+    "What's the best party you've been to?"
+   ],
+   "love": [
+    "Every weekend I can. There was this rooftop thing on Hamilton last month, it was unreal.",
+    "Ask me about the toga party. Actually don't. Okay, fine."
+   ],
+   "meh": [
+    "Now and then. I'm usually home by one.",
+    "I go if my friends drag me."
+   ],
+   "hate": [
+    "Parties drain me. I'd rather be home with a book.",
+    "Loud rooms full of strangers? Hard pass."
+   ]
+  },
+  "reading": {
+   "label": "Books",
+   "prompts": [
+    "Read anything good lately?",
+    "What's the last book that really got you?"
+   ],
+   "love": [
+    "I just finished a novel at three in the morning and I'm still thinking about it.",
+    "Tarry Page Books knows me by name. That's a little embarrassing."
+   ],
+   "meh": [
+    "I read on vacation, mostly.",
+    "I keep meaning to read more."
+   ],
+   "hate": [
+    "I haven't finished a book since high school and I'm at peace with that.",
+    "Reading for fun? No, thank you."
+   ]
+  },
+  "cooking": {
+   "label": "Cooking",
+   "prompts": [
+    "Do you cook much?",
+    "What's your best dish?"
+   ],
+   "love": [
+    "I make a mean shakshuka. I'll make it for you sometime, if you're lucky.",
+    "I spent last Sunday making pasta from scratch. Worth it."
+   ],
+   "meh": [
+    "I can make eggs and rice. That's about it.",
+    "I cook when I have to."
+   ],
+   "hate": [
+    "My kitchen is basically a place to keep takeout menus.",
+    "Cooking stresses me out. Too many steps."
+   ]
+  },
+  "fitness": {
+   "label": "Working out",
+   "prompts": [
+    "Do you work out much?",
+    "What's your routine like?"
+   ],
+   "love": [
+    "Six days a week. Leg day is a religion.",
+    "I just hit a new deadlift record. I've told everyone. Now you too."
+   ],
+   "meh": [
+    "I walk a lot. Does that count?",
+    "I've had a gym membership for a year. I've gone twice."
+   ],
+   "hate": [
+    "Gyms smell like feet and ego.",
+    "Exercise talk makes me feel guilty. Let's not."
+   ]
+  },
+  "film": {
+   "label": "Movies",
+   "prompts": [
+    "Seen any good movies lately?",
+    "What's your all-time favorite movie?"
+   ],
+   "love": [
+    "I saw the new one at the Junior Varsity twice. The ending wrecked me.",
+    "Don't laugh, but I cry at every single sports movie."
+   ],
+   "meh": [
+    "I watch whatever's on when I'm tired.",
+    "I like movies, I just forget them right after."
+   ],
+   "hate": [
+    "Movies are too long now. I fall asleep.",
+    "I really don't watch movies. Sorry."
+   ]
+  },
+  "hiking": {
+   "label": "The outdoors",
+   "prompts": [
+    "Do you get outside much?",
+    "Know any good trails around here?"
+   ],
+   "love": [
+    "The ravine trail at sunrise. Nobody's there. It's my favorite place in town.",
+    "I'm trying to hike every trail in the county before I graduate."
+   ],
+   "meh": [
+    "I like a walk if it's nice out.",
+    "Outdoors is fine, bugs are not."
+   ],
+   "hate": [
+    "Nature is beautiful from a window.",
+    "I don't hike. Bugs, mud, nope."
+   ]
+  },
+  "fashion": {
+   "label": "Style",
+   "prompts": [
+    "Where do you shop for clothes?",
+    "You always look put together. What's the secret?"
+   ],
+   "love": [
+    "Linen & Lamb, mostly, and thrift bins in Carrburg. The hunt is half the fun.",
+    "Oh, you noticed? Okay, you can stay."
+   ],
+   "meh": [
+    "I just buy what fits.",
+    "I don't think about clothes much."
+   ],
+   "hate": [
+    "Fashion is just expensive peer pressure.",
+    "I wear the same five shirts. Proudly."
+   ]
+  },
+  "tech": {
+   "label": "Tech",
+   "prompts": [
+    "Into any tech stuff?",
+    "What do you think about all the AI stuff?"
+   ],
+   "love": [
+    "I built my own PC last summer. I talk to it sometimes.",
+    "I could talk about this all night. Stop me if I go too long."
+   ],
+   "meh": [
+    "I use my phone. That's my relationship with tech.",
+    "It's interesting, I guess. A little scary."
+   ],
+   "hate": [
+    "Tech people are exhausting, no offense.",
+    "I don't want to think about computers when I'm not at work."
+   ]
+  },
+  "politics": {
+   "label": "Politics",
+   "prompts": [
+    "What do you think about the town council race?",
+    "Do you follow politics?"
+   ],
+   "love": [
+    "I volunteered on a campaign last fall. Local stuff matters more than people think.",
+    "I have opinions. Lots. Are you sure you want this?"
+   ],
+   "meh": [
+    "I vote. I try not to get worked up about it.",
+    "It's all a bit much for me."
+   ],
+   "hate": [
+    "Oh no. We are not doing politics on a night out.",
+    "I'm not talking about politics. That's how friendships die."
+   ]
+  },
+  "religion": {
+   "label": "Faith",
+   "prompts": [
+    "Do you go to church or anything like that?",
+    "Is faith a big part of your life?"
+   ],
+   "love": [
+    "I do. My church community kind of holds me together.",
+    "It is. I don't push it on anyone, but it matters to me."
+   ],
+   "meh": [
+    "I grew up with it. I'm figuring out where I stand.",
+    "Now and then, on holidays."
+   ],
+   "hate": [
+    "That's pretty personal. Let's talk about something else.",
+    "I'm not really comfortable getting into that."
+   ]
+  },
+  "gardening": {
+   "label": "Gardening",
+   "prompts": [
+    "Do you grow anything?",
+    "Got any plants at home?"
+   ],
+   "love": [
+    "Tomatoes, basil, and one very dramatic fig tree. I talk to all of them.",
+    "My porch is basically a jungle now. I love it."
+   ],
+   "meh": [
+    "I have a cactus. It's still alive. Barely.",
+    "I like plants, I just forget to water them."
+   ],
+   "hate": [
+    "Every plant I touch dies. I've made peace with it.",
+    "Gardening is just slow-motion chores."
+   ]
+  },
+  "basketball": {
+   "label": "Basketball",
+   "prompts": [
+    "Did you see the Billrams last night?",
+    "Do you play ball at all?"
+   ],
+   "love": [
+    "The Coach's Dome was shaking. I lost my voice. Totally worth it.",
+    "Pickup at the rec center, Tuesdays. You should come. I'll go easy on you."
+   ],
+   "meh": [
+    "I watch when it's a big game.",
+    "I used to shoot hoops as a kid."
+   ],
+   "hate": [
+    "Basketball is just running back and forth for two hours.",
+    "This whole town is obsessed with basketball and I don't get it."
+   ]
+  },
+  "coffee": {
+   "label": "Coffee",
+   "prompts": [
+    "Where do you get your coffee?",
+    "How do you take your coffee?"
+   ],
+   "love": [
+    "Pamlico Coffee House. The barista knows my order before I walk in.",
+    "Black, pour-over, no sugar. I'm a snob about it and I know it."
+   ],
+   "meh": [
+    "Whatever's hot and close.",
+    "With a lot of milk, honestly."
+   ],
+   "hate": [
+    "I can't stand coffee. Tea person.",
+    "Coffee makes me jittery. I stay away."
+   ]
+  }
+ }
+}

@@ -141,6 +141,11 @@ static func _home(ui) -> void:
 	if not up.is_empty():
 		var p: Dictionary = up[0]
 		s.add_child(UiKit.card(UiKit.label("Next: %s with %s at %s, %s" % ["Date" if p.kind == "date" else "Hang out", p.name, p.place, UiKit.when(float(p.start))], 16, UiKit.GOLD)))
+	var edu: Node = ui.get_node_or_null("/root/Education")
+	if edu and edu.has_method("next_class"):
+		var nc: Dictionary = edu.next_class()
+		if not nc.is_empty():
+			s.add_child(UiKit.card(UiKit.label("Class: %s %s, %s" % [nc.course_id, nc.when, nc.place], 16, UiKit.MUTED)))
 	var h := UiKit.hbox()
 	h.add_child(UiKit.header("Notifications"))
 	h.add_child(UiKit.spacer())

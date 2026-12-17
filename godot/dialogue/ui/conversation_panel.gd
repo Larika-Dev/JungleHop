@@ -88,6 +88,10 @@ func _on_updated(id: String, state: Dictionary) -> void:
 	if state.ended:
 		var close := Button.new()
 		close.text = "Leave"
+		if state.has("outing"):
+			close.text = "Let's go" if state.outing.kind == "hangout" else "Let's go (date)"
+			var o: Dictionary = state.outing
+			close.pressed.connect(func(): _start_outing.call_deferred(o))
 		close.theme_type_variation = "PrimaryButton"
 		close.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		close.pressed.connect(_close)
@@ -129,6 +133,12 @@ func _choice(n: int, text: String) -> Button:
 	k.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(k)
 	return b
+
+
+func _start_outing(o: Dictionary) -> void:
+	var p := GameState.get_player()
+	var near: Vector3 = p.global_position if p else Vector3.ZERO
+	OutingDirector.begin(str(o.npc_id), str(o.kind), Dialogue.outing_venue(near))
 
 
 func _unhandled_input(event: InputEvent) -> void:

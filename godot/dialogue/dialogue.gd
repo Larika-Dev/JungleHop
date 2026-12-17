@@ -449,6 +449,8 @@ func choose(npc, option_id: String) -> Dictionary:
 		return _ask_question(npc_id, opt)
 	if kind == "answer":
 		return _answer_npc(npc_id, opt)
+	if kind == "outing":
+		return _propose_outing(npc_id, opt)
 	_run_life_action(c.npc, opt.get("action", ""))
 	var info := _speak(c.npc, opt.reply, c.extra)
 	if kind == "end" or opt.id == "favor_no":
@@ -700,6 +702,61 @@ func _answer_question(npc_id: String, opt: Dictionary, accepted: bool) -> Dictio
 	# Accepted: the relationship moved on (Life sets the flags), offer the new options.
 	c.extra.erase("romance")
 	return _emit_state(npc_id, info, _offer_options(npc_id, info.get("text", "")), false)
+
+## "Want to grab something right now?" Friends (and partners) may say yes and come along:
+## the conversation ends with state.outing = {npc_id, kind}, and the panel starts the outing.
+func _propose_outing(npc_id: String, opt: Dictionary) -> Dictionary:
+	var c: Dictionary = _convos[npc_id]
+	var life := _life()
+	var rom := str(_romance(npc_id, c.extra))
+	var kind := "date" if rom in ["dating", "partner", "engaged", "married"] else "hangout"
+	var accept: bool
+	if c.extra.has("accept"):
+		accept = bool(c.extra.accept)
+	else:
+		var f: float = life.relationships.friendship(npc_id) if life else 30.0
+		var p := 0.3 + f / 120.0 + (0.25 if kind == "date" else 0.0)
+		var npcs := get_node_or_null("/root/NPCs")
+		if npcs and npcs.has_method("activity_of"):
+			var act := str(npcs.activity_of(npc_id))
+			if act in ["work", "class", "sleep"]:
+				p -= 0.45
+		if int(_outing_day.get(npc_id, -1)) == _now_day():
+			p = 0.0
+		accept = _rng.randf() < p
+	var yes := ["Sure, why not? Lead the way.", "Actually, yeah. I could use a break.", "Ooh, yes. I'm starving.", "Okay! But you're picking the place."]
+	var no := ["I wish I could, but I've got stuff going on.", "Not right now, sorry. Rain check?", "I'm kind of busy at the moment.", "Maybe another time?"]
+	var info := {"text": (yes if accept else no)[_rng.randi() % 4], "id": "", "context": "outing_yes" if accept else "outing_no"}
+	line_spoken.emit(npc_id, info.context, info.text, "")
+	var state := _emit_state(npc_id, info, [], false)
+	state.ended = true
+	if accept:
+		state["outing"] = {"npc_id": npc_id, "kind": kind}
+		_outing_day[npc_id] = _now_day()
+	conversation_updated.emit(npc_id, state)
+	_convos.erase(npc_id)
+	conversation_ended.emit(npc_id)
+	return state
+
+
+var _outing_day: Dictionary = {}   # npc_id -> day of the last spur-of-the-moment outing
+
+
+func _now_day() -> int:
+	var gc := get_node_or_null("/root/GameClock")
+	return int(float(gc.total_minutes) / 1440.0) if gc and "total_minutes" in gc else 0
+
+
+## Where an outing started on the spot happens: the nearest café / bar / diner within a short
+## walk, else right here (a walk around).
+func outing_venue(near: Vector3) -> Dictionary:
+	var phone := get_node_or_null("/root/Phone")
+	if phone and phone.has_method("meet_places"):
+		var list: Array = phone.meet_places(near, 1)
+		if not list.is_empty() and float(list[0].d) <= 120.0:
+			return list[0]
+	return {"name": "a walk around town", "type": "park", "building_id": "", "pos": [near.x, near.y, near.z]}
+
 
 func _finish(npc_id: String, info: Dictionary) -> Dictionary:
 	var state := _emit_state(npc_id, info, [], false)

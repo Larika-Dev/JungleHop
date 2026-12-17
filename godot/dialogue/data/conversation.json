@@ -148,6 +148,40 @@
    ]
   },
   {
+   "id": "hang_out_now",
+   "kind": "outing",
+   "reply": "smalltalk",
+   "when": {
+    "stage": [
+     "friend",
+     "close_friend",
+     "best_friend"
+    ]
+   },
+   "labels": [
+    "Want to grab something with me right now?",
+    "Are you free? Let's go get a coffee or something.",
+    "Want to hang out for a bit? Right now?"
+   ]
+  },
+  {
+   "id": "date_now",
+   "kind": "outing",
+   "reply": "date_talk",
+   "when": {
+    "romance": [
+     "dating",
+     "partner",
+     "engaged",
+     "married"
+    ]
+   },
+   "labels": [
+    "Let's go out. Right now, just us.",
+    "Want to go somewhere together tonight?"
+   ]
+  },
+  {
    "id": "goodbye",
    "kind": "end",
    "reply": "farewell",
